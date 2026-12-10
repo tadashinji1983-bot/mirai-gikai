@@ -8,24 +8,23 @@ import {
 } from "./bill-progress";
 
 const BASE_STEPS = [
-  { label: "法案\n提出" },
-  { label: "衆議院\n審議" },
-  { label: "参議院\n審議" },
-  { label: "法案\n成立" },
+  { label: "委員会・\n全員協議会" },
+  { label: "議案\n提出" },
+  { label: "本会議\n採決" },
 ] as const;
 
 describe("getStatusMessage", () => {
-  test("preparing の場合は '法案提出前' を返す", () => {
-    expect(getStatusMessage("preparing", null)).toBe("法案提出前");
+  test("preparing の場合は '議案提出前' を返す", () => {
+    expect(getStatusMessage("preparing", null)).toBe("議案提出前");
   });
 
-  test("preparing の場合は statusNote があっても '法案提出前' を返す", () => {
-    expect(getStatusMessage("preparing", "審議中メモ")).toBe("法案提出前");
+  test("preparing の場合は statusNote があっても '議案提出前' を返す", () => {
+    expect(getStatusMessage("preparing", "審議中メモ")).toBe("議案提出前");
   });
 
   test("preparing 以外で statusNote がある場合はそれを返す", () => {
-    expect(getStatusMessage("introduced", "衆議院で審議中")).toBe(
-      "衆議院で審議中"
+    expect(getStatusMessage("introduced", "全員協議会で審査中")).toBe(
+      "全員協議会で審査中"
     );
   });
 
@@ -58,20 +57,17 @@ describe("getStepState", () => {
 });
 
 describe("getOrderedSteps", () => {
-  test("HR(衆議院)の場合はステップ順序がそのまま", () => {
-    const result = getOrderedSteps("HR", BASE_STEPS);
-    expect(result[0].label).toBe("法案\n提出");
-    expect(result[1].label).toBe("衆議院\n審議");
-    expect(result[2].label).toBe("参議院\n審議");
-    expect(result[3].label).toBe("法案\n成立");
-  });
-
-  test("HC(参議院)の場合はステップ2と3が入れ替わる", () => {
-    const result = getOrderedSteps("HC", BASE_STEPS);
-    expect(result[0].label).toBe("法案\n提出");
-    expect(result[1].label).toBe("参議院\n審議");
-    expect(result[2].label).toBe("衆議院\n審議");
-    expect(result[3].label).toBe("法案\n成立");
+  // 町議会版: 一院制のため、提出院によって順序を入れ替えない
+  test.each([
+    "HR",
+    "HC",
+  ] as const)("提出院 %s でもステップ順序はそのまま", (house) => {
+    const result = getOrderedSteps(house, BASE_STEPS);
+    expect(result.map((s) => s.label)).toEqual([
+      "委員会・\n全員協議会",
+      "議案\n提出",
+      "本会議\n採決",
+    ]);
   });
 
   test("元の配列を変更しない", () => {
@@ -87,50 +83,33 @@ describe("calculateProgressWidth", () => {
     expect(calculateProgressWidth(0)).toBe(0);
   });
 
-  test("ステップ1は12.5%", () => {
-    expect(calculateProgressWidth(1)).toBe(12.5);
+  test("ステップ1は1/6", () => {
+    expect(calculateProgressWidth(1)).toBeCloseTo(100 / 6);
   });
 
-  test("ステップ2は37.5%", () => {
-    expect(calculateProgressWidth(2)).toBe(37.5);
+  test("ステップ2は50%", () => {
+    expect(calculateProgressWidth(2)).toBe(50);
   });
 
-  test("ステップ3は62.5%", () => {
-    expect(calculateProgressWidth(3)).toBe(62.5);
-  });
-
-  test("ステップ4は100%", () => {
-    expect(calculateProgressWidth(4)).toBe(100);
+  test("ステップ3（採決済み）は100%", () => {
+    expect(calculateProgressWidth(3)).toBe(100);
   });
 
   test("範囲外のステップは0%", () => {
-    expect(calculateProgressWidth(5)).toBe(0);
+    expect(calculateProgressWidth(4)).toBe(0);
     expect(calculateProgressWidth(-1)).toBe(0);
   });
 });
 
 describe("getCurrentStep", () => {
-  test("preparing は 0", () => {
-    expect(getCurrentStep("preparing")).toBe(0);
-  });
-
-  test("introduced は 1", () => {
-    expect(getCurrentStep("introduced")).toBe(1);
-  });
-
-  test("in_originating_house は 2", () => {
-    expect(getCurrentStep("in_originating_house")).toBe(2);
-  });
-
-  test("in_receiving_house は 3", () => {
-    expect(getCurrentStep("in_receiving_house")).toBe(3);
-  });
-
-  test("enacted は 4", () => {
-    expect(getCurrentStep("enacted")).toBe(4);
-  });
-
-  test("rejected は 4", () => {
-    expect(getCurrentStep("rejected")).toBe(4);
+  test.each([
+    ["preparing", 0],
+    ["in_originating_house", 1],
+    ["introduced", 2],
+    ["in_receiving_house", 2],
+    ["enacted", 3],
+    ["rejected", 3],
+  ] as const)("%s は %i", (status, step) => {
+    expect(getCurrentStep(status)).toBe(step);
   });
 });

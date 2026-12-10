@@ -14,3 +14,10 @@ export const EXTERNAL_LINKS = {
   UPSTREAM_SERVICE: "https://gikai.team-mir.ai/",
   UPSTREAM_REPO: "https://github.com/team-mirai/mirai-gikai",
 } as const;
+
+/**
+ * 中山町公式サイトの「議会だより」掲載ページ。
+ * 空にすると外部リンクを表示しない。
+ */
+export const TOWN_GIKAI_DAYORI_URL: string =
+  "https://www.town.nakayama.yamagata.jp/soshiki/gikai/328.html";

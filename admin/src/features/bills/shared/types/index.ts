@@ -65,26 +65,20 @@ export const ARTICLE_KIND_LABELS: Record<BillArticleKind, string> = {
 // ステータスを日本語ラベルに変換する関数
 export function getBillStatusLabel(
   status: BillStatus,
-  originatingHouse?: OriginatingHouse | null
+  _originatingHouse?: OriginatingHouse | null
 ): string {
   switch (status) {
     case "preparing":
       return "準備中";
     case "introduced":
       return "提出済み";
+    // 町議会版: 国会の「提出院・送付院」を「全員協議会・委員会での審査」「本会議」に読み替える（中山町議会のしおり参照）
     case "in_originating_house":
-      if (originatingHouse) {
-        return `${HOUSE_LABELS[originatingHouse]}審議中`;
-      }
-      return "審議中";
+      return "委員会等で審査中";
     case "in_receiving_house":
-      if (originatingHouse) {
-        const receivingHouse = originatingHouse === "HR" ? "HC" : "HR";
-        return `${HOUSE_LABELS[receivingHouse]}審議中`;
-      }
-      return "審議中";
+      return "本会議審議中";
     case "enacted":
-      return "成立";
+      return "可決";
     case "rejected":
       return "否決";
     default:

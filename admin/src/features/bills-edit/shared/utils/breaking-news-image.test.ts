@@ -161,7 +161,7 @@ describe("parseBreakingNewsImageInput", () => {
         { label: "参議院", state: "todo" },
         { label: "成立", state: "todo" },
       ],
-      proposalTypeLabel: "閣法",
+      proposalTypeLabel: "町長提出",
       place: "衆議院 本会議",
       titleLines: [
         "飲食料品の消費税を2年間1%にし、",
@@ -171,12 +171,12 @@ describe("parseBreakingNewsImageInput", () => {
     });
   });
 
-  it("議員立法なら種類のラベルを議員立法にする", () => {
+  it("議員発議なら種類のラベルを議員発議にする", () => {
     const parsed = parseBreakingNewsImageInput({
       ...VALID_PARAMS,
       proposalType: "member",
     });
-    expect(parsed.ok && parsed.proposalTypeLabel).toBe("議員立法");
+    expect(parsed.ok && parsed.proposalTypeLabel).toBe("議員発議");
   });
 
   it("種類が未設定なら種類のラベルを null にする", () => {

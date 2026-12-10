@@ -27,10 +27,9 @@ interface ProgressStepProps {
 
 // 基本ステップ定義
 const BASE_STEPS = [
-  { label: "法案\n提出" },
-  { label: "衆議院\n審議" },
-  { label: "参議院\n審議" },
-  { label: "法案\n成立" },
+  { label: "委員会・\n全員協議会" },
+  { label: "議案\n提出" },
+  { label: "本会議\n採決" },
 ] as const;
 
 // ステータスバッジコンポーネント

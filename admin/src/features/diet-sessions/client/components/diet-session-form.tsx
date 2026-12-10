@@ -116,13 +116,13 @@ export function DietSessionForm() {
         </div>
       </div>
       <div className="space-y-2">
-        <Label htmlFor={shugiinUrlId}>衆議院URL</Label>
+        <Label htmlFor={shugiinUrlId}>出典URL（議会だより等）</Label>
         <Input
           id={shugiinUrlId}
           type="url"
           value={shugiinUrl}
           onChange={(e) => setShugiinUrl(e.target.value)}
-          placeholder="https://www.shugiin.go.jp/..."
+          placeholder="https://（町公式サイトの議会だよりPDFなど）"
           disabled={isSubmitting}
         />
       </div>

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { isInterviewPage } from "@/lib/page-layout-utils";
 import { routes } from "@/lib/routes";
-import { policyLinks, primaryLinks } from "./footer.config";
+import { FORK_DISCLAIMER, policyLinks, primaryLinks } from "./footer.config";
 
 export function Footer() {
   const pathname = usePathname();
@@ -19,6 +19,7 @@ export function Footer() {
     <footer className="bg-mirai-gradient text-slate-900">
       <div className="mx-auto flex w-full max-w-[500px] flex-col items-center px-6 py-14 pb-20 text-center">
         <FooterLogoSection />
+        <FooterDisclaimer />
         <FooterPrimaryLinks />
         <FooterPolicies />
         <FooterCopyright />
@@ -30,16 +31,24 @@ export function Footer() {
 function FooterLogoSection() {
   return (
     <div className="flex flex-col items-center text-center mb-9">
-      <Link href={routes.home()} aria-label="みらい議会 トップページ">
+      <Link href={routes.home()} aria-label="みらい議会＠中山町 トップページ">
         <Image
           src="/img/logo.svg"
-          alt="みらい議会"
+          alt="みらい議会＠中山町"
           width={150}
           height={128}
           className="h-auto"
         />
       </Link>
     </div>
+  );
+}
+
+function FooterDisclaimer() {
+  return (
+    <p className="mb-7 text-[13px] font-bold text-slate-900">
+      {FORK_DISCLAIMER}
+    </p>
   );
 }
 
@@ -103,7 +112,7 @@ function FooterPolicies() {
 function FooterCopyright() {
   return (
     <div className="text-center text-sm font-medium text-slate-800">
-      © 2025 Team Mirai All rights Reserved
+      みらい議会＠中山町（team-mirai/mirai-gikai をもとに改変・AGPL-3.0）
     </div>
   );
 }

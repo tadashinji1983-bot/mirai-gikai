@@ -1,5 +1,6 @@
 import type { Route } from "next";
 import Link from "next/link";
+import { FORK_DISCLAIMER } from "@/components/layouts/footer/footer.config";
 import { EXTERNAL_LINKS } from "@/config/external-links";
 import { routes } from "@/lib/routes";
 
@@ -11,8 +12,8 @@ type FooterLinkItem = {
 
 const links: FooterLinkItem[] = [
   {
-    label: "チームみらいについて",
-    href: EXTERNAL_LINKS.TEAM_MIRAI_ABOUT,
+    label: "ソースコード",
+    href: EXTERNAL_LINKS.GITHUB_REPO,
     external: true,
   },
   {
@@ -63,7 +64,7 @@ export function DesktopMenuLinks() {
           lineHeight: "1.48em",
         }}
       >
-        © 2025 Team Mirai
+        {FORK_DISCLAIMER}
       </p>
     </div>
   );

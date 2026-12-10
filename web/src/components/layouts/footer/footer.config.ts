@@ -25,21 +25,24 @@ export const primaryLinks: FooterLink[] = [
     href: routes.home(),
   },
   {
-    label: "みらい議会とは",
-    href: EXTERNAL_LINKS.ABOUT_NOTE,
+    label: "ソースコード",
+    href: EXTERNAL_LINKS.GITHUB_REPO,
     external: true,
   },
   {
-    label: "チームみらいについて",
-    href: EXTERNAL_LINKS.TEAM_MIRAI_ABOUT,
+    label: "本家「みらい議会」",
+    href: EXTERNAL_LINKS.UPSTREAM_SERVICE,
     external: true,
   },
   {
-    label: "寄附で応援する",
-    href: EXTERNAL_LINKS.DONATION,
+    label: "fork元リポジトリ",
+    href: EXTERNAL_LINKS.UPSTREAM_REPO,
     external: true,
   },
 ];
+
+export const FORK_DISCLAIMER =
+  "これは政党チームみらいが運営しているものではありません";
 
 export const policyLinks: FooterPolicyLink[] = [
   {

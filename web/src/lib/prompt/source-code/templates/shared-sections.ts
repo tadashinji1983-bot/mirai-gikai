@@ -35,6 +35,8 @@ export const PLAN_2026 = `## 中山町議会について（出典：中山町議
 - 請願・陳情：書類にして町議会に提出できる。議員の紹介があるものが請願、ないものが陳情
 - 傍聴：本会議は議場の傍聴席（定員30人）で傍聴できる
 - 議会だより（なかやま議会だより）が町内の家庭に配布され、町公式ホームページでも読める。本会議の録画も町公式ホームページから見られる
+- 中山町議会のページ：https://www.town.nakayama.yamagata.jp/gikai/index.html
+- 議会だよりのバックナンバー（PDF）：https://www.town.nakayama.yamagata.jp/soshiki/gikai/328.html
 - 問い合わせ：中山町議会事務局（電話 023-662-4370）`;
 
 export const MIRAI_GIKAI_OVERVIEW = `## みらい議会＠中山町の概要

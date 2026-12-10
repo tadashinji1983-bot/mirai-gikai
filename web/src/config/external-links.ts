@@ -17,6 +17,7 @@ export const EXTERNAL_LINKS = {
 
 /**
  * 中山町公式サイトの「議会だより」掲載ページ。
- * URL が決まったら設定する。空のあいだは外部リンクを表示しない。
+ * 空にすると外部リンクを表示しない。
  */
-export const TOWN_GIKAI_DAYORI_URL: string = "";
+export const TOWN_GIKAI_DAYORI_URL: string =
+  "https://www.town.nakayama.yamagata.jp/soshiki/gikai/328.html";

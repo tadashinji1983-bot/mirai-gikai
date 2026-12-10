@@ -20,7 +20,7 @@ export function getStatusMessage(
   status: BillStatusEnum,
   statusNote: string | null | undefined
 ): string {
-  if (status === "preparing") return "法案提出前";
+  if (status === "preparing") return "議案提出前";
   return statusNote || "";
 }
 
@@ -37,17 +37,14 @@ export function getStepState(
 }
 
 /**
- * 発議院に応じてステップ順序を調整する
+ * ステップ順序を返す。
+ * 町議会版は一院制のため、提出院によって順序を入れ替えない。
  */
 export function getOrderedSteps(
-  originatingHouse: HouseEnum,
+  _originatingHouse: HouseEnum,
   baseSteps: readonly { readonly label: string }[]
 ): { label: string }[] {
-  const steps = baseSteps.map((s) => ({ label: s.label }));
-  if (originatingHouse === "HC") {
-    [steps[1], steps[2]] = [steps[2], steps[1]];
-  }
-  return steps;
+  return baseSteps.map((s) => ({ label: s.label }));
 }
 
 /**

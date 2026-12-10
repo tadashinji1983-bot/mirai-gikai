@@ -41,9 +41,9 @@ import { ThumbnailUpload } from "./thumbnail-upload";
 const BILL_STATUS_OPTIONS: Array<{ value: BillStatus; label: string }> = [
   { value: "preparing", label: "準備中" },
   { value: "introduced", label: "提出済み" },
-  { value: "in_originating_house", label: "審議中（提出院）" },
-  { value: "in_receiving_house", label: "審議中（送付院）" },
-  { value: "enacted", label: "成立" },
+  { value: "in_originating_house", label: "委員会等で審査中" },
+  { value: "in_receiving_house", label: "本会議審議中" },
+  { value: "enacted", label: "可決（認定・同意を含む）" },
   { value: "rejected", label: "否決" },
 ];
 
@@ -320,16 +320,16 @@ export function BillFormFields({
         name="shugiin_url"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>衆議院URL</FormLabel>
+            <FormLabel>出典URL（議会だより等）</FormLabel>
             <FormControl>
               <Input
                 {...field}
                 value={field.value || ""}
-                placeholder="https://www.shugiin.go.jp/..."
+                placeholder="https://（町公式サイトの議会だよりPDFなど）"
               />
             </FormControl>
             <FormDescription>
-              衆議院の議案ページURLを入力してください（「これから掲載される法案」表示時に外部リンクとして使用）
+              この議案の出典（議会だよりPDFなど）のURLを入力してください（「これから掲載される議案」表示時に外部リンクとして使用）
             </FormDescription>
             <FormMessage />
           </FormItem>

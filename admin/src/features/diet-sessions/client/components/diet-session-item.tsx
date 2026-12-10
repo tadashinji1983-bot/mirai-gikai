@@ -225,7 +225,7 @@ export function DietSessionItem({ session }: DietSessionItemProps) {
                   rel="noopener noreferrer"
                   className="text-blue-600 hover:underline"
                 >
-                  衆議院ページ ↗
+                  出典ページ ↗
                 </a>
               </div>
             )}

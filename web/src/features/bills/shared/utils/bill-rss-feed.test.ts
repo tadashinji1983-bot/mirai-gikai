@@ -79,7 +79,7 @@ describe("buildBillsRssFeed", () => {
         '<guid isPermaLink="true">https://gikai.example.com/bills/bill-1</guid>' +
         "<pubDate>Sun, 01 Nov 2026 00:00:00 GMT</pubDate>" +
         "<description>要約です</description>" +
-        "<category>国会審議中</category>" +
+        "<category>議会審議中</category>" +
         "<category>子育て</category>" +
         "</item>",
     ]);
@@ -163,12 +163,12 @@ describe("buildBillsRssFeed の審議状況の変化", () => {
 
     expect(itemsOf(xml)).toEqual([
       "<item>" +
-        "<title>【成立】わかりやすいタイトル</title>" +
+        "<title>【可決】わかりやすいタイトル</title>" +
         "<link>https://gikai.example.com/bills/bill-1</link>" +
         '<guid isPermaLink="false">https://gikai.example.com/bills/bill-1#status-change-change-1</guid>' +
         "<pubDate>Wed, 25 Nov 2026 00:00:00 GMT</pubDate>" +
-        "<description>審議状況が「成立」になりました。\n\n要約です</description>" +
-        "<category>法案成立</category>" +
+        "<description>審議状況が「可決」になりました。\n\n要約です</description>" +
+        "<category>可決</category>" +
         "</item>",
       "<item>" +
         "<title>わかりやすいタイトル</title>" +
@@ -176,12 +176,12 @@ describe("buildBillsRssFeed の審議状況の変化", () => {
         '<guid isPermaLink="true">https://gikai.example.com/bills/bill-1</guid>' +
         "<pubDate>Sun, 01 Nov 2026 00:00:00 GMT</pubDate>" +
         "<description>要約です</description>" +
-        "<category>法案成立</category>" +
+        "<category>可決</category>" +
         "</item>",
     ]);
   });
 
-  it("審議中の院は発議院から決める", () => {
+  it("町議会版は提出院に関係なく委員会等・本会議と表示する", () => {
     const xml = buildBillsRssFeed(
       baseUrl,
       [bill({ originating_house: "HC" })],
@@ -196,10 +196,10 @@ describe("buildBillsRssFeed の審議状況の変化", () => {
     );
 
     expect(xml).toContain(
-      "<title>【参議院審議中】わかりやすいタイトル</title>"
+      "<title>【委員会等で審査中】わかりやすいタイトル</title>"
     );
     expect(xml).toContain(
-      "<title>【衆議院審議中】わかりやすいタイトル</title>"
+      "<title>【本会議審議中】わかりやすいタイトル</title>"
     );
   });
 

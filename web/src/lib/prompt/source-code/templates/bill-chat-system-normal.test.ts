@@ -26,7 +26,7 @@ describe("buildBillChatSystemNormalPrompt", () => {
     const result = buildBillChatSystemNormalPrompt("a", "b", "c", "d");
 
     expect(result).toContain("みらい議会");
-    expect(result).toContain("チームみらい");
+    expect(result).toContain("中山町議会");
   });
 
   it("knowledgeSource を渡すと <knowledge_source> セクションが含まれる", () => {

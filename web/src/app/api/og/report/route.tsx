@@ -157,7 +157,7 @@ export async function GET(request: Request) {
         {logoDataUrl && (
           // biome-ignore lint/performance/noImgElement: ignore
           <img
-            alt="チームみらいロゴ"
+            alt="みらい議会＠中山町ロゴ"
             src={logoDataUrl}
             width={189}
             height={160}

@@ -41,7 +41,7 @@ export function DesktopMenuLogo() {
             lineHeight: "2em",
           }}
         >
-          国会の議論をわかりやすく
+          中山町議会の議論をわかりやすく
         </p>
       </div>
     </Link>

@@ -40,8 +40,8 @@ import { ThumbnailUpload } from "./thumbnail-upload";
 
 const BILL_STATUS_OPTIONS: Array<{ value: BillStatus; label: string }> = [
   { value: "preparing", label: "準備中" },
-  { value: "introduced", label: "提出済み" },
   { value: "in_originating_house", label: "委員会等で審査中" },
+  { value: "introduced", label: "提出済み" },
   { value: "in_receiving_house", label: "本会議審議中" },
   { value: "enacted", label: "可決（認定・同意を含む）" },
   { value: "rejected", label: "否決" },

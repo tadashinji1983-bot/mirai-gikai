@@ -8,10 +8,9 @@ import {
 } from "./bill-progress";
 
 const BASE_STEPS = [
+  { label: "委員会・\n全員協議会" },
   { label: "議案\n提出" },
-  { label: "全員協議会\n・委員会" },
   { label: "本会議\n採決" },
-  { label: "可決" },
 ] as const;
 
 describe("getStatusMessage", () => {
@@ -65,10 +64,9 @@ describe("getOrderedSteps", () => {
   ] as const)("提出院 %s でもステップ順序はそのまま", (house) => {
     const result = getOrderedSteps(house, BASE_STEPS);
     expect(result.map((s) => s.label)).toEqual([
+      "委員会・\n全員協議会",
       "議案\n提出",
-      "全員協議会\n・委員会",
       "本会議\n採決",
-      "可決",
     ]);
   });
 
@@ -85,50 +83,33 @@ describe("calculateProgressWidth", () => {
     expect(calculateProgressWidth(0)).toBe(0);
   });
 
-  test("ステップ1は12.5%", () => {
-    expect(calculateProgressWidth(1)).toBe(12.5);
+  test("ステップ1は1/6", () => {
+    expect(calculateProgressWidth(1)).toBeCloseTo(100 / 6);
   });
 
-  test("ステップ2は37.5%", () => {
-    expect(calculateProgressWidth(2)).toBe(37.5);
+  test("ステップ2は50%", () => {
+    expect(calculateProgressWidth(2)).toBe(50);
   });
 
-  test("ステップ3は62.5%", () => {
-    expect(calculateProgressWidth(3)).toBe(62.5);
-  });
-
-  test("ステップ4は100%", () => {
-    expect(calculateProgressWidth(4)).toBe(100);
+  test("ステップ3（採決済み）は100%", () => {
+    expect(calculateProgressWidth(3)).toBe(100);
   });
 
   test("範囲外のステップは0%", () => {
-    expect(calculateProgressWidth(5)).toBe(0);
+    expect(calculateProgressWidth(4)).toBe(0);
     expect(calculateProgressWidth(-1)).toBe(0);
   });
 });
 
 describe("getCurrentStep", () => {
-  test("preparing は 0", () => {
-    expect(getCurrentStep("preparing")).toBe(0);
-  });
-
-  test("introduced は 1", () => {
-    expect(getCurrentStep("introduced")).toBe(1);
-  });
-
-  test("in_originating_house は 2", () => {
-    expect(getCurrentStep("in_originating_house")).toBe(2);
-  });
-
-  test("in_receiving_house は 3", () => {
-    expect(getCurrentStep("in_receiving_house")).toBe(3);
-  });
-
-  test("enacted は 4", () => {
-    expect(getCurrentStep("enacted")).toBe(4);
-  });
-
-  test("rejected は 4", () => {
-    expect(getCurrentStep("rejected")).toBe(4);
+  test.each([
+    ["preparing", 0],
+    ["in_originating_house", 1],
+    ["introduced", 2],
+    ["in_receiving_house", 2],
+    ["enacted", 3],
+    ["rejected", 3],
+  ] as const)("%s は %i", (status, step) => {
+    expect(getCurrentStep(status)).toBe(step);
   });
 });

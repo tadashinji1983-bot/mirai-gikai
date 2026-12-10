@@ -1,17 +1,17 @@
 import type { BillStatusEnum, HouseEnum } from "../types";
 
-// ステップ番号マッピング
+// ステップ番号マッピング（町議会版: 委員会・全員協議会 → 議案提出 → 本会議採決）
 const STATUS_TO_STEP: Record<BillStatusEnum, number> = {
   preparing: 0,
-  introduced: 1,
-  in_originating_house: 2,
-  in_receiving_house: 3,
-  enacted: 4,
-  rejected: 4,
+  in_originating_house: 1, // 委員会・全員協議会で審査中
+  introduced: 2, // 議案提出済み
+  in_receiving_house: 2, // 提出後、本会議で審議中（採決前）
+  enacted: 3,
+  rejected: 3,
 } as const;
 
-// プログレス比率
-const PROGRESS_RATIOS = [0, 1 / 8, 3 / 8, 5 / 8, 1] as const;
+// プログレス比率（3ステップ: 各ステップの中心 1/6・1/2、採決済みで端まで）
+const PROGRESS_RATIOS = [0, 1 / 6, 1 / 2, 1] as const;
 
 /**
  * ステータスとステータスノートからメッセージを生成する

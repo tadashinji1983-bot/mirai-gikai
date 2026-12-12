@@ -1,5 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@mirai-gikai/supabase";
+import { createUser, deleteUser } from "@mirai-gikai/supabase/credentials";
+import { isCredentialsAuth } from "@/lib/auth/auth-mode";
 
 export async function findAdminUsers() {
   const supabase = createAdminClient();
@@ -15,6 +17,10 @@ export async function createAuthUser(params: {
   email: string;
   password: string;
 }) {
+  if (isCredentialsAuth) {
+    await createUser({ ...params, roles: ["admin"] });
+    return;
+  }
   const supabase = createAdminClient();
   const { error } = await supabase.auth.admin.createUser({
     email: params.email,
@@ -29,6 +35,10 @@ export async function createAuthUser(params: {
 }
 
 export async function deleteAuthUser(userId: string) {
+  if (isCredentialsAuth) {
+    await deleteUser(userId);
+    return;
+  }
   const supabase = createAdminClient();
   const { error } = await supabase.auth.admin.deleteUser(userId);
 

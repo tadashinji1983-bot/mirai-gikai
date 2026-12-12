@@ -8,7 +8,16 @@
   "exports": {
     ".": {
       "types": "./src/index.ts",
+      "browser": "./src/index.browser.ts",
       "default": "./src/index.ts"
+    },
+    "./session": {
+      "types": "./src/session/token.ts",
+      "default": "./src/session/token.ts"
+    },
+    "./credentials": {
+      "types": "./src/credentials/index.ts",
+      "default": "./src/credentials/index.ts"
     }
   },
   "dependencies": {

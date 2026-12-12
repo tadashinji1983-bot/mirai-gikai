@@ -49,6 +49,7 @@
     "nanoid": "^5.1.5",
     "next": "15.5.29",
     "nextjs-toploader": "^3.9.17",
+    "pg": "^8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-markdown": "^10.1.0",

@@ -4,6 +4,15 @@ import { HTML_LIMITED_BOT_UA_RE } from "next/dist/shared/lib/router/utils/html-b
 const isDev = process.env.NODE_ENV === "development";
 
 const nextConfig: NextConfig = {
+  // DATABASE_URL（Neon 直結）があれば、ログイン方式を「署名つきCookie」に切り替える。
+  // ブラウザ側のコードにも埋め込まれる（秘密情報は含まない）。
+  env: {
+    NEXT_PUBLIC_AUTH_MODE: process.env.DATABASE_URL
+      ? "credentials"
+      : "supabase",
+  },
+  // pg（データベース接続）はバンドルせず、Node からそのまま読み込む
+  serverExternalPackages: ["pg"],
   experimental: {
     serverSourceMaps: true,
   },

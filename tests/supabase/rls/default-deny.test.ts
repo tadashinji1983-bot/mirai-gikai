@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  cleanupTestUser,
+  createTestUser,
   getAnonClient,
   getAuthenticatedClient,
-  createTestUser,
-  cleanupTestUser,
+  isDbMode,
 } from "../utils";
 
 /**
@@ -27,9 +28,9 @@ const tables = [
   "interview_report",
 ] as const;
 
-describe("RLS default deny（全テーブル共通）", () => {
+describe.skipIf(isDbMode)("RLS default deny（全テーブル共通）", () => {
   describe("anon クライアント", () => {
-    const anon = getAnonClient();
+    const anon = isDbMode ? (undefined as never) : getAnonClient();
 
     for (const table of tables) {
       it(`${table}: SELECT が空結果になる`, async () => {

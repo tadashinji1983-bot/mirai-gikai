@@ -525,6 +525,30 @@ export type Database = {
         }
         Relationships: []
       }
+      file_objects: {
+        Row: {
+          bucket: string
+          content_type: string
+          created_at: string
+          data: string
+          name: string
+        }
+        Insert: {
+          bucket: string
+          content_type: string
+          created_at?: string
+          data: string
+          name: string
+        }
+        Update: {
+          bucket?: string
+          content_type?: string
+          created_at?: string
+          data?: string
+          name?: string
+        }
+        Relationships: []
+      }
       interview_configs: {
         Row: {
           bill_id: string
@@ -1484,6 +1508,10 @@ export type Database = {
           id: string
           last_sign_in_at: string
         }[]
+      }
+      get_file_object: {
+        Args: { p_bucket: string; p_name: string }
+        Returns: Json
       }
       get_chat_usage_metrics: {
         Args: { p_bill_id?: string; p_from?: string; p_to?: string }

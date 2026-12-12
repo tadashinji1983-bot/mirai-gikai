@@ -1,10 +1,23 @@
 import { createClient } from "@supabase/supabase-js";
+import { createAdminClient } from "../../packages/supabase/src/admin";
+import {
+  createUser,
+  deleteUser,
+} from "../../packages/supabase/src/credentials/index";
 import type { Database } from "../../packages/supabase/types/supabase.types";
+
+/**
+ * DATABASE_URL があるときは Neon（普通の PostgreSQL）に直結して実行する。
+ * ない場合は従来どおりローカルの Supabase に接続する。
+ */
+export const isDbMode = Boolean(process.env.DATABASE_URL);
 
 // ── 環境変数（`.env` または CI が供給。`npx supabase status` で確認） ──
 const SUPABASE_URL = process.env.SUPABASE_URL ?? "http://127.0.0.1:54421";
-const SECRET_KEY = requireEnv("SUPABASE_SECRET_KEY");
-const PUBLISHABLE_KEY = requireEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY");
+const SECRET_KEY = isDbMode ? "" : requireEnv("SUPABASE_SECRET_KEY");
+const PUBLISHABLE_KEY = isDbMode
+  ? ""
+  : requireEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY");
 
 function requireEnv(name: string): string {
   const value = process.env[name];
@@ -17,16 +30,28 @@ function requireEnv(name: string): string {
 }
 
 // ── クライアント ──
-/** secret key クライアント（RLS バイパス） */
-export const adminClient = createClient<Database>(SUPABASE_URL, SECRET_KEY);
+/** secret key クライアント（RLS バイパス）。DATABASE_URL があれば PostgreSQL 直結 */
+export const adminClient = isDbMode
+  ? createAdminClient()
+  : createClient<Database>(SUPABASE_URL, SECRET_KEY);
 
-/** publishable key クライアント（RLS 適用） */
+function requireSupabaseMode(): void {
+  if (isDbMode) {
+    throw new Error(
+      "このテストは Supabase 専用です（DATABASE_URL 設定時は skip してください）"
+    );
+  }
+}
+
+/** publishable key クライアント（RLS 適用）。Supabase 専用 */
 export function getAnonClient() {
+  requireSupabaseMode();
   return createClient<Database>(SUPABASE_URL, PUBLISHABLE_KEY);
 }
 
-/** 認証済みクライアントを取得 */
+/** 認証済みクライアントを取得。Supabase 専用 */
 export async function getAuthenticatedClient(email: string, password: string) {
+  requireSupabaseMode();
   const client = createClient<Database>(SUPABASE_URL, PUBLISHABLE_KEY);
   const { error } = await client.auth.signInWithPassword({
     email,
@@ -48,6 +73,10 @@ export async function createTestAdminUser(
   email = `test-admin-${Date.now()}@example.com`,
   password = "test-password-123"
 ): Promise<TestUser> {
+  if (isDbMode) {
+    const user = await createUser({ email, password, roles: ["admin"] });
+    return { id: user.id, email, password };
+  }
   const { data, error } = await adminClient.auth.admin.createUser({
     email,
     password,
@@ -63,6 +92,10 @@ export async function createTestUser(
   email = `test-user-${Date.now()}@example.com`,
   password = "test-password-123"
 ): Promise<TestUser> {
+  if (isDbMode) {
+    const user = await createUser({ email, password });
+    return { id: user.id, email, password };
+  }
   const { data, error } = await adminClient.auth.admin.createUser({
     email,
     password,
@@ -74,6 +107,10 @@ export async function createTestUser(
 
 /** テストユーザーを削除 */
 export async function cleanupTestUser(userId: string): Promise<void> {
+  if (isDbMode) {
+    await deleteUser(userId);
+    return;
+  }
   const { error } = await adminClient.auth.admin.deleteUser(userId);
   if (error) {
     console.warn(`ユーザー ${userId} の削除失敗: ${error.message}`);

@@ -5,10 +5,11 @@ import {
   createTestUser,
   getAnonClient,
   getAuthenticatedClient,
+  isDbMode,
   type TestUser,
 } from "../utils";
 
-describe("is_admin() 関数", () => {
+describe.skipIf(isDbMode)("is_admin() 関数", () => {
   let adminUser: TestUser;
   let normalUser: TestUser;
 

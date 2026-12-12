@@ -61,7 +61,8 @@ join pg_namespace n on n.oid = t.relnamespace
 where n.nspname = 'public' and i.indisunique and i.indpred is null`;
 
 const FUNCTION_SQL = `
-select p.proname as name, p.proargnames as arg_names, p.pronargs as n_args,
+select p.proname as name, p.proargnames as arg_names, p.proargmodes::text[] as arg_modes,
+  p.pronargs as n_args,
   array(select format_type(o, null) from unnest(p.proargtypes::oid[]) with ordinality u(o, ord)
         order by ord) as arg_types,
   p.proretset as returns_set, t.typtype as ret_typtype,
@@ -97,8 +98,15 @@ export async function loadMetadata(db: Queryable): Promise<DbMetadata> {
 
   const functions = new Map<string, FunctionMeta>();
   for (const r of fnRes.rows) {
-    const nArgs = Number(r.n_args);
-    const names = ((r.arg_names as string[] | null) ?? []).slice(0, nArgs);
+    const modes = r.arg_modes as string[] | null;
+    // 引数名は OUT／TABLE の列名も含むので、入力引数（i, b, v）だけに絞る
+    const allNames = (r.arg_names as string[] | null) ?? [];
+    const names = allNames.filter(
+      (_, i) => !modes || ["i", "b", "v"].includes(modes[i])
+    );
+    // RETURNS TABLE(列) / OUT 引数がある関数は、列が1つでも「行」を返す
+    // （PostgreSQL は列が1つだけだと戻り値の型をその列の型として記録する）
+    const hasOutColumns = Boolean(modes?.some((m) => m === "t" || m === "o"));
     const typtype = r.ret_typtype as string;
     functions.set(r.name as string, {
       name: r.name as string,
@@ -107,7 +115,7 @@ export async function loadMetadata(db: Queryable): Promise<DbMetadata> {
       returnsSet: Boolean(r.returns_set),
       returnKind: r.is_void
         ? "void"
-        : typtype === "c" || typtype === "p"
+        : hasOutColumns || typtype === "c" || typtype === "p"
           ? "composite"
           : "scalar",
     });

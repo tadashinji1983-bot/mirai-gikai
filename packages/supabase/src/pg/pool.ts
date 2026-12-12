@@ -24,3 +24,10 @@ export function getPgPool(): Pool {
   }
   return globalForPool.__miraiPgPool;
 }
+
+/** スクリプト（シードなど）が終了できるよう、接続を閉じる */
+export async function closePgPool(): Promise<void> {
+  const pool = globalForPool.__miraiPgPool;
+  globalForPool.__miraiPgPool = undefined;
+  await pool?.end();
+}

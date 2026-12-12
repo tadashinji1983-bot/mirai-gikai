@@ -77,6 +77,30 @@ describe("validateShareImageTitle", () => {
   });
 });
 
+describe("isAllowedSharePhotoUrl（Neon 直結の /api/files）", () => {
+  const WEB = "https://town.example.com";
+  const PREFIX = "/api/files/bill-thumbnails/";
+
+  it("公開側アプリの /api/files/bill-thumbnails/ 配下だけを許可する", () => {
+    expect(
+      isAllowedSharePhotoUrl(`${WEB}${PREFIX}share-src_new_1.png`, WEB, PREFIX)
+    ).toBe(true);
+    expect(
+      isAllowedSharePhotoUrl(`${WEB}/api/files/other/x.png`, WEB, PREFIX)
+    ).toBe(false);
+    expect(
+      isAllowedSharePhotoUrl(
+        `https://evil.example.com${PREFIX}x.png`,
+        WEB,
+        PREFIX
+      )
+    ).toBe(false);
+    expect(
+      isAllowedSharePhotoUrl(`${WEB}${PREFIX}../secret.png`, WEB, PREFIX)
+    ).toBe(false);
+  });
+});
+
 describe("isAllowedSharePhotoUrl", () => {
   it("自前 Supabase の bill-thumbnails 公開 URL は許可する", () => {
     expect(isAllowedSharePhotoUrl(PHOTO_URL, SUPABASE_URL)).toBe(true);

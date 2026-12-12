@@ -65,6 +65,8 @@ describe("set_mirai_stances_published_at トリガー", () => {
     });
     expect(stance.published_at).not.toBeNull();
 
+    // 通信が速い環境でも、前後の時刻が同じミリ秒にならないよう少し待つ
+    await new Promise((resolve) => setTimeout(resolve, 10));
     const published = await updateStance(billId, { publish_at: null });
     expect(new Date(published ?? "").getTime()).toBeGreaterThan(
       new Date(stance.published_at ?? "").getTime()

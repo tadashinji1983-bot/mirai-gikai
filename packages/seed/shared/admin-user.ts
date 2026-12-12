@@ -1,4 +1,5 @@
-import type { AdminClient } from "./helper";
+import { createUser } from "@mirai-gikai/supabase/credentials";
+import { type AdminClient, isLocalHostUrl } from "./helper";
 
 const DEFAULT_ADMIN_EMAIL = "admin@example.com";
 const DEFAULT_ADMIN_PASSWORD = "admin123456";
@@ -35,6 +36,12 @@ export function isLocalSupabaseUrl(rawUrl: string | undefined): boolean {
 export async function seedLocalAdminUser(
   supabase: AdminClient
 ): Promise<void> {
+  // Neon（PostgreSQL 直結）
+  if (process.env.DATABASE_URL) {
+    await seedLocalAdminUserDirect();
+    return;
+  }
+
   const supabaseUrl = process.env.SUPABASE_URL;
   if (!isLocalSupabaseUrl(supabaseUrl)) {
     console.log(
@@ -66,4 +73,27 @@ export async function seedLocalAdminUser(
   }
 
   console.log(`✅ Created admin user: ${email}`);
+}
+
+/** Neon 直結時: auth.users に直接作成（接続先が localhost のときだけ） */
+async function seedLocalAdminUserDirect(): Promise<void> {
+  if (!isLocalHostUrl(process.env.DATABASE_URL)) {
+    console.log(
+      "⏭️  Skipping admin user seeding: DATABASE_URL is not a localhost database"
+    );
+    return;
+  }
+  const email = process.env.SEED_ADMIN_EMAIL || DEFAULT_ADMIN_EMAIL;
+  const password = process.env.SEED_ADMIN_PASSWORD || DEFAULT_ADMIN_PASSWORD;
+  console.log("👤 Creating local admin user...");
+  try {
+    await createUser({ email, password, roles: ["admin"] });
+    console.log(`✅ Created admin user: ${email}`);
+  } catch (e) {
+    if ((e as { code?: string }).code === "email_exists") {
+      console.log(`✅ Admin user already exists: ${email}`);
+      return;
+    }
+    throw e;
+  }
 }

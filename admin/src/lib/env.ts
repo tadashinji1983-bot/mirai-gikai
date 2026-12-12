@@ -15,7 +15,17 @@ if (!process.env.DATABASE_URL) {
   }
 }
 
+// サムネイル画像の置き場。Neon 直結時は公開側アプリの /api/files、そうでなければ Supabase Storage
+const usesDbFileStorage = Boolean(process.env.DATABASE_URL);
+const webUrl = process.env.NEXT_PUBLIC_WEB_URL || "http://localhost:3000";
+
 export const env = {
+  thumbnailStorage: usesDbFileStorage
+    ? { origin: webUrl, pathPrefix: "/api/files/bill-thumbnails/" }
+    : {
+        origin: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
+        pathPrefix: "/storage/v1/object/public/bill-thumbnails/",
+      },
   adminUrl: process.env.VERCEL_URL
     ? `https://${process.env.VERCEL_URL}`
     : process.env.ADMIN_URL || "http://localhost:3001",

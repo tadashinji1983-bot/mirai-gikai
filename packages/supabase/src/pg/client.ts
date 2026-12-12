@@ -10,6 +10,7 @@ import {
   parseOrString,
   splitColumnPath,
 } from "./filter-parser";
+import { createPgStorage } from "./storage";
 import {
   type DbMetadata,
   type FunctionMeta,
@@ -120,6 +121,8 @@ export class PgQueryBuilder implements PromiseLike<PgResult> {
   private offsetN: number | undefined;
   private body: unknown;
   private upsertOpts: { onConflict?: string; ignoreDuplicates?: boolean } = {};
+  /** false のとき、行ごとに未指定の列は NULL ではなく DEFAULT にする */
+  private defaultToNull = true;
   private mode: "many" | "single" | "maybeSingle" = "many";
   private shouldThrow = false;
 
@@ -140,9 +143,10 @@ export class PgQueryBuilder implements PromiseLike<PgResult> {
     }
     return this;
   }
-  insert(values: unknown) {
+  insert(values: unknown, opts?: { defaultToNull?: boolean }) {
     this.op = "insert";
     this.body = values;
+    this.defaultToNull = opts?.defaultToNull ?? true;
     return this;
   }
   update(values: unknown) {
@@ -152,11 +156,16 @@ export class PgQueryBuilder implements PromiseLike<PgResult> {
   }
   upsert(
     values: unknown,
-    opts?: { onConflict?: string; ignoreDuplicates?: boolean }
+    opts?: {
+      onConflict?: string;
+      ignoreDuplicates?: boolean;
+      defaultToNull?: boolean;
+    }
   ) {
     this.op = "upsert";
     this.body = values;
     this.upsertOpts = opts ?? {};
+    this.defaultToNull = opts?.defaultToNull ?? true;
     return this;
   }
   delete() {
@@ -362,6 +371,8 @@ export class PgQueryBuilder implements PromiseLike<PgResult> {
     const target = `public.${quoteIdent(table)}`;
     const ctx = new SqlContext(meta);
     let stmt: string;
+    // 複数グループの insert は、データ変更を含む CTE を最上位に並べる必要がある
+    let leadingCtes: string[] = [];
 
     // トップレベルの条件は更新・削除の WHERE に、埋め込み側の条件は戻り値の整形に使う
     const embeddedFilters = this.filters.filter(
@@ -377,35 +388,73 @@ export class PgQueryBuilder implements PromiseLike<PgResult> {
         unknown
       >[];
       if (rows.length === 0) return this.ok(this.returning ? [] : null, null);
-      const cols = [...new Set(rows.flatMap((r) => Object.keys(r)))];
-      if (cols.length === 0) {
-        throw new QueryError("挿入する列がありません", "PGRST102");
+
+      const conflict =
+        this.op === "upsert"
+          ? this.upsertOpts.onConflict
+            ? this.upsertOpts.onConflict.split(",").map((s) => s.trim())
+            : (meta.primaryKeys.get(table) ?? [])
+          : [];
+      if (this.op === "upsert" && conflict.length === 0) {
+        throw new QueryError(
+          `テーブル "${table}" に主キーがないため onConflict が必要です`,
+          "PGRST102"
+        );
       }
-      const colList = cols.map(quoteIdent).join(", ");
-      const p = ctx.rawParam(JSON.stringify(rows));
-      stmt =
-        `insert into ${target} (${colList}) select ${colList} ` +
-        `from json_populate_recordset(null::${target}, ${p}::json)`;
-      if (this.op === "upsert") {
-        const conflict = this.upsertOpts.onConflict
-          ? this.upsertOpts.onConflict.split(",").map((s) => s.trim())
-          : (meta.primaryKeys.get(table) ?? []);
-        if (conflict.length === 0) {
-          throw new QueryError(
-            `テーブル "${table}" に主キーがないため onConflict が必要です`,
-            "PGRST102"
-          );
+
+      const buildInsert = (group: Record<string, unknown>[], cols: string[]) => {
+        if (cols.length === 0) {
+          throw new QueryError("挿入する列がありません", "PGRST102");
         }
-        const updatable = cols.filter((c) => !conflict.includes(c));
-        stmt += ` on conflict (${conflict.map(quoteIdent).join(", ")}) `;
-        stmt +=
-          this.upsertOpts.ignoreDuplicates || updatable.length === 0
-            ? "do nothing"
-            : `do update set ${updatable
-                .map((c) => `${quoteIdent(c)} = excluded.${quoteIdent(c)}`)
-                .join(", ")}`;
+        const colList = cols.map(quoteIdent).join(", ");
+        const p = ctx.rawParam(JSON.stringify(group));
+        let sql =
+          `insert into ${target} (${colList}) select ${colList} ` +
+          `from json_populate_recordset(null::${target}, ${p}::json)`;
+        if (this.op === "upsert") {
+          const updatable = cols.filter((c) => !conflict.includes(c));
+          sql += ` on conflict (${conflict.map(quoteIdent).join(", ")}) `;
+          sql +=
+            this.upsertOpts.ignoreDuplicates || updatable.length === 0
+              ? "do nothing"
+              : `do update set ${updatable
+                  .map((c) => `${quoteIdent(c)} = excluded.${quoteIdent(c)}`)
+                  .join(", ")}`;
+        }
+        return sql;
+      };
+
+      // 既定: 全行の列の和集合で 1 文（未指定の行は NULL）。
+      // defaultToNull: false: 同じ列構成の連続した行ごとに分け、未指定の列は DEFAULT にする
+      const groups: { rows: Record<string, unknown>[]; cols: string[] }[] = [];
+      if (this.defaultToNull) {
+        groups.push({
+          rows,
+          cols: [...new Set(rows.flatMap((r) => Object.keys(r)))],
+        });
+      } else {
+        for (const row of rows) {
+          const cols = Object.keys(row);
+          const key = [...cols].sort().join("\u0000");
+          const last = groups[groups.length - 1];
+          if (last && [...last.cols].sort().join("\u0000") === key) {
+            last.rows.push(row);
+          } else {
+            groups.push({ rows: [row], cols });
+          }
+        }
       }
-      if (this.returning) stmt += " returning *";
+
+      if (groups.length === 1) {
+        stmt = buildInsert(groups[0].rows, groups[0].cols);
+        if (this.returning) stmt += " returning *";
+      } else {
+        // 入力順を保つため、グループごとの CTE を順に UNION ALL する
+        leadingCtes = groups.map(
+          (g, i) => `_g${i} as (${buildInsert(g.rows, g.cols)} returning *)`
+        );
+        stmt = groups.map((_, i) => `select * from _g${i}`).join(" union all ");
+      }
     } else if (this.op === "update") {
       const values = this.body as Record<string, unknown>;
       const cols = Object.keys(values ?? {});
@@ -431,7 +480,10 @@ export class PgQueryBuilder implements PromiseLike<PgResult> {
     }
 
     if (!this.returning) {
-      await this.db.query(stmt, ctx.values);
+      await this.db.query(
+        leadingCtes.length ? `with ${leadingCtes.join(", ")} select 1` : stmt,
+        ctx.values
+      );
       return this.ok(null, null, this.op === "insert" ? 201 : 204);
     }
 
@@ -445,7 +497,8 @@ export class PgQueryBuilder implements PromiseLike<PgResult> {
       offset: this.offsetN,
       initialValues: ctx.values,
     });
-    const res = await this.db.query(`with _m as (${stmt}) ${built.text}`, built.values);
+    const ctes = [...leadingCtes, `_m as (${stmt})`].join(", ");
+    const res = await this.db.query(`with ${ctes} ${built.text}`, built.values);
     return this.shape(res.rows[0].data as unknown[], null);
   }
 
@@ -521,6 +574,7 @@ function buildRpcArgs(
 }
 
 export interface PgClient {
+  storage: ReturnType<typeof createPgStorage>;
   from(table: string): PgQueryBuilder;
   rpc(
     fn: string,
@@ -532,6 +586,7 @@ export interface PgClient {
 export function createPgClient(pool: Queryable): PgClient {
   const db = new PgDb(pool);
   return {
+    storage: createPgStorage(pool),
     from: (table) => new PgQueryBuilder(db, { kind: "table", table }),
     rpc: (fn, args = {}) => new PgQueryBuilder(db, { kind: "rpc", fn, args }),
   };

@@ -298,3 +298,89 @@ describe.skipIf(!url)("PgClient（実DB）", () => {
     await pool.query("delete from public.chat_usage_events where session_id = $1", [tag]);
   });
 });
+
+describe.skipIf(!url)("PgClient storage（実DB）", () => {
+  it("アップロード → 重複はエラー → upsert → 公開URL → 削除", async () => {
+    const pool = new Pool({ connectionString: url });
+    // biome-ignore lint/suspicious/noExplicitAny: テストでは型を問わない
+    const client: any = createPgClient(pool);
+    const name = `pgtest-${Date.now()}.png`;
+    const bucket = client.storage.from("pgtest-bucket");
+
+    const first = await bucket.upload(name, new Uint8Array([1, 2, 3]), {
+      contentType: "image/png",
+    });
+    expect(first.error).toBeNull();
+    expect(first.data.path).toBe(name);
+
+    const dup = await bucket.upload(name, new Uint8Array([9]), {
+      contentType: "image/png",
+    });
+    expect(dup.error?.message).toContain("already exists");
+
+    const up = await bucket.upload(name, new Blob([new Uint8Array([4, 5])]), {
+      contentType: "image/png",
+      upsert: true,
+    });
+    expect(up.error).toBeNull();
+    const row = await pool.query(
+      "select data, content_type from public.file_objects where bucket = 'pgtest-bucket' and name = $1",
+      [name]
+    );
+    expect([...row.rows[0].data]).toEqual([4, 5]);
+    expect(row.rows[0].content_type).toBe("image/png");
+
+    expect(bucket.getPublicUrl(name).data.publicUrl).toMatch(
+      /\/api\/files\/pgtest-bucket\/pgtest-\d+\.png$/
+    );
+
+    const removed = await bucket.remove([name]);
+    expect(removed.error).toBeNull();
+    const after = await pool.query(
+      "select 1 from public.file_objects where bucket = 'pgtest-bucket'"
+    );
+    expect(after.rows).toHaveLength(0);
+    await pool.end();
+  });
+});
+
+describe.skipIf(!url)("PgClient 一括insert の defaultToNull", () => {
+  it("defaultToNull: false なら未指定の列は DEFAULT、既定では NULL になる", async () => {
+    const pool = new Pool({ connectionString: url });
+    // biome-ignore lint/suspicious/noExplicitAny: テストでは型を問わない
+    const db: any = createPgClient(pool);
+    const tag = `dtn-${Date.now()}`;
+    const { data: bill } = await db
+      .from("bills")
+      .insert({ name: tag, originating_house: "HR", status: "introduced" })
+      .select("id")
+      .single();
+    const { data: bill2 } = await db
+      .from("bills")
+      .insert({ name: `${tag}-2`, originating_house: "HR", status: "introduced" })
+      .select("id")
+      .single();
+
+    // reason_points は NOT NULL default '{}'。1行目だけ指定、2行目は未指定
+    const rows = [
+      { bill_id: bill.id, type: "for", reason_points: ["a", "b"] },
+      { bill_id: bill2.id, type: "against" },
+    ];
+    const asNull = await db.from("mirai_stances").insert(rows).select("id");
+    expect(asNull.error?.code).toBe("23502"); // 既定は NULL → NOT NULL 違反
+
+    const asDefault = await db
+      .from("mirai_stances")
+      .insert(rows, { defaultToNull: false })
+      .select("bill_id, reason_points");
+    expect(asDefault.error).toBeNull();
+    // 入力順が保たれ、2行目は DEFAULT（空配列）
+    expect(asDefault.data).toEqual([
+      { bill_id: bill.id, reason_points: ["a", "b"] },
+      { bill_id: bill2.id, reason_points: [] },
+    ]);
+
+    await pool.query("delete from public.bills where name like $1", [`${tag}%`]);
+    await pool.end();
+  });
+});

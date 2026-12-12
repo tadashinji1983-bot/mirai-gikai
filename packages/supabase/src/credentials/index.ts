@@ -6,3 +6,4 @@ export {
   findUserById,
   verifyLogin,
 } from "./users";
+export { closePgPool } from "../pg/pool";

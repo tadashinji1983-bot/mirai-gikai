@@ -19,6 +19,8 @@ describe("update_updated_at_column トリガー", () => {
     // 少し待ってから更新（タイムスタンプの差を確実にする）
     await new Promise((r) => setTimeout(r, 100));
 
+    // 通信が速い環境でも、前後の時刻が同じミリ秒にならないよう少し待つ
+    await new Promise((resolve) => setTimeout(resolve, 10));
     const { error } = await adminClient
       .from("bills")
       .update({ name: "更新後の議案名" })

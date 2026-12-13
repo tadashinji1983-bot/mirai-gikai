@@ -8,15 +8,31 @@
   "exports": {
     ".": {
       "types": "./src/index.ts",
+      "browser": "./src/index.browser.ts",
       "default": "./src/index.ts"
+    },
+    "./session": {
+      "types": "./src/session/token.ts",
+      "default": "./src/session/token.ts"
+    },
+    "./credentials": {
+      "types": "./src/credentials/index.ts",
+      "default": "./src/credentials/index.ts"
     }
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.0",
-    "@supabase/supabase-js": "^2.57.0"
+    "@supabase/supabase-js": "^2.57.0",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
     "@types/node": "^22.5.5",
-    "typescript": "^5.6.2"
+    "@types/pg": "^8.23.1",
+    "typescript": "^5.6.2",
+    "vitest": "^4.1.12"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest"
   }
 }

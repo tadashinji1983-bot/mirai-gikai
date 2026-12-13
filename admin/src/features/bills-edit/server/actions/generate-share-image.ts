@@ -40,7 +40,8 @@ export async function generateShareImage(
     const input = parseShareImageInput({
       title,
       photoUrl,
-      supabaseUrl: env.supabaseUrl,
+      supabaseUrl: env.thumbnailStorage.origin,
+      pathPrefix: env.thumbnailStorage.pathPrefix,
       requirePhoto: true,
     });
     if (!input.ok) return { error: input.error };

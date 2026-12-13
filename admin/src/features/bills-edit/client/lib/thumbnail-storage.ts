@@ -1,4 +1,5 @@
 import { createBrowserClient } from "@mirai-gikai/supabase";
+import { isCredentialsAuth } from "@/lib/auth/auth-mode";
 import { BILL_THUMBNAILS_BUCKET } from "../../shared/constants";
 import { getImageExtension } from "../../shared/utils/image-extension";
 
@@ -12,14 +13,44 @@ export interface DeleteResult {
   error?: string;
 }
 
+/** Neon 直結時: サーバー（/api/files）経由でアップロード */
+async function uploadThumbnailViaServer(
+  file: File,
+  billId?: string,
+  storagePrefix?: string
+): Promise<UploadResult> {
+  const form = new FormData();
+  form.set("file", file);
+  if (billId) form.set("billId", billId);
+  if (storagePrefix) form.set("prefix", storagePrefix);
+  try {
+    const res = await fetch("/api/files", { method: "POST", body: form });
+    const body = (await res.json().catch(() => null)) as {
+      url?: string;
+      error?: string;
+    } | null;
+    if (!res.ok || !body?.url) {
+      return { error: body?.error ?? "アップロードに失敗しました" };
+    }
+    return { url: body.url };
+  } catch (error) {
+    console.error("Upload error:", error);
+    return { error: "アップロードに失敗しました" };
+  }
+}
+
 /**
  * サムネイル画像をSupabase Storageにアップロード
+ * （Neon 直結時は /api/files 経由でデータベースに保存）
  */
 export async function uploadThumbnail(
   file: File,
   billId?: string,
   storagePrefix?: string
 ): Promise<UploadResult> {
+  if (isCredentialsAuth) {
+    return uploadThumbnailViaServer(file, billId, storagePrefix);
+  }
   const supabase = createBrowserClient();
 
   // ファイル形式チェック
@@ -67,6 +98,19 @@ export async function uploadThumbnail(
  * サムネイル画像をSupabase Storageから削除
  */
 export async function deleteThumbnail(url: string): Promise<DeleteResult> {
+  if (isCredentialsAuth) {
+    try {
+      const res = await fetch(`/api/files?url=${encodeURIComponent(url)}`, {
+        method: "DELETE",
+      });
+      return res.ok
+        ? { success: true }
+        : { success: false, error: "削除に失敗しました" };
+    } catch (error) {
+      console.error("Delete error:", error);
+      return { success: false, error: "削除に失敗しました" };
+    }
+  }
   const supabase = createBrowserClient();
 
   try {

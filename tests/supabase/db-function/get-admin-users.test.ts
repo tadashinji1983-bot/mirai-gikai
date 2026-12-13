@@ -5,6 +5,7 @@ import {
   createTestAdminUser,
   createTestUser,
   getAnonClient,
+  isDbMode,
   type TestUser,
 } from "../utils";
 
@@ -61,9 +62,12 @@ describe("get_admin_users() 関数", () => {
     expect(error).toBeNull();
   });
 
-  it("anon クライアントではパーミッションエラーになる", async () => {
-    const client = getAnonClient();
-    const { error } = await client.rpc("get_admin_users");
-    expect(error).not.toBeNull();
-  });
+  it.skipIf(isDbMode)(
+    "anon クライアントではパーミッションエラーになる",
+    async () => {
+      const client = getAnonClient();
+      const { error } = await client.rpc("get_admin_users");
+      expect(error).not.toBeNull();
+    }
+  );
 });

@@ -17,7 +17,8 @@ export async function GET(request: Request) {
   const input = parseShareImageInput({
     title: searchParams.get("title"),
     photoUrl: searchParams.get("photoUrl"),
-    supabaseUrl: env.supabaseUrl,
+    supabaseUrl: env.thumbnailStorage.origin,
+    pathPrefix: env.thumbnailStorage.pathPrefix,
     requirePhoto: false,
   });
   if (!input.ok) {

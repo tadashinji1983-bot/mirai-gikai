@@ -14,8 +14,11 @@ export async function middleware(request: NextRequest) {
 
   const { supabaseResponse, user } = await updateSession(request);
 
-  // OAuth コールバックはそのまま通す（Route Handler で処理する）
-  if (request.nextUrl.pathname === "/api/auth/callback") {
+  // OAuth コールバックとログイン／ログアウト API はそのまま通す（Route Handler で処理する）
+  if (
+    request.nextUrl.pathname === "/api/auth/callback" ||
+    request.nextUrl.pathname.startsWith("/api/auth/")
+  ) {
     return supabaseResponse;
   }
 

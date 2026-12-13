@@ -72,10 +72,17 @@ export function validateShareImageTitle(
   return { ok: true, lines };
 }
 
-/** SSRF 対策として、自前の Supabase Storage の bill-thumbnails 公開 URL だけを許可する */
+/** Supabase Storage の bill-thumbnails 公開 URL のパス */
+export const SUPABASE_THUMBNAIL_PATH_PREFIX = `/storage/v1/object/public/${BILL_THUMBNAILS_BUCKET}/`;
+
+/**
+ * SSRF 対策として、自前のストレージ（Supabase Storage、または Neon 直結時の /api/files）の
+ * bill-thumbnails 公開 URL だけを許可する
+ */
 export function isAllowedSharePhotoUrl(
   photoUrl: string,
-  supabaseUrl: string
+  supabaseUrl: string,
+  pathPrefix: string = SUPABASE_THUMBNAIL_PATH_PREFIX
 ): boolean {
   let photo: URL;
   let supabase: URL;
@@ -87,9 +94,8 @@ export function isAllowedSharePhotoUrl(
   }
   if (photo.origin !== supabase.origin) return false;
   if (photo.username || photo.password) return false;
-  const prefix = `/storage/v1/object/public/${BILL_THUMBNAILS_BUCKET}/`;
-  if (!photo.pathname.startsWith(prefix)) return false;
-  const fileName = photo.pathname.slice(prefix.length);
+  if (!photo.pathname.startsWith(pathPrefix)) return false;
+  const fileName = photo.pathname.slice(pathPrefix.length);
   return /^[A-Za-z0-9._-]+$/.test(fileName) && !fileName.includes("..");
 }
 
@@ -110,6 +116,8 @@ export function parseShareImageInput(params: {
   title: string | null;
   photoUrl: string | null;
   supabaseUrl: string;
+  /** 省略時は Supabase Storage のパス */
+  pathPrefix?: string;
   requirePhoto: boolean;
 }): ShareImageInput {
   const titleResult = validateShareImageTitle(params.title ?? "");
@@ -119,7 +127,13 @@ export function parseShareImageInput(params: {
       ? { ok: false, error: "背景写真をアップロードしてください" }
       : { ok: true, lines: titleResult.lines, photoUrl: null };
   }
-  if (!isAllowedSharePhotoUrl(params.photoUrl, params.supabaseUrl)) {
+  if (
+    !isAllowedSharePhotoUrl(
+      params.photoUrl,
+      params.supabaseUrl,
+      params.pathPrefix
+    )
+  ) {
     return { ok: false, error: "背景写真の URL が不正です" };
   }
   return { ok: true, lines: titleResult.lines, photoUrl: params.photoUrl };

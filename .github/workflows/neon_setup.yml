@@ -1,0 +1,75 @@
+# Neon の初期セットアップをGitHub上のボタンで実行する（手動実行専用）
+# 使い方: Actions タブ → 「Neon setup」→ Run workflow
+#
+# 必要な Secrets（Settings → Secrets and variables → Actions）:
+#   NEON_DATABASE_URL   … Neon の接続文字列（直接接続）
+#   NEON_ADMIN_PASSWORD … 管理者のパスワード（12文字以上。create-admin のときだけ使う）
+name: Neon setup
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "実行する内容"
+        required: true
+        type: choice
+        options:
+          - migrate（データの設計図を流し込む）
+          - create-admin（管理者アカウントを作る）
+      admin_email:
+        description: "管理者のメールアドレス（create-admin のときだけ）"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: 接続文字列が入っているか確認
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::NEON_DATABASE_URL が未設定です（Settings → Secrets and variables → Actions）"
+            exit 1
+          fi
+
+      - name: migrate（設計図を流し込む）
+        if: startsWith(inputs.action, 'migrate')
+        run: |
+          command -v psql >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client)
+          bash scripts/neon-migrate.sh
+
+      - name: Install pnpm
+        if: startsWith(inputs.action, 'create-admin')
+        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+
+      - name: Setup Node.js
+        if: startsWith(inputs.action, 'create-admin')
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: "pnpm"
+
+      - name: Install dependencies
+        if: startsWith(inputs.action, 'create-admin')
+        run: pnpm install --frozen-lockfile
+
+      - name: create-admin（管理者を作る）
+        if: startsWith(inputs.action, 'create-admin')
+        env:
+          ADMIN_EMAIL: ${{ inputs.admin_email }}
+          ADMIN_PASSWORD: ${{ secrets.NEON_ADMIN_PASSWORD }}
+        run: |
+          if [ -z "$ADMIN_EMAIL" ] || [ -z "$ADMIN_PASSWORD" ]; then
+            echo "::error::admin_email の入力と NEON_ADMIN_PASSWORD の Secret が必要です"
+            exit 1
+          fi
+          pnpm create-admin

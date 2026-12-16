@@ -1,0 +1,72 @@
+# 中山町の議案データを Neon に登録する（手動実行専用）
+# 使い方: Actions タブ → 「Neon import bills」→ Run workflow
+#
+# - 登録した議案は「非公開（draft）」。管理画面で確認してから公開する
+# - 何度実行しても安全（すでにある議案は公開状態を変えず、解説文だけ入れ直す）
+#
+# 必要な Secrets: NEON_DATABASE_URL（Neon の接続文字列）
+name: Neon import bills
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "登録する議案（試し=3件 / all=11件すべて / 自分で指定=下の欄）"
+        required: true
+        type: choice
+        default: "trial"
+        options:
+          - trial
+          - all
+          - custom
+      custom_slugs:
+        description: "target が custom のときだけ。スラッグをカンマ区切りで（例: r8-9-gi43,r8-9-gi44）"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+      TARGET: ${{ inputs.target }}
+      CUSTOM_SLUGS: ${{ inputs.custom_slugs }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: 接続文字列が入っているか確認
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::NEON_DATABASE_URL が未設定です（Settings → Secrets and variables → Actions）"
+            exit 1
+          fi
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: 議案を登録する
+        run: |
+          case "$TARGET" in
+            trial)  export SLUGS="r8-9-gi43,r8-9-gi41,r8-9-gi48" ;;
+            all)    export SLUGS="all" ;;
+            custom) export SLUGS="$CUSTOM_SLUGS" ;;
+          esac
+          if [ "$TARGET" = "custom" ] && [ -z "$CUSTOM_SLUGS" ]; then
+            echo "::error::custom を選んだときは custom_slugs を入力してください"
+            exit 1
+          fi
+          pnpm import-bills

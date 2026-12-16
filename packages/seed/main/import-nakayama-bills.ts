@@ -1,0 +1,193 @@
+/**
+ * 中山町の議案データ（packages/seed/nakayama/bills-data.ts）を DB に登録する。
+ *
+ *   DATABASE_URL="postgresql://…" pnpm import-bills            # 全件
+ *   DATABASE_URL="postgresql://…" SLUGS=r8-9-gi43,r8-9-gi41 pnpm import-bills   # 指定した議案だけ
+ *
+ * - 何度実行しても安全（スラッグで上書き）
+ * - 新しく登録する議案は「非公開（draft）」。すでにある議案は、公開状態を変えない
+ * - 表示中の会期がまだ無いときだけ、いちばん新しい会期を「表示中」にする
+ * - 議案の解説文（bill_contents）は、実行のたびに、この議案データの内容で置き換える
+ *   （管理画面で手直しした解説文も、再実行すると元に戻る）
+ */
+import { createAdminClient } from "@mirai-gikai/supabase";
+import { closePgPool } from "@mirai-gikai/supabase/credentials";
+import { type BillData, bills, sessions } from "../nakayama/bills-data";
+
+function pickBills(slugsEnv: string | undefined): BillData[] {
+  const raw = (slugsEnv ?? "").trim();
+  if (raw === "" || raw === "all") return bills;
+
+  const wanted = raw
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const unknown = wanted.filter((s) => !bills.some((b) => b.slug === s));
+  if (unknown.length > 0) {
+    throw new Error(
+      `見つからない議案のスラッグ: ${unknown.join(", ")}\n` +
+        `使えるスラッグ: ${bills.map((b) => b.slug).join(", ")}`
+    );
+  }
+  return bills.filter((b) => wanted.includes(b.slug));
+}
+
+function check(condition: unknown, message: string): asserts condition {
+  if (!condition) throw new Error(`議案データの不備: ${message}`);
+}
+
+function validate(targets: BillData[]) {
+  const slugs = new Set<string>();
+  for (const b of targets) {
+    check(!slugs.has(b.slug), `スラッグが重複しています: ${b.slug}`);
+    slugs.add(b.slug);
+    check(
+      sessions.some((s) => s.slug === b.sessionSlug),
+      `${b.slug}: 会期が見つかりません(${b.sessionSlug})`
+    );
+    check(
+      /^\d{4}-\d{2}-\d{2}$/.test(b.submitted_date),
+      `${b.slug}: 提出日の形式が違います`
+    );
+    for (const level of ["normal", "hard"] as const) {
+      check(
+        b.contents.filter((c) => c.difficulty_level === level).length === 1,
+        `${b.slug}: ${level} の解説がちょうど1つ必要です`
+      );
+    }
+  }
+}
+
+async function main() {
+  if (!process.env.DATABASE_URL) {
+    throw new Error("DATABASE_URL が設定されていません");
+  }
+  const targets = pickBills(process.env.SLUGS);
+  validate(targets);
+  const supabase = createAdminClient();
+
+  try {
+    // 1. 会期（必要なものだけ）
+    const neededSessions = sessions.filter((s) =>
+      targets.some((b) => b.sessionSlug === s.slug)
+    );
+    const { data: sessionRows, error: sessionError } = await supabase
+      .from("diet_sessions")
+      .upsert(
+        neededSessions.map(({ is_active: _ignored, ...s }) => s),
+        { onConflict: "slug" }
+      )
+      .select("id, slug");
+    if (sessionError) throw sessionError;
+    const sessionIdBySlug = new Map(
+      (sessionRows ?? []).map((r) => [r.slug as string, r.id as string])
+    );
+
+    // 表示中の会期がまだ無ければ、いちばん新しい会期を表示中にする
+    const { data: activeRows, error: activeError } = await supabase
+      .from("diet_sessions")
+      .select("id")
+      .eq("is_active", true);
+    if (activeError) throw activeError;
+    if ((activeRows ?? []).length === 0) {
+      const latest = [...neededSessions].sort((a, b) =>
+        b.start_date.localeCompare(a.start_date)
+      )[0];
+      const latestId = latest ? sessionIdBySlug.get(latest.slug) : undefined;
+      if (latestId) {
+        const { error } = await supabase
+          .from("diet_sessions")
+          .update({ is_active: true })
+          .eq("id", latestId);
+        if (error) throw error;
+      }
+    }
+
+    // 2. 議案（新規は draft、既存は公開状態を変えない）
+    const { data: existing, error: existingError } = await supabase
+      .from("bills")
+      .select("id, slug")
+      .in(
+        "slug",
+        targets.map((b) => b.slug)
+      );
+    if (existingError) throw existingError;
+    const existingIdBySlug = new Map(
+      (existing ?? []).map((r) => [r.slug as string, r.id as string])
+    );
+
+    const billIdBySlug = new Map<string, string>();
+    for (const b of targets) {
+      const fields = {
+        name: b.name,
+        common_name: b.common_name,
+        status: b.status,
+        status_note: b.status_note,
+        originating_house: "HR" as const,
+        submitted_date: `${b.submitted_date}T00:00:00+09:00`,
+        diet_session_id: sessionIdBySlug.get(b.sessionSlug) ?? null,
+        article_kind: "standard" as const,
+      };
+      const existingId = existingIdBySlug.get(b.slug);
+      if (existingId) {
+        const { error } = await supabase
+          .from("bills")
+          .update(fields)
+          .eq("id", existingId);
+        if (error) throw error;
+        billIdBySlug.set(b.slug, existingId);
+      } else {
+        const { data, error } = await supabase
+          .from("bills")
+          .insert({
+            ...fields,
+            slug: b.slug,
+            publish_status: "draft" as const,
+            is_featured: false,
+            is_review_completed: false,
+          })
+          .select("id")
+          .single();
+        if (error) throw error;
+        billIdBySlug.set(b.slug, data.id as string);
+      }
+    }
+
+    // 3. 解説文（置き換え）
+    const billIds = [...billIdBySlug.values()];
+    const { error: deleteError } = await supabase
+      .from("bill_contents")
+      .delete()
+      .in("bill_id", billIds);
+    if (deleteError) throw deleteError;
+
+    const contentRows = targets.flatMap((b) =>
+      b.contents.map((c) => ({
+        bill_id: billIdBySlug.get(b.slug) as string,
+        difficulty_level: c.difficulty_level,
+        title: c.title,
+        summary: c.summary,
+        content: c.content,
+      }))
+    );
+    const { error: contentError } = await supabase
+      .from("bill_contents")
+      .insert(contentRows);
+    if (contentError) throw contentError;
+
+    const created = targets.filter((b) => !existingIdBySlug.has(b.slug));
+    console.log(
+      `✅ 議案 ${targets.length} 件を登録しました（新規 ${created.length} 件／更新 ${
+        targets.length - created.length
+      } 件）`
+    );
+    for (const b of targets) console.log(`   - ${b.slug}: ${b.name}`);
+  } finally {
+    await closePgPool();
+  }
+}
+
+main().catch((e) => {
+  console.error(`❌ ${e instanceof Error ? e.message : JSON.stringify(e)}`);
+  process.exit(1);
+});

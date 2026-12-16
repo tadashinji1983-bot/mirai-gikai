@@ -1,6 +1,5 @@
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
-import { Lexend_Giga, Noto_Sans_JP, Noto_Serif_JP } from "next/font/google";
 import NextTopLoader from "nextjs-toploader";
 import type { ReactNode } from "react";
 import {
@@ -9,24 +8,12 @@ import {
 } from "@/features/bills/shared/utils/bill-rss-feed";
 import { env } from "@/lib/env";
 
-const notoSansJP = Noto_Sans_JP({
-  variable: "--font-noto-sans-jp",
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
-});
-
-const lexendGiga = Lexend_Giga({
-  variable: "--font-lexend-giga",
-  subsets: ["latin"],
-  weight: ["400", "500", "700", "800", "900"],
-});
-
-// トピックの代表意見など、引用文を明朝体で表示するために使用
-const notoSerifJP = Noto_Serif_JP({
-  variable: "--font-noto-serif-jp",
-  subsets: ["latin"],
-  weight: ["500", "600"],
-});
+// フォントは next/font/google ではなく、ブラウザが Google Fonts から直接読み込む。
+// next/font/google はビルド時に数百個のフォントファイルを取得するため、
+// 1つでも取得に失敗するとビルド全体が失敗し、Vercel でのデプロイが不安定になる。
+// トピックの代表意見など、引用文は明朝体（Noto Serif JP）で表示する。
+const GOOGLE_FONTS_URL =
+  "https://fonts.googleapis.com/css2?family=Lexend+Giga:wght@400;500;700;800;900&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@500;600&display=swap";
 
 const isDev = process.env.NODE_ENV === "development";
 const isStaging = process.env.VERCEL_TARGET_ENV === "staging";
@@ -97,6 +84,13 @@ export default function RootLayout({
   return (
     <html lang="ja">
       <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link rel="stylesheet" href={GOOGLE_FONTS_URL} />
         {/* RSSリーダーがサイトのURLからフィードを見つけられるようにする。
             metadata の alternates に置くと、alternates を返す子ページで丸ごと
             置き換わって消えるため、全ページ共通の head に直接置く */}
@@ -107,9 +101,7 @@ export default function RootLayout({
           href={BILLS_FEED_PATH}
         />
       </head>
-      <body
-        className={`${notoSansJP.variable} ${lexendGiga.variable} ${notoSerifJP.variable} font-sans antialiased bg-mirai-surface-light`}
-      >
+      <body className="font-sans antialiased bg-mirai-surface-light">
         <NextTopLoader showSpinner={false} color="#d9631e" />
         {children}
       </body>

@@ -3,8 +3,11 @@
  * アプリケーション全体で使用する環境変数を一元管理
  */
 
-// Neon 直結（DATABASE_URL あり）のときは Supabase の環境変数は不要
-if (!process.env.DATABASE_URL) {
+// Neon 直結のときは Supabase の環境変数は不要。
+// DATABASE_URL はブラウザ側では見えないため、ブラウザでも見える NEXT_PUBLIC_AUTH_MODE
+// （next.config.ts が DATABASE_URL の有無から設定する）で判定する。
+const usesNeon = process.env.NEXT_PUBLIC_AUTH_MODE === "credentials";
+if (!usesNeon) {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
     throw new Error("環境変数 NEXT_PUBLIC_SUPABASE_URL が設定されていません");
   }

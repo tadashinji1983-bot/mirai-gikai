@@ -2,8 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
-      "main": false,
-      "develop": false
+      "main": true,
+      "develop": true
     }
   },
   "ignoreCommand": "node ../scripts/vercel-ignore-build.mjs"

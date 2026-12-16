@@ -8,6 +8,13 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Google Fonts（layout.tsx の <link> で読み込み）のフォント名 */
+:root {
+  --font-noto-sans-jp: "Noto Sans JP", system-ui, sans-serif;
+  --font-noto-serif-jp: "Noto Serif JP", serif;
+  --font-lexend-giga: "Lexend Giga", system-ui, sans-serif;
+}
+
 @theme inline {
   --breakpoint-sm: 500px;
   --breakpoint-md: 700px;

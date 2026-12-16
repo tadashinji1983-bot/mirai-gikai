@@ -19,7 +19,7 @@ const isDev = process.env.NODE_ENV === "development";
 const isStaging = process.env.VERCEL_TARGET_ENV === "staging";
 
 export const metadata: Metadata = {
-  title: "みらい議会 Admin",
+  title: "みらい議会＠中山町 管理画面",
   description: "みらい議会の管理者向けダッシュボード",
   icons: {
     icon: isDev

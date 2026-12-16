@@ -29,7 +29,6 @@ import {
   ARTICLE_KIND_LABELS,
   type BillArticleKind,
   type BillStatus,
-  HOUSE_LABELS,
   type OriginatingHouse,
 } from "@/features/bills/shared/types";
 import type { DietSession } from "@/features/diet-sessions/shared/types";
@@ -47,12 +46,9 @@ const BILL_STATUS_OPTIONS: Array<{ value: BillStatus; label: string }> = [
   { value: "rejected", label: "否決" },
 ];
 
-const ORIGINATING_HOUSE_OPTIONS = Object.entries(HOUSE_LABELS).map(
-  ([value, label]) => ({
-    value: value as OriginatingHouse,
-    label,
-  })
-);
+// 町議会は一院制のため、選択肢は「中山町議会」のみ（内部の値は HR を使う）
+const ORIGINATING_HOUSE_OPTIONS: { value: OriginatingHouse; label: string }[] =
+  [{ value: "HR", label: "中山町議会" }];
 
 // Select は空文字を値にできないため、未設定はこの値で表す
 const PROPOSAL_TYPE_UNSET_VALUE = "unset";
@@ -166,11 +162,11 @@ export function BillFormFields({
           name="originating_house"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>提出院 *</FormLabel>
+              <FormLabel>議会 *</FormLabel>
               <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder="提出院を選択" />
+                    <SelectValue placeholder="議会を選択" />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
@@ -182,7 +178,7 @@ export function BillFormFields({
                 </SelectContent>
               </Select>
               <FormDescription>
-                議案を提出した議院を選択してください
+                「中山町議会」を選んでください（町議会は一院制のため、選択肢は1つです）
               </FormDescription>
               <FormMessage />
             </FormItem>
@@ -221,7 +217,7 @@ export function BillFormFields({
                 </SelectContent>
               </Select>
               <FormDescription>
-                内閣が提出した閣法か、議員が提出した議員立法かを選択してください。未設定の場合は公開サイトや速報画像に表示しません
+                町長（執行部）の提出か、議員の提出かを選択してください。未設定の場合は公開サイトや速報画像に表示しません
               </FormDescription>
               <FormMessage />
             </FormItem>
@@ -362,14 +358,14 @@ export function BillFormFields({
         name="diet_session_id"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>国会会期</FormLabel>
+            <FormLabel>会期</FormLabel>
             <Select
               onValueChange={field.onChange}
               value={field.value ?? undefined}
             >
               <FormControl>
                 <SelectTrigger>
-                  <SelectValue placeholder="国会会期を選択" />
+                  <SelectValue placeholder="会期を選択" />
                 </SelectTrigger>
               </FormControl>
               <SelectContent>
@@ -381,7 +377,7 @@ export function BillFormFields({
               </SelectContent>
             </Select>
             <FormDescription>
-              議案が提出された国会会期を選択してください
+              議案が提出された会期（定例会・臨時会）を選択してください
             </FormDescription>
             <FormMessage />
           </FormItem>
@@ -468,7 +464,7 @@ export function BillFormFields({
               <Textarea
                 {...field}
                 value={field.value ?? ""}
-                placeholder="議案の補足情報やチームみらいの仮説などを入力"
+                placeholder="議案の補足情報などを入力"
                 className="min-h-[200px] resize-y"
               />
             </FormControl>

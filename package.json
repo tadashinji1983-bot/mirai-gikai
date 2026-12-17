@@ -21,7 +21,8 @@
     "postinstall": "npx simple-git-hooks",
     "create-admin": "pnpm --filter @mirai-gikai/seed create-admin",
     "neon:migrate": "bash scripts/neon-migrate.sh",
-    "import-bills": "pnpm --filter @mirai-gikai/seed import-bills"
+    "import-bills": "pnpm --filter @mirai-gikai/seed import-bills",
+    "reset-admin-password": "pnpm --filter @mirai-gikai/seed reset-admin-password"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.3.11",

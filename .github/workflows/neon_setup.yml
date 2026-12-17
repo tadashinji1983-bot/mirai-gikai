@@ -3,7 +3,7 @@
 #
 # 必要な Secrets（Settings → Secrets and variables → Actions）:
 #   NEON_DATABASE_URL   … Neon の接続文字列（直接接続）
-#   NEON_ADMIN_PASSWORD … 管理者のパスワード（12文字以上。create-admin のときだけ使う）
+#   NEON_ADMIN_PASSWORD … 管理者のパスワード（12文字以上。create-admin / reset-password のときだけ使う）
 name: Neon setup
 
 on:
@@ -16,8 +16,9 @@ on:
         options:
           - migrate（データの設計図を流し込む）
           - create-admin（管理者アカウントを作る）
+          - reset-password（管理者のパスワードを入れ替える）
       admin_email:
-        description: "管理者のメールアドレス（create-admin のときだけ）"
+        description: "管理者のメールアドレス（create-admin / reset-password のとき）"
         required: false
         type: string
 
@@ -48,18 +49,18 @@ jobs:
           bash scripts/neon-migrate.sh
 
       - name: Install pnpm
-        if: startsWith(inputs.action, 'create-admin')
+        if: startsWith(inputs.action, 'create-admin') || startsWith(inputs.action, 'reset-password')
         uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
 
       - name: Setup Node.js
-        if: startsWith(inputs.action, 'create-admin')
+        if: startsWith(inputs.action, 'create-admin') || startsWith(inputs.action, 'reset-password')
         uses: actions/setup-node@v6
         with:
           node-version: "22"
           cache: "pnpm"
 
       - name: Install dependencies
-        if: startsWith(inputs.action, 'create-admin')
+        if: startsWith(inputs.action, 'create-admin') || startsWith(inputs.action, 'reset-password')
         run: pnpm install --frozen-lockfile
 
       - name: create-admin（管理者を作る）
@@ -73,3 +74,15 @@ jobs:
             exit 1
           fi
           pnpm create-admin
+
+      - name: reset-password（パスワードを入れ替える）
+        if: startsWith(inputs.action, 'reset-password')
+        env:
+          ADMIN_EMAIL: ${{ inputs.admin_email }}
+          ADMIN_PASSWORD: ${{ secrets.NEON_ADMIN_PASSWORD }}
+        run: |
+          if [ -z "$ADMIN_EMAIL" ] || [ -z "$ADMIN_PASSWORD" ]; then
+            echo "::error::admin_email の入力と NEON_ADMIN_PASSWORD の Secret が必要です"
+            exit 1
+          fi
+          pnpm reset-admin-password

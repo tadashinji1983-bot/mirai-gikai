@@ -8,7 +8,8 @@
     "seed:csv": "tsx csv/import-csv.ts",
     "typecheck": "tsc --noEmit",
     "create-admin": "tsx main/create-admin.ts",
-    "import-bills": "tsx main/import-nakayama-bills.ts"
+    "import-bills": "tsx main/import-nakayama-bills.ts",
+    "reset-admin-password": "tsx main/reset-admin-password.ts"
   },
   "dependencies": {
     "@mirai-gikai/supabase": "workspace:*",

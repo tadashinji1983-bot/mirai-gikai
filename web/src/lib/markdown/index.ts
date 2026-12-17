@@ -9,6 +9,7 @@ import remarkRehype from "remark-rehype";
 import { unified } from "unified";
 import { LongPressSection } from "@/features/bills/client/components/bill-detail/long-press-section";
 import { DifficultyInfoCard } from "@/features/bills/server/components/bill-detail/difficulty-info-card";
+import { rehypeCollapsibleSections } from "./rehype-collapsible-sections";
 import { rehypeEmbedYouTube } from "./rehype-embed-youtube";
 import { rehypeExternalLinks } from "./rehype-external-links";
 import { rehypeInjectElement } from "./rehype-inject-element";
@@ -57,6 +58,7 @@ export async function parseMarkdown(markdown: string): Promise<ReactElement> {
         },
       ],
     })
+    .use(rehypeCollapsibleSections)
     .use(rehypeSanitize, sanitizeSchema)
     .use(rehypeExternalLinks)
     .use(rehypeEmbedYouTube)

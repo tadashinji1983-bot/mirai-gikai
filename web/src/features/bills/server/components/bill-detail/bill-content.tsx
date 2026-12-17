@@ -36,6 +36,9 @@ export async function BillContent({ bill }: BillContentProps) {
             [&_section]:break-all
             [&_section>*:last-child]:mb-0
             [&_section:has(>iframe)]:p-0
+            [&_details]:mb-9 [&_details]:rounded-md [&_details]:border [&_details]:border-mirai-border [&_details]:bg-white
+            [&_summary]:cursor-pointer [&_summary]:px-4 [&_summary]:py-4 [&_summary]:text-lg [&_summary]:font-bold
+            [&_details>section]:mb-0 [&_details>section]:rounded-t-none [&_details>section]:pt-2
             [&_iframe.youtube-embed]:w-full [&_iframe.youtube-embed]:aspect-video [&_iframe.youtube-embed]:mb-4
             [&_iframe.youtube-embed]:rounded-lg [&_iframe.youtube-embed]:shadow-md
           "

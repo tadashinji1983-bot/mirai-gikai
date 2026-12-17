@@ -1,9 +1,9 @@
-import type { Route } from "next";
 import { Plus } from "lucide-react";
+import type { Route } from "next";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
-import { routes } from "@/lib/routes";
+import { SortableTableHead } from "@/components/ui/sortable-table-head";
 import {
   Table,
   TableBody,
@@ -12,10 +12,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { routes } from "@/lib/routes";
 import { BillActionsMenu } from "../../../client/components/bill-actions-menu/bill-actions-menu";
+import { FeaturedToggle } from "../../../client/components/bill-list/featured-toggle";
 import { PreviewButton } from "../../../client/components/bill-list/preview-button";
 import { PublishStatusBadge } from "../../../client/components/bill-list/publish-status-badge";
-import { SortableTableHead } from "@/components/ui/sortable-table-head";
 import { ViewButton } from "../../../client/components/bill-list/view-button";
 import { BILL_STATUS_CONFIG } from "../../../shared/constants/bill-config";
 import type {
@@ -120,6 +121,7 @@ function BillRow({ bill }: { bill: BillWithDietSession }) {
             billId={bill.id}
             publishStatus={bill.publish_status}
           />
+          <FeaturedToggle billId={bill.id} isFeatured={bill.is_featured} />
           {(bill.publish_status === "draft" ||
             bill.publish_status === "coming_soon") && (
             <PreviewButton billId={bill.id} />

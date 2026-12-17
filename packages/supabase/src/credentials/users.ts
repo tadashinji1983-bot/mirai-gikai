@@ -67,6 +67,27 @@ export async function createUser(params: {
   }
 }
 
+/** 既存ユーザーのパスワードを入れ替える。ユーザーがいなければ false */
+export async function setUserPassword(
+  email: string,
+  password: string
+): Promise<boolean> {
+  const hash = await hashPassword(password);
+  const res = await getPgPool().query(
+    "update auth.users set encrypted_password = $2 where email = lower($1)",
+    [email.trim(), hash]
+  );
+  return (res.rowCount ?? 0) > 0;
+}
+
+/** 登録済みメールアドレス（一覧表示用） */
+export async function listUserEmails(): Promise<string[]> {
+  const res = await getPgPool().query(
+    "select email from auth.users order by created_at"
+  );
+  return res.rows.map((r) => r.email as string);
+}
+
 export async function deleteUser(id: string): Promise<void> {
   await getPgPool().query("delete from auth.users where id = $1", [id]);
 }

@@ -17,6 +17,7 @@ on:
           - migrate（データの設計図を流し込む）
           - create-admin（管理者アカウントを作る）
           - reset-password（管理者のパスワードを入れ替える）
+          - verify-login（Secretのパスワードでログインできるか確認する）
       admin_email:
         description: "管理者のメールアドレス（create-admin では必須。reset-password では空でもよい＝管理者が1人ならその人）"
         required: false
@@ -49,18 +50,18 @@ jobs:
           bash scripts/neon-migrate.sh
 
       - name: Install pnpm
-        if: startsWith(inputs.action, 'create-admin') || startsWith(inputs.action, 'reset-password')
+        if: ${{ !startsWith(inputs.action, 'migrate') }}
         uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
 
       - name: Setup Node.js
-        if: startsWith(inputs.action, 'create-admin') || startsWith(inputs.action, 'reset-password')
+        if: ${{ !startsWith(inputs.action, 'migrate') }}
         uses: actions/setup-node@v6
         with:
           node-version: "22"
           cache: "pnpm"
 
       - name: Install dependencies
-        if: startsWith(inputs.action, 'create-admin') || startsWith(inputs.action, 'reset-password')
+        if: ${{ !startsWith(inputs.action, 'migrate') }}
         run: pnpm install --frozen-lockfile
 
       - name: create-admin（管理者を作る）
@@ -86,3 +87,9 @@ jobs:
             exit 1
           fi
           pnpm reset-admin-password
+
+      - name: verify-login（ログインできるか確認する）
+        if: startsWith(inputs.action, 'verify-login')
+        env:
+          ADMIN_PASSWORD: ${{ secrets.NEON_ADMIN_PASSWORD }}
+        run: pnpm verify-admin-login

@@ -22,7 +22,8 @@
     "create-admin": "pnpm --filter @mirai-gikai/seed create-admin",
     "neon:migrate": "bash scripts/neon-migrate.sh",
     "import-bills": "pnpm --filter @mirai-gikai/seed import-bills",
-    "reset-admin-password": "pnpm --filter @mirai-gikai/seed reset-admin-password"
+    "reset-admin-password": "pnpm --filter @mirai-gikai/seed reset-admin-password",
+    "verify-admin-login": "pnpm --filter @mirai-gikai/seed verify-admin-login"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.3.11",

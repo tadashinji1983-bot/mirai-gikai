@@ -80,6 +80,22 @@ export async function setUserPassword(
   return (res.rowCount ?? 0) > 0;
 }
 
+/** 登録済みの全ユーザーのうち、このパスワードで入れる人の数（確認用） */
+export async function countUsersMatchingPassword(
+  password: string
+): Promise<{ total: number; matching: number }> {
+  const res = await getPgPool().query(
+    "select encrypted_password from auth.users"
+  );
+  let matching = 0;
+  for (const row of res.rows) {
+    if (await verifyPassword(password, row.encrypted_password as string)) {
+      matching += 1;
+    }
+  }
+  return { total: res.rows.length, matching };
+}
+
 /** 登録済みメールアドレス（一覧表示用） */
 export async function listUserEmails(): Promise<string[]> {
   const res = await getPgPool().query(

@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "create-admin": "tsx main/create-admin.ts",
     "import-bills": "tsx main/import-nakayama-bills.ts",
-    "reset-admin-password": "tsx main/reset-admin-password.ts"
+    "reset-admin-password": "tsx main/reset-admin-password.ts",
+    "verify-admin-login": "tsx main/verify-admin-login.ts"
   },
   "dependencies": {
     "@mirai-gikai/supabase": "workspace:*",

@@ -86,6 +86,21 @@ export async function updateBillPublishStatus(
   }
 }
 
+export async function updateBillIsFeatured(
+  billId: string,
+  isFeatured: boolean
+) {
+  const supabase = createAdminClient();
+  const { error } = await supabase
+    .from("bills")
+    .update({ is_featured: isFeatured })
+    .eq("id", billId);
+
+  if (error) {
+    throw new Error(`Failed to update bill is_featured: ${error.message}`);
+  }
+}
+
 export async function findBillContentsByBillId(billId: string) {
   const supabase = createAdminClient();
   const { data, error } = await supabase

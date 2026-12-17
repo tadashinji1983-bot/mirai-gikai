@@ -1,4 +1,8 @@
+import { ChevronRight } from "lucide-react";
+import type { Route } from "next";
+import Link from "next/link";
 import { Container } from "@/components/layouts/container";
+import { routes } from "@/lib/routes";
 import { formatDateWithDots } from "@/lib/utils/date";
 import type { DietSession } from "../../shared/types";
 import { formatSessionSourceNote } from "../../shared/utils/session-source-note";
@@ -47,6 +51,17 @@ export function TopSessionCard({
 
         {sourceNote && (
           <p className="text-xs text-mirai-text-secondary">{sourceNote}</p>
+        )}
+
+        {/* 会期の議案を、注目の選択に関係なく、全件見られるようにする */}
+        {session.slug && billCount > 0 && (
+          <Link
+            href={routes.kokkaiSessionBills(session.slug) as Route}
+            className="inline-flex items-center justify-between gap-2 rounded-xl bg-white px-4 py-3 text-[15px] font-bold text-mirai-text shadow-sm hover:opacity-80"
+          >
+            この会期の議案をすべて見る（{billCount}件）
+            <ChevronRight className="h-4 w-4 shrink-0" aria-hidden />
+          </Link>
         )}
       </div>
     </Container>

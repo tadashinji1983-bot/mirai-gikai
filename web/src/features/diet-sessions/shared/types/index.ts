@@ -3,6 +3,12 @@ export type DietSession = {
   name: string;
   slug: string | null;
   shugiin_url: string | null;
+  /** 出典の名前（例: なかやま議会だより No.39） */
+  source_label: string | null;
+  /** 出典の発行日（YYYY-MM-DD） */
+  source_published_on: string | null;
+  /** 傍聴案内。改行はそのまま表示する */
+  visitor_guide: string | null;
   start_date: string;
   end_date: string;
   is_active: boolean;

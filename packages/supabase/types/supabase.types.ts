@@ -468,8 +468,11 @@ export type Database = {
           name: string
           shugiin_url: string | null
           slug: string | null
+          source_label: string | null
+          source_published_on: string | null
           start_date: string
           updated_at: string
+          visitor_guide: string | null
         }
         Insert: {
           created_at?: string
@@ -479,8 +482,11 @@ export type Database = {
           name: string
           shugiin_url?: string | null
           slug?: string | null
+          source_label?: string | null
+          source_published_on?: string | null
           start_date: string
           updated_at?: string
+          visitor_guide?: string | null
         }
         Update: {
           created_at?: string
@@ -490,8 +496,11 @@ export type Database = {
           name?: string
           shugiin_url?: string | null
           slug?: string | null
+          source_label?: string | null
+          source_published_on?: string | null
           start_date?: string
           updated_at?: string
+          visitor_guide?: string | null
         }
         Relationships: []
       }

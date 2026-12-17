@@ -74,7 +74,13 @@ async function main() {
     const { data: sessionRows, error: sessionError } = await supabase
       .from("diet_sessions")
       .upsert(
-        neededSessions.map(({ is_active: _ignored, ...s }) => s),
+        neededSessions.map(({ is_active: _ignored, ...s }) => ({
+          ...s,
+          // 未指定の項目は null にして、データの内容どおりに揃える
+          source_label: s.source_label ?? null,
+          source_published_on: s.source_published_on ?? null,
+          visitor_guide: s.visitor_guide ?? null,
+        })),
         { onConflict: "slug" }
       )
       .select("id, slug");

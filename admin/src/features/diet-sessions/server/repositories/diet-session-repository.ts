@@ -20,6 +20,9 @@ export async function createDietSessionRecord(input: {
   name: string;
   slug: string | null;
   shugiin_url: string | null;
+  source_label: string | null;
+  source_published_on: string | null;
+  visitor_guide: string | null;
   start_date: string;
   end_date: string;
 }) {
@@ -30,6 +33,9 @@ export async function createDietSessionRecord(input: {
       name: input.name,
       slug: input.slug,
       shugiin_url: input.shugiin_url,
+      source_label: input.source_label,
+      source_published_on: input.source_published_on,
+      visitor_guide: input.visitor_guide,
       start_date: input.start_date,
       end_date: input.end_date,
     })
@@ -49,6 +55,9 @@ export async function updateDietSessionRecord(
     name: string;
     slug: string | null;
     shugiin_url: string | null;
+    source_label: string | null;
+    source_published_on: string | null;
+    visitor_guide: string | null;
     start_date: string;
     end_date: string;
   }
@@ -60,6 +69,9 @@ export async function updateDietSessionRecord(
       name: input.name,
       slug: input.slug,
       shugiin_url: input.shugiin_url,
+      source_label: input.source_label,
+      source_published_on: input.source_published_on,
+      visitor_guide: input.visitor_guide,
       start_date: input.start_date,
       end_date: input.end_date,
     })

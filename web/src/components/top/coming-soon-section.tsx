@@ -10,6 +10,26 @@ interface ComingSoonSectionProps {
 }
 
 export function ComingSoonSection({ bills }: ComingSoonSectionProps) {
+  const dayoriLink = TOWN_GIKAI_DAYORI_URL && (
+    <div className="text-right text-sm text-mirai-text-secondary">
+      <Link
+        href={TOWN_GIKAI_DAYORI_URL as Route}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="hover:opacity-80 inline-flex items-center gap-1"
+      >
+        これまでの議会の内容は{" "}
+        <span className="underline">議会だより（中山町公式サイト）へ</span>
+        <ExternalLink className="h-3 w-3" />
+      </Link>
+    </div>
+  );
+
+  // 掲載予定の議案がないときは、空の「Coming soon」は出さず、議会だよりへのリンクだけ残す
+  if (bills.length === 0) {
+    return dayoriLink ? <section>{dayoriLink}</section> : null;
+  }
+
   return (
     <section className="flex flex-col gap-6">
       {/* ヘッダー */}
@@ -23,35 +43,14 @@ export function ComingSoonSection({ bills }: ComingSoonSectionProps) {
       </div>
 
       {/* Coming soonカードリスト */}
-      {bills.length === 0 ? (
-        <Card>
-          <CardContent className="flex items-center justify-center py-20">
-            <p className="text-2xl font-bold text-gray-300">Coming soon</p>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="flex flex-col gap-3">
-          {bills.map((bill) => (
-            <ComingSoonBillCard key={bill.id} bill={bill} />
-          ))}
-        </div>
-      )}
+      <div className="flex flex-col gap-3">
+        {bills.map((bill) => (
+          <ComingSoonBillCard key={bill.id} bill={bill} />
+        ))}
+      </div>
 
       {/* 議会だより（町公式サイト）へのリンク */}
-      {TOWN_GIKAI_DAYORI_URL && (
-        <div className="text-right text-sm text-mirai-text-secondary">
-          <Link
-            href={TOWN_GIKAI_DAYORI_URL as Route}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:opacity-80 inline-flex items-center gap-1"
-          >
-            これまでの議会の内容は{" "}
-            <span className="underline">議会だより（中山町公式サイト）へ</span>
-            <ExternalLink className="h-3 w-3" />
-          </Link>
-        </div>
-      )}
+      {dayoriLink}
     </section>
   );
 }

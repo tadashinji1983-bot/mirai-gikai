@@ -43,6 +43,9 @@ export async function createDietSession(input: CreateDietSessionInput) {
       name: input.name.trim(),
       slug: trimOrNull(input.slug),
       shugiin_url: trimOrNull(input.shugiin_url),
+      source_label: trimOrNull(input.source_label),
+      source_published_on: trimOrNull(input.source_published_on),
+      visitor_guide: trimOrNull(input.visitor_guide),
       start_date: input.start_date,
       end_date: input.end_date,
     });

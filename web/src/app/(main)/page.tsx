@@ -12,13 +12,13 @@ import { PastSessionList } from "@/features/bills/server/components/past-session
 import { PreviousSessionSection } from "@/features/bills/server/components/previous-session-section";
 import { getBillSearchData } from "@/features/bills/server/loaders/get-bill-search-data";
 import { loadHomeData } from "@/features/bills/server/loaders/load-home-data";
+import { countPublishedBillsByDietSession } from "@/features/bills/server/repositories/bill-repository";
 import type { BillWithContent } from "@/features/bills/shared/types";
 import { chatBillName } from "@/features/bills/shared/utils/chat-bill-name";
 import { pickHomeSections } from "@/features/bills/shared/utils/pick-home-sections";
 import { HomeChatClient } from "@/features/chat/client/components/home-chat-client";
-import { CurrentDietSession } from "@/features/diet-sessions/client/components/current-diet-session";
-import { getCurrentDietSession } from "@/features/diet-sessions/server/loaders/get-current-diet-session";
-import { getLatestClosedDietSession } from "@/features/diet-sessions/server/loaders/get-latest-closed-diet-session";
+import { TopSessionCard } from "@/features/diet-sessions/client/components/top-session-card";
+import { getActiveDietSession } from "@/features/diet-sessions/server/loaders/get-active-diet-session";
 import { getJapanTime } from "@/lib/utils/date";
 
 /** カテゴリタブの「注目」から飛ばす先。 */
@@ -36,25 +36,30 @@ export default async function Home() {
       previousSessionData,
       pastSessions,
     },
-    currentSession,
-    latestClosedSession,
+    activeSession,
     currentDifficulty,
     searchData,
   ] = await Promise.all([
     loadHomeData(),
-    getCurrentDietSession(japanTime),
-    getLatestClosedDietSession(japanTime),
+    getActiveDietSession(),
     getDifficultyLevel(),
     getBillSearchData(),
   ]);
 
-  const inSession = currentSession !== null;
+  const sessionBillCount = activeSession
+    ? await countPublishedBillsByDietSession(
+        activeSession.id,
+        currentDifficulty
+      )
+    : 0;
 
   const { tagGroups, shownBills, featuredBillIds } = pickHomeSections({
     billsByTag,
     featuredBills,
     interviewOpenBills,
-    inSession,
+    // 掲載する会期は管理画面で選ぶ運用（議会だよりが閉会の約2か月後に出るため）。
+    // 日付で注目を隠さず、選んだ注目議案を常に出す。
+    inSession: true,
   });
 
   const toBillChatContext = (bill: BillWithContent) => {
@@ -68,18 +73,20 @@ export default async function Home() {
 
   return (
     <>
-      {/* 本日の国会セクション */}
-      <CurrentDietSession
-        session={currentSession}
-        closedSession={latestClosedSession}
-        now={japanTime}
-      />
+      {/* 掲載中の会期（名前・期間・議案数・出典）。押すと傍聴案内が開く */}
+      {activeSession && (
+        <TopSessionCard
+          session={activeSession}
+          billCount={sessionBillCount}
+          now={japanTime}
+        />
+      )}
 
       <Container>
         <div className="pt-4">
           <CategoryTabs
             billsByTag={billsByTag}
-            featuredAnchor={inSession ? FEATURED_ANCHOR : undefined}
+            featuredAnchor={FEATURED_ANCHOR}
           />
         </div>
         {/* 検索の入口。キーワードとテーマの両方をモーダルに並べる */}
@@ -95,21 +102,17 @@ export default async function Home() {
             {/*
               AIインタビュー受付中セクション。意見を出せる法案を最初に見せる。
               会期では絞らない（閉会中でも受付中なら案内する）ため、注目と違って
-              inSession で出し分けない。
+              会期の日付で出し分けない。
             */}
             <InterviewOpenBillSection bills={interviewOpenBills} />
 
             {/*
-              注目の法案は会期中だけ出す。閉会中に「注目」を掲げても、審議が
-              動いていない期間の情報を強調することになる。
-              なお getFeaturedBills はアクティブ会期が無いと全件スコープに
-              落ちるので、データ側だけでは空にならない。
+              注目の議案は、日付に関係なく出す（管理画面で選んだ議案）。
+              議会だよりの公開は閉会の約2か月後で、日付での出し分けが合わない。
             */}
-            {inSession && (
-              <section id={FEATURED_ANCHOR}>
-                <FeaturedBillSection bills={featuredBills} />
-              </section>
-            )}
+            <section id={FEATURED_ANCHOR}>
+              <FeaturedBillSection bills={featuredBills} />
+            </section>
 
             {/* タグ別議案一覧セクション（タグに紐づく議案を全件出す） */}
             <BillsByTagSection billsByTag={tagGroups} />

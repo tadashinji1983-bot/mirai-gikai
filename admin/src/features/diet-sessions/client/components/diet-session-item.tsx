@@ -19,6 +19,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { env } from "@/lib/env";
 import { deleteDietSession } from "../../server/actions/delete-diet-session";
 import { setActiveDietSession } from "../../server/actions/set-active-diet-session";
@@ -36,6 +37,15 @@ export function DietSessionItem({ session }: DietSessionItemProps) {
   const [editSlug, setEditSlug] = useState(session.slug ?? "");
   const [editShugiinUrl, setEditShugiinUrl] = useState(
     session.shugiin_url ?? ""
+  );
+  const [editSourceLabel, setEditSourceLabel] = useState(
+    session.source_label ?? ""
+  );
+  const [editSourcePublishedOn, setEditSourcePublishedOn] = useState(
+    session.source_published_on ?? ""
+  );
+  const [editVisitorGuide, setEditVisitorGuide] = useState(
+    session.visitor_guide ?? ""
   );
   const [editStartDate, setEditStartDate] = useState(session.start_date);
   const [editEndDate, setEditEndDate] = useState(session.end_date);
@@ -62,6 +72,9 @@ export function DietSessionItem({ session }: DietSessionItemProps) {
       editName === session.name &&
       editSlug === (session.slug ?? "") &&
       editShugiinUrl === (session.shugiin_url ?? "") &&
+      editSourceLabel === (session.source_label ?? "") &&
+      editSourcePublishedOn === (session.source_published_on ?? "") &&
+      editVisitorGuide === (session.visitor_guide ?? "") &&
       editStartDate === session.start_date &&
       editEndDate === session.end_date
     ) {
@@ -77,6 +90,9 @@ export function DietSessionItem({ session }: DietSessionItemProps) {
         name: editName,
         slug: editSlug || null,
         shugiin_url: editShugiinUrl || null,
+        source_label: editSourceLabel || null,
+        source_published_on: editSourcePublishedOn || null,
+        visitor_guide: editVisitorGuide || null,
         start_date: editStartDate,
         end_date: editEndDate,
       });
@@ -118,6 +134,9 @@ export function DietSessionItem({ session }: DietSessionItemProps) {
     setEditName(session.name);
     setEditSlug(session.slug ?? "");
     setEditShugiinUrl(session.shugiin_url ?? "");
+    setEditSourceLabel(session.source_label ?? "");
+    setEditSourcePublishedOn(session.source_published_on ?? "");
+    setEditVisitorGuide(session.visitor_guide ?? "");
     setEditStartDate(session.start_date);
     setEditEndDate(session.end_date);
     setIsEditing(false);
@@ -191,6 +210,28 @@ export function DietSessionItem({ session }: DietSessionItemProps) {
               placeholder="関連ページのURL（町公式サイトなど）"
               disabled={isSubmitting}
             />
+            <div className="grid gap-4 md:grid-cols-2">
+              <Input
+                type="text"
+                value={editSourceLabel}
+                onChange={(e) => setEditSourceLabel(e.target.value)}
+                placeholder="出典の名前（例: なかやま議会だより No.39）"
+                disabled={isSubmitting}
+              />
+              <Input
+                type="date"
+                value={editSourcePublishedOn}
+                onChange={(e) => setEditSourcePublishedOn(e.target.value)}
+                disabled={isSubmitting}
+              />
+            </div>
+            <Textarea
+              value={editVisitorGuide}
+              onChange={(e) => setEditVisitorGuide(e.target.value)}
+              placeholder="傍聴案内（トップの「議会開会中」を押すと表示）"
+              rows={4}
+              disabled={isSubmitting}
+            />
           </div>
         ) : (
           <div className="flex-1">
@@ -215,6 +256,13 @@ export function DietSessionItem({ session }: DietSessionItemProps) {
               )}
               {formatDate(session.start_date)} 〜 {formatDate(session.end_date)}
             </div>
+            {session.source_label && (
+              <div className="text-sm text-gray-500 mt-1">
+                出典: {session.source_label}
+                {session.source_published_on &&
+                  `（${formatDate(session.source_published_on)} 発行）`}
+              </div>
+            )}
             {session.shugiin_url && (
               <div className="text-sm text-gray-500 mt-1">
                 <a

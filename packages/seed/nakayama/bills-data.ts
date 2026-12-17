@@ -13,6 +13,12 @@ export type SessionData = {
   start_date: string;
   end_date: string;
   is_active: boolean;
+  /** 出典の名前（例: なかやま議会だより No.39） */
+  source_label?: string;
+  /** 出典の発行日（YYYY-MM-DD） */
+  source_published_on?: string;
+  /** 傍聴案内。改行はそのまま表示される */
+  visitor_guide?: string;
 };
 
 export type BillContentData = {
@@ -43,6 +49,17 @@ export const sessions: SessionData[] = [
     start_date: "2026-09-03",
     end_date: "2026-09-11",
     is_active: true,
+    source_label: "なかやま議会だより No.39",
+    source_published_on: "2026-11-01",
+    visitor_guide: `次回の定例会は、12月4日（金）〜8日（火）の予定です。
+みんなの議会、傍聴しませんか。お気軽にお越しください。
+
+お問い合わせ
+中山町議会事務局
+TEL: 023-662-4370
+FAX: 023-662-2538
+
+（議会だより No.39「みんなの議会 傍聴しませんか」より）`,
   },
   {
     slug: "r8-8-rinji-4",

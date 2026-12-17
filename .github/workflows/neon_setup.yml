@@ -18,7 +18,7 @@ on:
           - create-admin（管理者アカウントを作る）
           - reset-password（管理者のパスワードを入れ替える）
       admin_email:
-        description: "管理者のメールアドレス（create-admin / reset-password のとき）"
+        description: "管理者のメールアドレス（create-admin では必須。reset-password では空でもよい＝管理者が1人ならその人）"
         required: false
         type: string
 
@@ -81,8 +81,8 @@ jobs:
           ADMIN_EMAIL: ${{ inputs.admin_email }}
           ADMIN_PASSWORD: ${{ secrets.NEON_ADMIN_PASSWORD }}
         run: |
-          if [ -z "$ADMIN_EMAIL" ] || [ -z "$ADMIN_PASSWORD" ]; then
-            echo "::error::admin_email の入力と NEON_ADMIN_PASSWORD の Secret が必要です"
+          if [ -z "$ADMIN_PASSWORD" ]; then
+            echo "::error::NEON_ADMIN_PASSWORD の Secret が必要です"
             exit 1
           fi
           pnpm reset-admin-password

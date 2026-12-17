@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "create-admin": "tsx main/create-admin.ts",
     "import-bills": "tsx main/import-nakayama-bills.ts",
+    "import-articles": "tsx main/import-nakayama-articles.ts",
     "reset-admin-password": "tsx main/reset-admin-password.ts"
   },
   "dependencies": {

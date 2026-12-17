@@ -1038,6 +1038,56 @@ export type Database = {
           },
         ]
       }
+      session_articles: {
+        Row: {
+          content: string
+          created_at: string
+          diet_session_id: string
+          id: string
+          kind: string
+          slug: string
+          sort_order: number
+          source_pages: string | null
+          summary: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          diet_session_id: string
+          id?: string
+          kind?: string
+          slug: string
+          sort_order?: number
+          source_pages?: string | null
+          summary?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          diet_session_id?: string
+          id?: string
+          kind?: string
+          slug?: string
+          sort_order?: number
+          source_pages?: string | null
+          summary?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "session_articles_diet_session_id_fkey"
+            columns: ["diet_session_id"]
+            isOneToOne: false
+            referencedRelation: "diet_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tags: {
         Row: {
           created_at: string

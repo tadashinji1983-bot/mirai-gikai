@@ -19,6 +19,7 @@ import { pickHomeSections } from "@/features/bills/shared/utils/pick-home-sectio
 import { HomeChatClient } from "@/features/chat/client/components/home-chat-client";
 import { TopSessionCard } from "@/features/diet-sessions/client/components/top-session-card";
 import { getActiveDietSession } from "@/features/diet-sessions/server/loaders/get-active-diet-session";
+import { countArticlesByDietSessionId } from "@/features/session-articles/server/repositories/session-article-repository";
 import { getJapanTime } from "@/lib/utils/date";
 
 /** カテゴリタブの「注目」から飛ばす先。 */
@@ -46,6 +47,9 @@ export default async function Home() {
     getBillSearchData(),
   ]);
 
+  const sessionArticleCount = activeSession
+    ? await countArticlesByDietSessionId(activeSession.id)
+    : 0;
   const sessionBillCount = activeSession
     ? await countPublishedBillsByDietSession(
         activeSession.id,
@@ -78,6 +82,7 @@ export default async function Home() {
         <TopSessionCard
           session={activeSession}
           billCount={sessionBillCount}
+          articleCount={sessionArticleCount}
           now={japanTime}
         />
       )}

@@ -14,6 +14,8 @@ type TopSessionCardProps = {
   session: DietSession;
   /** この会期の公開済みの議案数。 */
   billCount: number;
+  /** この会期の議会だより記事の数。0 のときは、記事へのリンクを出さない。 */
+  articleCount?: number;
   /** 日本時刻。開会中の表示の判定に使う。 */
   now: Date;
 };
@@ -28,6 +30,7 @@ type TopSessionCardProps = {
 export function TopSessionCard({
   session,
   billCount,
+  articleCount = 0,
   now,
 }: TopSessionCardProps) {
   const sourceNote = formatSessionSourceNote(session);
@@ -60,6 +63,17 @@ export function TopSessionCard({
             className="inline-flex items-center justify-between gap-2 rounded-xl bg-white px-4 py-3 text-[15px] font-bold text-mirai-text shadow-sm hover:opacity-80"
           >
             この会期の議案をすべて見る（{billCount}件）
+            <ChevronRight className="h-4 w-4 shrink-0" aria-hidden />
+          </Link>
+        )}
+
+        {/* 議会だよりの記事（一般質問・委員会の活動・特集など） */}
+        {session.slug && articleCount > 0 && (
+          <Link
+            href={routes.kokkaiSessionDayori(session.slug) as Route}
+            className="inline-flex items-center justify-between gap-2 rounded-xl bg-white px-4 py-3 text-[15px] font-bold text-mirai-text shadow-sm hover:opacity-80"
+          >
+            議会だよりの記事を見る（{articleCount}件）
             <ChevronRight className="h-4 w-4 shrink-0" aria-hidden />
           </Link>
         )}

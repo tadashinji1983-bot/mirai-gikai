@@ -22,6 +22,7 @@
     "create-admin": "pnpm --filter @mirai-gikai/seed create-admin",
     "neon:migrate": "bash scripts/neon-migrate.sh",
     "import-bills": "pnpm --filter @mirai-gikai/seed import-bills",
+    "import-articles": "pnpm --filter @mirai-gikai/seed import-articles",
     "reset-admin-password": "pnpm --filter @mirai-gikai/seed reset-admin-password"
   },
   "devDependencies": {

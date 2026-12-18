@@ -51,4 +51,5 @@ export const routes = {
 
   // ── 国会セッション ────────────────────────────────
   kokkaiSessionBills: (slug: string) => `/kokkai/${slug}/bills` as const,
+  kokkaiSessionDayori: (slug: string) => `/kokkai/${slug}/dayori` as const,
 } as const;

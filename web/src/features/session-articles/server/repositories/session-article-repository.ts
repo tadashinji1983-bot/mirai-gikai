@@ -1,0 +1,42 @@
+import "server-only";
+import { createAdminClient } from "@mirai-gikai/supabase";
+import type { SessionArticle } from "../../shared/types";
+
+/** 会期の記事を、並び順（sort_order）で取得する */
+export async function findArticlesByDietSessionId(
+  dietSessionId: string
+): Promise<SessionArticle[]> {
+  const supabase = createAdminClient();
+
+  const { data, error } = await supabase
+    .from("session_articles")
+    .select("*")
+    .eq("diet_session_id", dietSessionId)
+    .order("sort_order", { ascending: true });
+
+  if (error) {
+    console.error("Failed to fetch session articles:", error);
+    return [];
+  }
+
+  return (data ?? []) as SessionArticle[];
+}
+
+/** 会期の記事の数 */
+export async function countArticlesByDietSessionId(
+  dietSessionId: string
+): Promise<number> {
+  const supabase = createAdminClient();
+
+  const { count, error } = await supabase
+    .from("session_articles")
+    .select("id", { count: "exact", head: true })
+    .eq("diet_session_id", dietSessionId);
+
+  if (error) {
+    console.error("Failed to count session articles:", error);
+    return 0;
+  }
+
+  return count ?? 0;
+}

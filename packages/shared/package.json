@@ -8,6 +8,10 @@
     "test:watch": "vitest"
   },
   "exports": {
+    "./session-articles/kinds": {
+      "types": "./src/session-articles/kinds.ts",
+      "default": "./src/session-articles/kinds.ts"
+    },
     "./youtube": {
       "types": "./src/youtube/youtube.ts",
       "default": "./src/youtube/youtube.ts"

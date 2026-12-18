@@ -52,11 +52,22 @@ describe("groupArticlesByKind", () => {
 
   it("知らない種類は「その他」として最後にまとめる", () => {
     const groups = groupArticlesByKind([
-      article("x", "interview"),
+      article("x", "unknown-kind"),
       article("d", "diary"),
     ]);
     expect(groups.map((g) => g.label)).toEqual(["議会ダイアリー", "その他"]);
     expect(groups[1]?.articles[0]?.slug).toBe("x");
+  });
+
+  it("まち・ひとインタビューは特集の前に並ぶ", () => {
+    const groups = groupArticlesByKind([
+      article("f", "feature"),
+      article("i", "interview"),
+    ]);
+    expect(groups.map((g) => g.label)).toEqual([
+      "まち・ひとインタビュー",
+      "特集",
+    ]);
   });
 
   it("元の配列を並べ替えない", () => {

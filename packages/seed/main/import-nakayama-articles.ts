@@ -3,7 +3,9 @@
  *
  *   DATABASE_URL="postgresql://…" pnpm import-articles
  *
- * - 何度実行しても安全（会期ごとに、記事を全部入れ直す）
+ * - 何度実行しても安全。すでにある記事（スラッグが同じもの）には触らない
+ *   （管理画面で直した記事や、管理画面で追加・削除した記事は、そのまま残る）
+ * - まだ無い記事だけを追加する
  * - 先に議案の登録（pnpm import-bills）で、会期ができている必要がある
  */
 import { createAdminClient } from "@mirai-gikai/supabase";
@@ -47,24 +49,29 @@ async function main() {
         );
       }
 
-      const { error: deleteError } = await supabase
+      const { data: existing, error: existingError } = await supabase
         .from("session_articles")
-        .delete()
+        .select("slug")
         .eq("diet_session_id", session.id);
-      if (deleteError) throw deleteError;
+      if (existingError) throw existingError;
+      const existingSlugs = new Set((existing ?? []).map((r) => r.slug));
 
       const rows = articles
-        .filter((a) => a.sessionSlug === sessionSlug)
+        .filter(
+          (a) => a.sessionSlug === sessionSlug && !existingSlugs.has(a.slug)
+        )
         .map(({ sessionSlug: _s, ...a }) => ({
           ...a,
           diet_session_id: session.id,
         }));
-      const { error: insertError } = await supabase
-        .from("session_articles")
-        .insert(rows);
-      if (insertError) throw insertError;
+      if (rows.length > 0) {
+        const { error: insertError } = await supabase
+          .from("session_articles")
+          .insert(rows);
+        if (insertError) throw insertError;
+      }
 
-      console.log(`✅ ${sessionSlug}: 記事 ${rows.length} 件を登録しました`);
+      console.log(`✅ ${sessionSlug}: 記事 ${rows.length} 件を追加しました（すでにある ${existingSlugs.size} 件はそのまま）`);
     }
   } finally {
     await closePgPool();

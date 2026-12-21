@@ -7,6 +7,7 @@ import remarkBreaks from "remark-breaks";
 import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
 import { unified } from "unified";
+import { CHAT_ENABLED } from "@/config/features";
 import { LongPressSection } from "@/features/bills/client/components/bill-detail/long-press-section";
 import { DifficultyInfoCard } from "@/features/bills/server/components/bill-detail/difficulty-info-card";
 import { rehypeCollapsibleSections } from "./rehype-collapsible-sections";
@@ -48,10 +49,10 @@ export async function parseMarkdown(markdown: string): Promise<ReactElement> {
     .use(rehypeWrapSections)
     .use(rehypeInjectElement, {
       injections: [
-        {
-          targetH2Index: 3,
-          tagName: "LongPressSection",
-        },
+        // 「長押しでAIに質問」の案内は、チャットを出すときだけ差し込む
+        ...(CHAT_ENABLED
+          ? [{ targetH2Index: 3, tagName: "LongPressSection" }]
+          : []),
         {
           targetH2Index: -1,
           tagName: "DifficultyInfoCard",

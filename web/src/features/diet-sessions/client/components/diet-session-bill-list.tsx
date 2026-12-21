@@ -1,5 +1,4 @@
 import { ExternalLink } from "lucide-react";
-import Image from "next/image";
 import type { BillWithContent } from "@/features/bills/shared/types";
 import type { DietSession } from "../../shared/types";
 import { BillListWithStatusFilter } from "./bill-list-with-status-filter";
@@ -18,14 +17,8 @@ export function DietSessionBillList({ session, bills }: Props) {
     <div className="flex flex-col gap-8">
       {/* Archiveヘッダー */}
       <div className="flex flex-col gap-1">
-        <h1>
-          <Image
-            src="/icons/archive-typography.svg"
-            alt="Archive"
-            width={156}
-            height={36}
-            priority
-          />
+        <h1 className="text-[32px] font-bold leading-none text-primary-accent">
+          過去の議会の議案
         </h1>
         <p className="text-sm font-bold text-primary-accent">
           過去の議会に提出された議案

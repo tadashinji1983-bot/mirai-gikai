@@ -1,6 +1,5 @@
 import { ChevronRight } from "lucide-react";
 import type { Route } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import type { DietSession } from "@/features/diet-sessions/shared/types";
@@ -38,14 +37,8 @@ export function PreviousSessionSection({
     <section className="flex flex-col gap-6">
       {/* Archiveヘッダー */}
       <div className="flex flex-col gap-1">
-        <h2>
-          <Image
-            src="/icons/archive-typography.svg"
-            alt="Archive"
-            width={156}
-            height={36}
-            priority
-          />
+        <h2 className="text-[32px] font-bold leading-none text-primary-accent">
+          過去の議会の議案
         </h2>
         <p className="text-sm font-bold text-primary-accent">
           過去の議会に提出された議案

@@ -1,6 +1,7 @@
 import { Container } from "@/components/layouts/container";
 import { About } from "@/components/top/about";
 import { ComingSoonSection } from "@/components/top/coming-soon-section";
+import { CHAT_ENABLED } from "@/config/features";
 import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/get-difficulty-level";
 import { BillDisclaimer } from "@/features/bills/client/components/bill-detail/bill-disclaimer";
 import { BillSearchOverlay } from "@/features/bills/client/components/bill-search-overlay";
@@ -155,10 +156,12 @@ export default async function Home() {
       </Container>
 
       {/* チャット機能 */}
-      <HomeChatClient
-        currentDifficulty={currentDifficulty}
-        bills={shownBills.map(toBillChatContext)}
-      />
+      {CHAT_ENABLED && (
+        <HomeChatClient
+          currentDifficulty={currentDifficulty}
+          bills={shownBills.map(toBillChatContext)}
+        />
+      )}
     </>
   );
 }

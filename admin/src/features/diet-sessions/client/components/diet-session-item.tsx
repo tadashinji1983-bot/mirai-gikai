@@ -297,7 +297,7 @@ export function DietSessionItem({ session }: DietSessionItemProps) {
           ) : (
             <>
               <Button variant="outline" size="sm" asChild>
-                <Link href={routes.dietSessionArticles(session.id) as Route}>
+                <Link href={routes.articlesOfSession(session.id) as Route}>
                   記事を管理
                 </Link>
               </Button>

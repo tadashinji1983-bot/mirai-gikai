@@ -19,6 +19,10 @@ export const routes = {
   interviewOpinionBackfill: () => "/interview-opinion-backfill" as const,
   userTopicAnalysisAll: () => "/user-topic-analysis" as const,
 
+  // ── 会期配下 ──────────────────────────────────────
+  dietSessionArticles: (sessionId: string) =>
+    `/diet-sessions/${sessionId}/articles` as const,
+
   // ── 議案配下 ──────────────────────────────────────
   billEdit: (billId: string) => `/bills/${billId}/edit` as const,
   billContentsEdit: (billId: string) =>

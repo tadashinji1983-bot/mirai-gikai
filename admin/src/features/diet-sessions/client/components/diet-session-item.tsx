@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { env } from "@/lib/env";
+import { routes } from "@/lib/routes";
 import { deleteDietSession } from "../../server/actions/delete-diet-session";
 import { setActiveDietSession } from "../../server/actions/set-active-diet-session";
 import { updateDietSession } from "../../server/actions/update-diet-session";
@@ -295,6 +296,11 @@ export function DietSessionItem({ session }: DietSessionItemProps) {
             </>
           ) : (
             <>
+              <Button variant="outline" size="sm" asChild>
+                <Link href={routes.dietSessionArticles(session.id) as Route}>
+                  記事を管理
+                </Link>
+              </Button>
               {!session.is_active && (
                 <AlertDialog>
                   <AlertDialogTrigger asChild>

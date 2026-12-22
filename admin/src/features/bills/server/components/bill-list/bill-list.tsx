@@ -45,8 +45,15 @@ function StatusBadge({
   );
 }
 
-export async function BillList({ sortConfig }: { sortConfig: BillSortConfig }) {
-  const bills = await getBills(sortConfig);
+export async function BillList({
+  sortConfig,
+  dietSessionId,
+}: {
+  sortConfig: BillSortConfig;
+  /** 絞り込む会期のID。未指定・null はすべての会期 */
+  dietSessionId?: string | null;
+}) {
+  const bills = await getBills(sortConfig, dietSessionId);
 
   return (
     <div>

@@ -1,12 +1,11 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { SessionSwitcher } from "@/features/diet-sessions/server/components/session-switcher";
 import { loadDietSessions } from "@/features/diet-sessions/server/loaders/load-diet-sessions";
 import { findDietSessionById } from "@/features/diet-sessions/server/repositories/diet-session-repository";
 import { formatSessionLabel } from "@/features/diet-sessions/shared/utils/format-session-label";
 import { ArticleManager } from "@/features/session-articles/client/components/article-manager";
 import { loadSessionArticles } from "@/features/session-articles/server/loaders/load-session-articles";
 import { routes } from "@/lib/routes";
-import { cn } from "@/lib/utils";
 
 type Props = {
   params: Promise<{ sessionId: string }>;
@@ -27,24 +26,11 @@ export default async function SessionArticlesPage({ params }: Props) {
 
   return (
     <div className="container mx-auto py-8">
-      {sessions.length > 1 && (
-        <nav className="mb-6 flex flex-wrap gap-2" aria-label="会期の切り替え">
-          {sessions.map((s) => (
-            <Link
-              key={s.id}
-              href={routes.articlesOfSession(s.id)}
-              className={cn(
-                "rounded-full border px-3 py-1 text-sm",
-                s.id === sessionId
-                  ? "border-blue-600 bg-blue-50 font-semibold text-blue-600"
-                  : "text-gray-600 hover:bg-gray-50"
-              )}
-            >
-              {formatSessionLabel(s)}
-            </Link>
-          ))}
-        </nav>
-      )}
+      <SessionSwitcher
+        sessions={sessions}
+        selectedId={sessionId}
+        hrefFor={(id) => routes.articlesOfSession(id ?? sessionId)}
+      />
       <h1 className="mb-2 text-2xl font-bold">
         議会だより記事の管理（{formatSessionLabel(session)}）
       </h1>

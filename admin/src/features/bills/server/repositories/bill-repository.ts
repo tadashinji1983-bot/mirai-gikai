@@ -10,7 +10,10 @@ import type {
 type BillContentInsert =
   Database["public"]["Tables"]["bill_contents"]["Insert"];
 
-export async function findBillsWithDietSessions(sortConfig?: BillSortConfig) {
+export async function findBillsWithDietSessions(
+  sortConfig?: BillSortConfig,
+  dietSessionId?: string | null
+) {
   const supabase = createAdminClient();
   const field = sortConfig?.field ?? "created_at";
   const ascending = (sortConfig?.order ?? "desc") === "asc";
@@ -23,10 +26,11 @@ export async function findBillsWithDietSessions(sortConfig?: BillSortConfig) {
     orderOptions.nullsFirst = false;
   }
 
-  const { data, error } = await supabase
-    .from("bills")
-    .select("*, diet_sessions(name)")
-    .order(field, orderOptions);
+  let query = supabase.from("bills").select("*, diet_sessions(name)");
+  if (dietSessionId) {
+    query = query.eq("diet_session_id", dietSessionId);
+  }
+  const { data, error } = await query.order(field, orderOptions);
 
   if (error) {
     throw new Error(`Failed to fetch bills: ${error.message}`);

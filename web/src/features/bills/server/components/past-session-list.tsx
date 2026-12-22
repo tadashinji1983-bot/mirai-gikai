@@ -21,13 +21,13 @@ export function PastSessionList({ sessions }: PastSessionListProps) {
           過去の会期一覧
         </h3>
         <p className="text-xs font-medium text-mirai-text">
-          会期ごとの提出議案をまとめて見られます
+          会期ごとの提出議案と、議会だよりの記事を見られます
         </p>
       </div>
 
       <ul className="flex flex-col divide-y-[0.5px] divide-mirai-border overflow-hidden rounded-2xl border-[0.5px] border-mirai-text-placeholder bg-white">
-        {sessions.map(({ session, billCount }) => (
-          <li key={session.id}>
+        {sessions.map(({ session, billCount, articleCount = 0 }) => (
+          <li key={session.id} className="flex flex-col">
             <Link
               href={routes.kokkaiSessionBills(session.slug) as Route}
               className="flex items-center gap-3 px-4 py-3.5 text-mirai-text transition-colors hover:bg-muted/50"
@@ -38,6 +38,7 @@ export function PastSessionList({ sessions }: PastSessionListProps) {
                 </span>
                 <span className="text-xs font-medium text-mirai-text-muted">
                   {formatSessionPeriod(session.start_date, session.end_date)}
+                  {session.source_label && ` ／ ${session.source_label}`}
                 </span>
               </div>
               <span className="shrink-0 text-[13px] font-bold text-mirai-text-secondary">
@@ -45,6 +46,15 @@ export function PastSessionList({ sessions }: PastSessionListProps) {
               </span>
               <ChevronRight className="h-[18px] w-[18px] shrink-0 text-gray-600" />
             </Link>
+            {articleCount > 0 && (
+              <Link
+                href={routes.kokkaiSessionDayori(session.slug) as Route}
+                className="flex items-center justify-between gap-2 px-4 pb-3.5 text-[13px] font-bold text-primary-accent hover:underline"
+              >
+                議会だよりの記事を見る（{articleCount}件）
+                <ChevronRight className="h-4 w-4 shrink-0" aria-hidden />
+              </Link>
+            )}
           </li>
         ))}
       </ul>

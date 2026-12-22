@@ -55,6 +55,38 @@ describe("PastSessionList", () => {
     expect(links[1]).toHaveAttribute("href", "/kokkai/219-rinji/bills");
   });
 
+  it("記事がある会期には、出典（号）と記事ページへのリンクを出す", () => {
+    render(
+      <PastSessionList
+        sessions={[
+          {
+            session: session({
+              slug: "r8-9-teirei",
+              name: "9月定例会",
+              source_label: "なかやま議会だより No.39",
+            }),
+            billCount: 3,
+            articleCount: 18,
+          },
+          {
+            session: session({ id: "s2", slug: "r8-6-teirei" }),
+            billCount: 2,
+          },
+        ]}
+      />
+    );
+
+    const articleLink = screen.getByRole("link", {
+      name: /議会だよりの記事を見る（18件）/,
+    });
+    expect(articleLink).toHaveAttribute("href", "/kokkai/r8-9-teirei/dayori");
+    expect(screen.getByText(/なかやま議会だより No\.39/)).toBeInTheDocument();
+    // 記事がない会期には、記事リンクを出さない
+    expect(
+      screen.getAllByRole("link", { name: /議会だよりの記事/ })
+    ).toHaveLength(1);
+  });
+
   it("会期がなければ何も出さない", () => {
     const { container } = render(<PastSessionList sessions={[]} />);
 

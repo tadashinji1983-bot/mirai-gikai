@@ -42,7 +42,7 @@ export async function createSessionArticle(
       generateArticleSlug(),
       toFields(input)
     );
-    revalidatePath(routes.dietSessionArticles(dietSessionId));
+    revalidatePath(routes.articlesOfSession(dietSessionId));
     return { success: true };
   } catch (error) {
     console.error("Create session article error:", error);
@@ -63,7 +63,7 @@ export async function updateSessionArticle(
     if (validationError) return { error: validationError };
 
     await updateArticleRecord(id, toFields(input));
-    revalidatePath(routes.dietSessionArticles(dietSessionId));
+    revalidatePath(routes.articlesOfSession(dietSessionId));
     return { success: true };
   } catch (error) {
     console.error("Update session article error:", error);
@@ -77,7 +77,7 @@ export async function deleteSessionArticle(dietSessionId: string, id: string) {
   try {
     await requireAdmin();
     await deleteArticleRecord(id);
-    revalidatePath(routes.dietSessionArticles(dietSessionId));
+    revalidatePath(routes.articlesOfSession(dietSessionId));
     return { success: true };
   } catch (error) {
     console.error("Delete session article error:", error);

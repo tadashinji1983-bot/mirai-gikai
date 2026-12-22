@@ -1,3 +1,4 @@
+import { CHAT_ENABLED } from "@/config/features";
 import "server-only";
 
 import {
@@ -271,14 +272,16 @@ export async function BillsListPage({
       </Container>
 
       {/* チャットはトップと同じものを出す。文脈は表示中の一覧に合わせる。 */}
-      <HomeChatClient
-        currentDifficulty={currentDifficulty}
-        bills={bills.map((bill) => ({
-          name: chatBillName(bill),
-          summary: bill.bill_content?.summary,
-          tags: bill.tags?.map((tag) => tag.label) ?? [],
-        }))}
-      />
+      {CHAT_ENABLED && (
+        <HomeChatClient
+          currentDifficulty={currentDifficulty}
+          bills={bills.map((bill) => ({
+            name: chatBillName(bill),
+            summary: bill.bill_content?.summary,
+            tags: bill.tags?.map((tag) => tag.label) ?? [],
+          }))}
+        />
+      )}
     </>
   );
 }

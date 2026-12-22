@@ -1,25 +1,12 @@
-import Image from "next/image";
-import { EXTERNAL_LINKS } from "@/config/external-links";
-import { LinkButton } from "./link-button";
-
 export function About() {
   return (
     <div className="py-10">
       <div className="flex flex-col gap-4">
         {/* ヘッダー */}
         <div className="flex flex-col gap-4">
-          <h2>
-            <Image
-              src="/icons/about-typography.svg"
-              alt="About"
-              width={143}
-              height={36}
-              priority
-            />
+          <h2 className="text-[32px] font-bold leading-none text-primary-accent">
+            このサイトについて
           </h2>
-          <p className="text-sm font-bold text-primary-accent">
-            みらい議会とは
-          </p>
         </div>
 
         {/* コンテンツ */}
@@ -34,19 +21,6 @@ export function About() {
               みらい議会＠中山町は、中山町議会で今どんな議案が検討されているか、わかりやすく伝えるプラットフォームです。町民の意見を町政に届けることを目指して、継続的にアップデートしていきます。
             </p>
           </div>
-
-          {/* もっと詳しく知るボタン */}
-          <LinkButton
-            href={EXTERNAL_LINKS.ABOUT_NOTE}
-            icon={{
-              src: "/icons/note-icon.png",
-              alt: "note",
-              width: 25,
-              height: 25,
-            }}
-          >
-            みらい議会とは
-          </LinkButton>
         </div>
       </div>
     </div>

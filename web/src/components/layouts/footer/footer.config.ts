@@ -46,11 +46,6 @@ export const FORK_DISCLAIMER =
 
 export const policyLinks: FooterPolicyLink[] = [
   {
-    label: "よくあるご質問",
-    href: EXTERNAL_LINKS.FAQ,
-    external: true,
-  },
-  {
     label: "利用規約",
     href: routes.terms(),
   },

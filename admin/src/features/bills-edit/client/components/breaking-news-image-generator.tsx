@@ -133,7 +133,7 @@ export function BreakingNewsImageGenerator({
       </CardHeader>
       <CardContent className="space-y-4">
         <p className="text-sm text-muted-foreground">
-          成立・可決・否決・廃案をXなどで速報するときの画像を作ります。議案には保存されません。出す前に衆議院・参議院の議案経過で結果を確かめてください。
+          可決・否決などの結果をXなどで速報するときの画像を作ります。議案には保存されません。出す前に、議会だよりや町の公式の発表で、結果を確かめてください。
         </p>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -182,7 +182,7 @@ export function BreakingNewsImageGenerator({
               id="breaking-news-place"
               value={place}
               onChange={(event) => setPlace(event.target.value)}
-              placeholder="衆議院 本会議"
+              placeholder="中山町議会 本会議"
             />
           </div>
         </div>

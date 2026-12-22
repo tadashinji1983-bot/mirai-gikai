@@ -1,12 +1,9 @@
-import type { Metadata } from "next";
-import { OpenDataApiReference } from "@/features/open-data/client/components/open-data-api-reference";
+import { notFound } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "オープンデータAPI | みらい議会",
-  description:
-    "みらい議会のAIインタビューデータをオープンデータとして取得できるAPIのリファレンスです。",
-};
-
+/**
+ * この地域版では、開発者向けページ（オープンデータAPI・インタビューデータ利用規約）を公開しない。
+ * ルートは、他の機能からの参照のために残し、表示は「見つかりません」にする。
+ */
 export default function OpenDataApiPage() {
-  return <OpenDataApiReference />;
+  notFound();
 }

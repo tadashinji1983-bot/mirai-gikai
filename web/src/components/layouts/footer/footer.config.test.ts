@@ -4,12 +4,12 @@ import { routes } from "@/lib/routes";
 import { policyLinks, primaryLinks } from "./footer.config";
 
 describe("footer.config", () => {
-  it("policyLinks に規約ページと開発者向けページへの内部リンクが含まれる", () => {
+  it("policyLinks に規約ページとプライバシーポリシーへの内部リンクが含まれ、開発者向けページは含まれない", () => {
     const hrefs = policyLinks.map((link) => link.href);
 
     expect(hrefs).toContain(routes.terms());
     expect(hrefs).toContain(routes.privacy());
-    expect(hrefs).toContain(routes.developers());
+    expect(hrefs).not.toContain(routes.developers());
   });
 
   it("policyLinks に RSS フィードへのリンクがあり、ページではないファイルとして開く", () => {
@@ -24,7 +24,6 @@ describe("footer.config", () => {
       routes.home(),
       routes.terms(),
       routes.privacy(),
-      routes.developers(),
       BILLS_FEED_PATH,
     ]);
 

@@ -20,7 +20,11 @@ import { pickHomeSections } from "@/features/bills/shared/utils/pick-home-sectio
 import { HomeChatClient } from "@/features/chat/client/components/home-chat-client";
 import { TopSessionCard } from "@/features/diet-sessions/client/components/top-session-card";
 import { getActiveDietSession } from "@/features/diet-sessions/server/loaders/get-active-diet-session";
-import { countArticlesByDietSessionId } from "@/features/session-articles/server/repositories/session-article-repository";
+import { FeaturedArticlesSection } from "@/features/session-articles/server/components/featured-articles-section";
+import {
+  countArticlesByDietSessionId,
+  findFeaturedArticlesByDietSessionId,
+} from "@/features/session-articles/server/repositories/session-article-repository";
 import { getJapanTime } from "@/lib/utils/date";
 
 /** カテゴリタブの「注目」から飛ばす先。 */
@@ -51,6 +55,9 @@ export default async function Home() {
   const sessionArticleCount = activeSession
     ? await countArticlesByDietSessionId(activeSession.id)
     : 0;
+  const featuredArticles = activeSession
+    ? await findFeaturedArticlesByDietSessionId(activeSession.id)
+    : [];
   const sessionBillCount = activeSession
     ? await countPublishedBillsByDietSession(
         activeSession.id,
@@ -86,6 +93,18 @@ export default async function Home() {
           articleCount={sessionArticleCount}
           now={japanTime}
         />
+      )}
+
+      {/* 注目の記事（管理画面で「注目」を付けた公開中の記事） */}
+      {activeSession?.slug && featuredArticles.length > 0 && (
+        <Container>
+          <div className="pt-6">
+            <FeaturedArticlesSection
+              sessionSlug={activeSession.slug}
+              articles={featuredArticles}
+            />
+          </div>
+        </Container>
       )}
 
       <Container>

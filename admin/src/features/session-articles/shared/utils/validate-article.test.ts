@@ -3,6 +3,8 @@ import type { SessionArticleInput } from "../types";
 import { generateArticleSlug, validateArticleInput } from "./validate-article";
 
 const valid: SessionArticleInput = {
+  publish_status: "draft",
+  is_featured: false,
   kind: "committee",
   title: "委員会の報告",
   summary: "",

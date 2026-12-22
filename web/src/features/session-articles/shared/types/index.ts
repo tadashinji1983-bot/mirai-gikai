@@ -7,6 +7,10 @@ export type SessionArticle = {
   kind: string;
   title: string;
   summary: string | null;
+  /** draft（下書き）/ published（公開中）。公開サイトには published だけを出す */
+  publish_status: string;
+  /** 注目の記事（トップに出す） */
+  is_featured: boolean;
   /** 本文（Markdown） */
   content: string;
   /** 出典のページ（例: P16〜P17） */

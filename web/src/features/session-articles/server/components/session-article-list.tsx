@@ -1,5 +1,6 @@
 import { parseArticleMarkdown } from "@/lib/markdown/article-markdown";
 import type { SessionArticle } from "../../shared/types";
+import { articleAnchorId } from "../../shared/utils/article-anchor";
 import { groupArticlesByKind } from "../../shared/utils/article-kind";
 
 type SessionArticleListProps = {
@@ -43,9 +44,17 @@ async function ArticleItem({ article }: { article: SessionArticle }) {
   const body = await parseArticleMarkdown(article.content);
 
   return (
-    <details className="group rounded-xl border border-mirai-border bg-white">
+    <details
+      id={articleAnchorId(article.slug)}
+      className="group scroll-mt-20 rounded-xl border border-mirai-border bg-white"
+    >
       <summary className="flex cursor-pointer list-none flex-col gap-1 px-4 py-4">
         <span className="text-base font-bold leading-snug text-mirai-text">
+          {article.is_featured && (
+            <span className="mr-2 inline-block rounded-full bg-yellow-100 px-2 py-0.5 align-middle text-xs font-bold text-yellow-800">
+              注目
+            </span>
+          )}
           {article.title}
         </span>
         {article.summary && (

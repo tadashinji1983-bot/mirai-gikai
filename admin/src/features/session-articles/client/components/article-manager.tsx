@@ -4,6 +4,7 @@ import {
   ARTICLE_KIND_LABELS,
   getArticleKindLabel,
 } from "@mirai-gikai/shared/session-articles/kinds";
+import { Eye, EyeOff, Star } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -25,6 +26,8 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   createSessionArticle,
   deleteSessionArticle,
+  setSessionArticleFeatured,
+  setSessionArticlePublishStatus,
   updateSessionArticle,
 } from "../../server/actions/save-session-article";
 import type { SessionArticle, SessionArticleInput } from "../../shared/types";
@@ -35,6 +38,8 @@ type Props = {
 };
 
 const emptyForm = (sortOrder: number): SessionArticleInput => ({
+  publish_status: "draft",
+  is_featured: false,
   kind: "committee",
   title: "",
   summary: "",
@@ -44,6 +49,8 @@ const emptyForm = (sortOrder: number): SessionArticleInput => ({
 });
 
 const toForm = (a: SessionArticle): SessionArticleInput => ({
+  publish_status: a.publish_status,
+  is_featured: a.is_featured,
   kind: a.kind,
   title: a.title,
   summary: a.summary ?? "",
@@ -102,6 +109,27 @@ export function ArticleManager({ dietSessionId, articles }: Props) {
     }
   };
 
+  const handleQuickUpdate = async (
+    run: () => Promise<{ error?: string }>,
+    successMessage: string
+  ) => {
+    setIsSubmitting(true);
+    try {
+      const result = await run();
+      if (result.error) {
+        toast.error(result.error);
+        return;
+      }
+      toast.success(successMessage);
+      router.refresh();
+    } catch (error) {
+      console.error("Quick update article error:", error);
+      toast.error("更新に失敗しました");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const handleDelete = async (article: SessionArticle) => {
     setIsSubmitting(true);
     try {
@@ -130,6 +158,41 @@ export function ArticleManager({ dietSessionId, articles }: Props) {
           <h2 className="text-lg font-semibold">
             {editingId === "new" ? "記事を追加" : "記事を編集"}
           </h2>
+
+          <div className="flex flex-wrap items-center gap-6 rounded-md bg-gray-50 p-3 text-sm">
+            <div className="flex items-center gap-2">
+              <Label htmlFor="art-status" className="font-medium">
+                公開状態
+              </Label>
+              <select
+                id="art-status"
+                value={form.publish_status}
+                onChange={(e) =>
+                  set(
+                    "publish_status",
+                    e.target.value === "published" ? "published" : "draft"
+                  )
+                }
+                disabled={isSubmitting}
+                className="h-9 rounded-md border bg-white px-3 text-sm"
+              >
+                <option value="draft">下書き（公開サイトに出さない）</option>
+                <option value="published">公開中</option>
+              </select>
+            </div>
+            <label className="flex items-center gap-2" htmlFor="art-featured">
+              <input
+                id="art-featured"
+                type="checkbox"
+                checked={form.is_featured}
+                onChange={(e) => set("is_featured", e.target.checked)}
+                disabled={isSubmitting}
+              />
+              <span className="font-medium">
+                注目の記事にする（トップに表示）
+              </span>
+            </label>
+          </div>
 
           <div className="grid gap-4 md:grid-cols-3">
             <div className="space-y-1 text-sm">
@@ -248,14 +311,95 @@ export function ArticleManager({ dietSessionId, articles }: Props) {
                 className="flex items-center justify-between gap-4 rounded-lg border p-3"
               >
                 <div className="min-w-0">
-                  <div className="truncate font-medium">{article.title}</div>
+                  <div className="truncate font-medium">
+                    {article.is_featured && (
+                      <Star
+                        className="mr-1 inline h-4 w-4 fill-yellow-400 text-yellow-500"
+                        aria-label="注目の記事"
+                      />
+                    )}
+                    {article.title}
+                  </div>
                   <div className="text-xs text-gray-500">
                     {getArticleKindLabel(article.kind)}
                     {article.source_pages && ` ／ ${article.source_pages}`}
                     {` ／ 並び順 ${article.sort_order}`}
                   </div>
                 </div>
-                <div className="flex shrink-0 gap-2">
+                <div className="flex shrink-0 flex-wrap justify-end gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={isSubmitting}
+                    onClick={() =>
+                      handleQuickUpdate(
+                        () =>
+                          setSessionArticlePublishStatus(
+                            dietSessionId,
+                            article.id,
+                            article.publish_status === "published"
+                              ? "draft"
+                              : "published"
+                          ),
+                        article.publish_status === "published"
+                          ? "下書きに戻しました"
+                          : "公開しました"
+                      )
+                    }
+                    title={
+                      article.publish_status === "published"
+                        ? "押すと下書きに戻す"
+                        : "押すと公開する"
+                    }
+                    className={
+                      article.publish_status === "published"
+                        ? "border-green-300 bg-green-50 text-green-800"
+                        : "border-gray-300 bg-gray-100 text-gray-700"
+                    }
+                  >
+                    {article.publish_status === "published" ? (
+                      <Eye className="mr-1 h-4 w-4" />
+                    ) : (
+                      <EyeOff className="mr-1 h-4 w-4" />
+                    )}
+                    {article.publish_status === "published"
+                      ? "公開中"
+                      : "下書き"}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={isSubmitting}
+                    aria-pressed={article.is_featured}
+                    onClick={() =>
+                      handleQuickUpdate(
+                        () =>
+                          setSessionArticleFeatured(
+                            dietSessionId,
+                            article.id,
+                            !article.is_featured
+                          ),
+                        article.is_featured
+                          ? "注目を外しました"
+                          : "注目にしました"
+                      )
+                    }
+                    title={
+                      article.is_featured
+                        ? "注目の記事（押すと解除）"
+                        : "注目の記事にする（トップに表示）"
+                    }
+                    className={
+                      article.is_featured
+                        ? "border-yellow-300 bg-yellow-100 text-yellow-800"
+                        : "text-gray-500"
+                    }
+                  >
+                    <Star
+                      className={`mr-1 h-4 w-4 ${article.is_featured ? "fill-yellow-400 text-yellow-500" : ""}`}
+                    />
+                    注目
+                  </Button>
                   <Button
                     variant="outline"
                     size="sm"

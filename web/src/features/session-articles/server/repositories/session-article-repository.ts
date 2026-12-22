@@ -2,7 +2,7 @@ import "server-only";
 import { createAdminClient } from "@mirai-gikai/supabase";
 import type { SessionArticle } from "../../shared/types";
 
-/** 会期の記事を、並び順（sort_order）で取得する */
+/** 会期の公開中の記事を、並び順（sort_order）で取得する（下書きは出さない） */
 export async function findArticlesByDietSessionId(
   dietSessionId: string
 ): Promise<SessionArticle[]> {
@@ -12,6 +12,7 @@ export async function findArticlesByDietSessionId(
     .from("session_articles")
     .select("*")
     .eq("diet_session_id", dietSessionId)
+    .eq("publish_status", "published")
     .order("sort_order", { ascending: true });
 
   if (error) {
@@ -22,7 +23,29 @@ export async function findArticlesByDietSessionId(
   return (data ?? []) as SessionArticle[];
 }
 
-/** 会期の記事の数 */
+/** 会期の公開中の「注目の記事」を、並び順で取得する */
+export async function findFeaturedArticlesByDietSessionId(
+  dietSessionId: string
+): Promise<SessionArticle[]> {
+  const supabase = createAdminClient();
+
+  const { data, error } = await supabase
+    .from("session_articles")
+    .select("*")
+    .eq("diet_session_id", dietSessionId)
+    .eq("publish_status", "published")
+    .eq("is_featured", true)
+    .order("sort_order", { ascending: true });
+
+  if (error) {
+    console.error("Failed to fetch featured session articles:", error);
+    return [];
+  }
+
+  return (data ?? []) as SessionArticle[];
+}
+
+/** 会期の公開中の記事の数 */
 export async function countArticlesByDietSessionId(
   dietSessionId: string
 ): Promise<number> {
@@ -31,7 +54,8 @@ export async function countArticlesByDietSessionId(
   const { count, error } = await supabase
     .from("session_articles")
     .select("id", { count: "exact", head: true })
-    .eq("diet_session_id", dietSessionId);
+    .eq("diet_session_id", dietSessionId)
+    .eq("publish_status", "published");
 
   if (error) {
     console.error("Failed to count session articles:", error);

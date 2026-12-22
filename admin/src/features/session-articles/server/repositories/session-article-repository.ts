@@ -1,9 +1,11 @@
 import "server-only";
 
 import { createAdminClient } from "@mirai-gikai/supabase";
-import type { SessionArticle } from "../../shared/types";
+import type { ArticlePublishStatus, SessionArticle } from "../../shared/types";
 
 type ArticleFields = {
+  publish_status: ArticlePublishStatus;
+  is_featured: boolean;
   kind: string;
   title: string;
   summary: string | null;
@@ -64,5 +66,37 @@ export async function deleteArticleRecord(id: string) {
 
   if (error) {
     throw new Error(`記事の削除に失敗しました: ${error.message}`);
+  }
+}
+
+/** 公開状態（下書き／公開中）だけを変える */
+export async function updateArticlePublishStatus(
+  id: string,
+  publishStatus: ArticlePublishStatus
+) {
+  const supabase = createAdminClient();
+  const { error } = await supabase
+    .from("session_articles")
+    .update({
+      publish_status: publishStatus,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", id);
+
+  if (error) {
+    throw new Error(`公開状態の更新に失敗しました: ${error.message}`);
+  }
+}
+
+/** 「注目」だけを変える */
+export async function updateArticleIsFeatured(id: string, isFeatured: boolean) {
+  const supabase = createAdminClient();
+  const { error } = await supabase
+    .from("session_articles")
+    .update({ is_featured: isFeatured, updated_at: new Date().toISOString() })
+    .eq("id", id);
+
+  if (error) {
+    throw new Error(`注目の更新に失敗しました: ${error.message}`);
   }
 }

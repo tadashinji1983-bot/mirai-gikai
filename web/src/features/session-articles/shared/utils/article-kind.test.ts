@@ -13,6 +13,8 @@ const article = (
   kind,
   title: slug,
   summary: null,
+  publish_status: "published",
+  is_featured: false,
   content: "本文",
   source_pages: null,
   sort_order,

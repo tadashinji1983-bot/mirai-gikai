@@ -1044,7 +1044,9 @@ export type Database = {
           created_at: string
           diet_session_id: string
           id: string
+          is_featured: boolean
           kind: string
+          publish_status: string
           slug: string
           sort_order: number
           source_pages: string | null
@@ -1057,7 +1059,9 @@ export type Database = {
           created_at?: string
           diet_session_id: string
           id?: string
+          is_featured?: boolean
           kind?: string
+          publish_status?: string
           slug: string
           sort_order?: number
           source_pages?: string | null
@@ -1070,7 +1074,9 @@ export type Database = {
           created_at?: string
           diet_session_id?: string
           id?: string
+          is_featured?: boolean
           kind?: string
+          publish_status?: string
           slug?: string
           sort_order?: number
           source_pages?: string | null

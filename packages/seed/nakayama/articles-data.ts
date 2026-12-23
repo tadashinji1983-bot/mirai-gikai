@@ -16,13 +16,17 @@ export type ArticleData = {
   title: string;
   summary: string;
   content: string;
+  /** 簡単な説明（かんたん表示用）。articles-simple-data.ts の内容が入る */
+  simple_content?: string;
   source_pages: string;
   sort_order: number;
 };
 
 const S = "r8-9-teirei";
 
-export const articles: ArticleData[] = [
+import { simpleContents } from "./articles-simple-data";
+
+const baseArticles: ArticleData[] = [
   {
     sessionSlug: S,
     slug: "diary-2026-summer",
@@ -344,3 +348,8 @@ export const articles: ArticleData[] = [
 なお、今号は「まち・ひとインタビュー」を休載しています。`,
   },
 ];
+
+export const articles: ArticleData[] = baseArticles.map((a) => ({
+  ...a,
+  simple_content: simpleContents[a.slug],
+}));

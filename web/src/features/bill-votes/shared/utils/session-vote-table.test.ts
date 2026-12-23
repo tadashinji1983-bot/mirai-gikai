@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildSessionVoteRows, formatOtherVotes } from "./session-vote-table";
+import { buildSessionVoteRows } from "./session-vote-table";
 
 const members = [
   { id: "1", name: "甲", is_speaker: false },
@@ -41,23 +41,5 @@ describe("buildSessionVoteRows", () => {
     ]);
     expect(rows[0].marks).toEqual(["欠", null]);
     expect(rows[0].summary.status).toBe("partial");
-  });
-});
-
-describe("formatOtherVotes", () => {
-  it("いなければ「なし」、いれば人数と名前", () => {
-    const rows = buildSessionVoteRows(members, [
-      {
-        id: "b1",
-        label: "x",
-        voteResult: null,
-        votes: [
-          { member_id: "1", vote: "for" },
-          { member_id: "2", vote: "against" },
-        ],
-      },
-    ]);
-    expect(formatOtherVotes(rows[0].summary, "against")).toBe("1人（乙）");
-    expect(formatOtherVotes(rows[0].summary, "absent")).toBe("なし");
   });
 });

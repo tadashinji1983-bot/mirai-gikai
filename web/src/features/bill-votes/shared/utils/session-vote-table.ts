@@ -1,9 +1,7 @@
 import {
   type MemberVote,
   summarizeVotes,
-  VOTE_LABELS,
   VOTE_MARKS,
-  VOTE_VALUES,
   type VoteMember,
   type VoteSummary,
   type VoteValue,
@@ -53,16 +51,3 @@ export function buildSessionVoteRows(
     })
     .filter((row) => row.summary.status !== "none");
 }
-
-/** 簡単な表の、「反対・欠席・退席」の欄の文字。いなければ「なし」。 */
-export function formatOtherVotes(
-  summary: VoteSummary,
-  vote: Exclude<VoteValue, "for">
-): string {
-  const names = summary.byVote[vote];
-  return names.length === 0
-    ? "なし"
-    : `${names.length}人（${names.join("、")}）`;
-}
-
-export { VOTE_LABELS, VOTE_VALUES };

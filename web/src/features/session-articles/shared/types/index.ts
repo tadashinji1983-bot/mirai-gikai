@@ -13,6 +13,8 @@ export type SessionArticle = {
   is_featured: boolean;
   /** 本文（Markdown） */
   content: string;
+  /** 簡単な説明（Markdown）。未入力なら null で、かんたん表示でも本文を出す */
+  simple_content: string | null;
   /** 出典のページ（例: P16〜P17） */
   source_pages: string | null;
   sort_order: number;

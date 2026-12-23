@@ -22,12 +22,14 @@ import type { SortConfig } from "@/lib/sort";
 
 // ソート関連の型定義
 export type BillSortField =
+  | "display_order"
   | "created_at"
   | "submitted_date"
   | "status_order"
   | "publish_status_order";
 
 export const BILL_SORT_FIELDS: readonly BillSortField[] = [
+  "display_order",
   "created_at",
   "submitted_date",
   "status_order",
@@ -36,9 +38,10 @@ export const BILL_SORT_FIELDS: readonly BillSortField[] = [
 
 export type BillSortConfig = SortConfig<BillSortField>;
 
+// 既定は、公開サイトと同じ「表示順」。議会だよりの採決ページの順に並ぶ。
 export const DEFAULT_BILL_SORT: BillSortConfig = {
-  field: "created_at",
-  order: "desc",
+  field: "display_order",
+  order: "asc",
 };
 
 // ステータスのソート順（DBのstatus_order generated columnと一致させる）

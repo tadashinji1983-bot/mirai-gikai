@@ -11,6 +11,8 @@ export type SessionArticle = {
   title: string;
   summary: string | null;
   content: string;
+  /** 簡単な説明（かんたん表示用）。未入力なら null */
+  simple_content: string | null;
   source_pages: string | null;
   sort_order: number;
   created_at: string;
@@ -25,6 +27,7 @@ export type SessionArticleInput = {
   title: string;
   summary: string;
   content: string;
+  simple_content: string;
   source_pages: string;
   sort_order: number;
 };

@@ -51,6 +51,7 @@ const baseBill: BillWithContent = {
   status_order: 3,
   publish_status_order: 2,
   diet_session_id: "mock-session",
+  display_order: 1000,
   first_published_at: null,
   knowledge_source: null,
   use_knowledge_source_in_chat: false,

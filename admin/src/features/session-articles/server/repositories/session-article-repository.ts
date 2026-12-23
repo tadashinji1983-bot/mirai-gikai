@@ -10,6 +10,7 @@ type ArticleFields = {
   title: string;
   summary: string | null;
   content: string;
+  simple_content: string | null;
   source_pages: string | null;
   sort_order: number;
 };
@@ -98,5 +99,35 @@ export async function updateArticleIsFeatured(id: string, isFeatured: boolean) {
 
   if (error) {
     throw new Error(`注目の更新に失敗しました: ${error.message}`);
+  }
+}
+
+/** 会期の記事を、並び順（小さい順）に並べた ID の一覧で返す。並べ替え用。 */
+export async function findArticleIdsInOrder(
+  dietSessionId: string
+): Promise<string[]> {
+  const supabase = createAdminClient();
+  const { data, error } = await supabase
+    .from("session_articles")
+    .select("id")
+    .eq("diet_session_id", dietSessionId)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    throw new Error(`記事の並び順の取得に失敗しました: ${error.message}`);
+  }
+  return (data ?? []).map((r) => r.id as string);
+}
+
+export async function updateArticleSortOrder(id: string, sortOrder: number) {
+  const supabase = createAdminClient();
+  const { error } = await supabase
+    .from("session_articles")
+    .update({ sort_order: sortOrder })
+    .eq("id", id);
+
+  if (error) {
+    throw new Error(`記事の並び順の更新に失敗しました: ${error.message}`);
   }
 }

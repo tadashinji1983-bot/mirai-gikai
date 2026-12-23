@@ -4,7 +4,7 @@ import {
   ARTICLE_KIND_LABELS,
   getArticleKindLabel,
 } from "@mirai-gikai/shared/session-articles/kinds";
-import { Eye, EyeOff, Star } from "lucide-react";
+import { ArrowDown, ArrowUp, Eye, EyeOff, Star } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -22,10 +22,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import type { MoveDirection } from "@/lib/utils/move-item";
 import {
   createSessionArticle,
   deleteSessionArticle,
+  moveSessionArticle,
   setSessionArticleFeatured,
   setSessionArticlePublishStatus,
   updateSessionArticle,
@@ -44,6 +47,7 @@ const emptyForm = (sortOrder: number): SessionArticleInput => ({
   title: "",
   summary: "",
   content: "",
+  simple_content: "",
   source_pages: "",
   sort_order: sortOrder,
 });
@@ -55,6 +59,7 @@ const toForm = (a: SessionArticle): SessionArticleInput => ({
   title: a.title,
   summary: a.summary ?? "",
   content: a.content,
+  simple_content: a.simple_content ?? "",
   source_pages: a.source_pages ?? "",
   sort_order: a.sort_order,
 });
@@ -130,6 +135,12 @@ export function ArticleManager({ dietSessionId, articles }: Props) {
     }
   };
 
+  const handleMove = (article: SessionArticle, direction: MoveDirection) =>
+    handleQuickUpdate(
+      () => moveSessionArticle(dietSessionId, article.id, direction),
+      "並び順を変えました"
+    );
+
   const handleDelete = async (article: SessionArticle) => {
     setIsSubmitting(true);
     try {
@@ -159,86 +170,6 @@ export function ArticleManager({ dietSessionId, articles }: Props) {
             {editingId === "new" ? "記事を追加" : "記事を編集"}
           </h2>
 
-          <div className="flex flex-wrap items-center gap-6 rounded-md bg-gray-50 p-3 text-sm">
-            <div className="flex items-center gap-2">
-              <Label htmlFor="art-status" className="font-medium">
-                公開状態
-              </Label>
-              <select
-                id="art-status"
-                value={form.publish_status}
-                onChange={(e) =>
-                  set(
-                    "publish_status",
-                    e.target.value === "published" ? "published" : "draft"
-                  )
-                }
-                disabled={isSubmitting}
-                className="h-9 rounded-md border bg-white px-3 text-sm"
-              >
-                <option value="draft">下書き（公開サイトに出さない）</option>
-                <option value="published">公開中</option>
-              </select>
-            </div>
-            <label className="flex items-center gap-2" htmlFor="art-featured">
-              <input
-                id="art-featured"
-                type="checkbox"
-                checked={form.is_featured}
-                onChange={(e) => set("is_featured", e.target.checked)}
-                disabled={isSubmitting}
-              />
-              <span className="font-medium">
-                注目の記事にする（トップに表示）
-              </span>
-            </label>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-3">
-            <div className="space-y-1 text-sm">
-              <Label htmlFor="art-kind" className="font-medium">
-                種類
-              </Label>
-              <select
-                id="art-kind"
-                value={form.kind}
-                onChange={(e) => set("kind", e.target.value)}
-                disabled={isSubmitting}
-                className="h-9 w-full rounded-md border bg-white px-3 text-sm"
-              >
-                {ARTICLE_KIND_LABELS.map((k) => (
-                  <option key={k.kind} value={k.kind}>
-                    {k.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="space-y-1 text-sm">
-              <Label htmlFor="art-pages" className="font-medium">
-                出典のページ（任意）
-              </Label>
-              <Input
-                id="art-pages"
-                value={form.source_pages}
-                onChange={(e) => set("source_pages", e.target.value)}
-                placeholder="例: P20〜P21"
-                disabled={isSubmitting}
-              />
-            </div>
-            <div className="space-y-1 text-sm">
-              <Label htmlFor="art-sort" className="font-medium">
-                並び順（小さいほど上）
-              </Label>
-              <Input
-                id="art-sort"
-                type="number"
-                value={Number.isNaN(form.sort_order) ? "" : form.sort_order}
-                onChange={(e) => set("sort_order", e.target.valueAsNumber)}
-                disabled={isSubmitting}
-              />
-            </div>
-          </div>
-
           <div className="block space-y-1 text-sm">
             <Label htmlFor="art-title" className="font-medium">
               タイトル
@@ -252,35 +183,136 @@ export function ArticleManager({ dietSessionId, articles }: Props) {
             />
           </div>
 
-          <div className="block space-y-1 text-sm">
-            <Label htmlFor="art-summary" className="font-medium">
-              ひとこと要約（任意・一覧に表示）
-            </Label>
-            <Input
-              id="art-summary"
-              value={form.summary}
-              onChange={(e) => set("summary", e.target.value)}
-              disabled={isSubmitting}
-            />
-          </div>
+          <Tabs defaultValue="detail">
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="simple">簡単な説明</TabsTrigger>
+              <TabsTrigger value="detail">詳しい説明（本文）</TabsTrigger>
+            </TabsList>
+            <TabsContent value="simple" className="space-y-1 text-sm">
+              <Label htmlFor="art-simple" className="font-medium">
+                簡単な説明
+              </Label>
+              <Textarea
+                id="art-simple"
+                value={form.simple_content}
+                onChange={(e) => set("simple_content", e.target.value)}
+                rows={8}
+                disabled={isSubmitting}
+                placeholder="やさしい言葉で、短くまとめた説明（空にすると、公開サイトの「かんたん」表示では詳しい説明がそのまま出ます）"
+              />
+              <span className="block text-xs text-gray-500">
+                公開サイトで「かんたん」を選んだ人に表示されます。2〜5文ほどが目安です。
+              </span>
+            </TabsContent>
+            <TabsContent value="detail" className="space-y-1 text-sm">
+              <Label htmlFor="art-content" className="font-medium">
+                詳しい説明（本文）
+              </Label>
+              <Textarea
+                id="art-content"
+                value={form.content}
+                onChange={(e) => set("content", e.target.value)}
+                rows={16}
+                disabled={isSubmitting}
+                className="font-mono text-sm"
+              />
+              <span className="block text-xs text-gray-500">
+                書き方: 「### 見出し」「-
+                箇条書き」「**太字**」が使えます。写真は載せられません。
+              </span>
+            </TabsContent>
+          </Tabs>
 
-          <div className="block space-y-1 text-sm">
-            <Label htmlFor="art-content" className="font-medium">
-              本文
-            </Label>
-            <Textarea
-              id="art-content"
-              value={form.content}
-              onChange={(e) => set("content", e.target.value)}
-              rows={16}
-              disabled={isSubmitting}
-              className="font-mono text-sm"
-            />
-            <span className="block text-xs text-gray-500">
-              書き方: 「### 見出し」「-
-              箇条書き」「**太字**」が使えます。写真は載せられません。
-            </span>
-          </div>
+          <details className="rounded-md border bg-gray-50 p-3 text-sm">
+            <summary className="cursor-pointer font-medium">
+              公開・種類などの設定
+            </summary>
+            <div className="mt-3 space-y-4">
+              <div className="flex flex-wrap items-center gap-6 rounded-md bg-gray-50 p-3 text-sm">
+                <div className="flex items-center gap-2">
+                  <Label htmlFor="art-status" className="font-medium">
+                    公開状態
+                  </Label>
+                  <select
+                    id="art-status"
+                    value={form.publish_status}
+                    onChange={(e) =>
+                      set(
+                        "publish_status",
+                        e.target.value === "published" ? "published" : "draft"
+                      )
+                    }
+                    disabled={isSubmitting}
+                    className="h-9 rounded-md border bg-white px-3 text-sm"
+                  >
+                    <option value="draft">
+                      下書き（公開サイトに出さない）
+                    </option>
+                    <option value="published">公開中</option>
+                  </select>
+                </div>
+                <label
+                  className="flex items-center gap-2"
+                  htmlFor="art-featured"
+                >
+                  <input
+                    id="art-featured"
+                    type="checkbox"
+                    checked={form.is_featured}
+                    onChange={(e) => set("is_featured", e.target.checked)}
+                    disabled={isSubmitting}
+                  />
+                  <span className="font-medium">
+                    注目の記事にする（トップに表示）
+                  </span>
+                </label>
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="space-y-1 text-sm">
+                  <Label htmlFor="art-kind" className="font-medium">
+                    種類
+                  </Label>
+                  <select
+                    id="art-kind"
+                    value={form.kind}
+                    onChange={(e) => set("kind", e.target.value)}
+                    disabled={isSubmitting}
+                    className="h-9 w-full rounded-md border bg-white px-3 text-sm"
+                  >
+                    {ARTICLE_KIND_LABELS.map((k) => (
+                      <option key={k.kind} value={k.kind}>
+                        {k.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="space-y-1 text-sm">
+                  <Label htmlFor="art-pages" className="font-medium">
+                    出典のページ（任意）
+                  </Label>
+                  <Input
+                    id="art-pages"
+                    value={form.source_pages}
+                    onChange={(e) => set("source_pages", e.target.value)}
+                    placeholder="例: P20〜P21"
+                    disabled={isSubmitting}
+                  />
+                </div>
+              </div>
+              <div className="space-y-1 text-sm">
+                <Label htmlFor="art-summary" className="font-medium">
+                  ひとこと要約（任意・一覧に表示）
+                </Label>
+                <Input
+                  id="art-summary"
+                  value={form.summary}
+                  onChange={(e) => set("summary", e.target.value)}
+                  disabled={isSubmitting}
+                />
+              </div>
+            </div>
+          </details>
 
           <div className="flex gap-2">
             <Button onClick={handleSave} disabled={isSubmitting}>
@@ -305,7 +337,7 @@ export function ArticleManager({ dietSessionId, articles }: Props) {
           <p className="text-gray-500">記事がありません</p>
         ) : (
           <div className="space-y-2">
-            {articles.map((article) => (
+            {articles.map((article, index) => (
               <div
                 key={article.id}
                 className="flex items-center justify-between gap-4 rounded-lg border p-3"
@@ -323,10 +355,31 @@ export function ArticleManager({ dietSessionId, articles }: Props) {
                   <div className="text-xs text-gray-500">
                     {getArticleKindLabel(article.kind)}
                     {article.source_pages && ` ／ ${article.source_pages}`}
-                    {` ／ 並び順 ${article.sort_order}`}
                   </div>
                 </div>
                 <div className="flex shrink-0 flex-wrap justify-end gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-8 w-8 p-0"
+                    title="1つ上へ"
+                    aria-label="1つ上へ"
+                    disabled={isSubmitting || index === 0}
+                    onClick={() => handleMove(article, "up")}
+                  >
+                    <ArrowUp className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-8 w-8 p-0"
+                    title="1つ下へ"
+                    aria-label="1つ下へ"
+                    disabled={isSubmitting || index === articles.length - 1}
+                    onClick={() => handleMove(article, "down")}
+                  >
+                    <ArrowDown className="h-4 w-4" />
+                  </Button>
                   <Button
                     variant="outline"
                     size="sm"

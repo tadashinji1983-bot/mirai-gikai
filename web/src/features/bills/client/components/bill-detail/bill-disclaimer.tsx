@@ -1,6 +1,21 @@
+import { OPERATOR, OPERATOR_NOTICE } from "@/config/operator";
+
 export function BillDisclaimer() {
   return (
     <div className="space-y-6 pt-4 pb-10">
+      {/* 運営者・お問い合わせ先 */}
+      <div className="space-y-3">
+        <h3 className="text-sm font-bold text-black">運営者・お問い合わせ</h3>
+        <p className="text-xs leading-relaxed text-mirai-text-note">
+          運営者：{OPERATOR.name}
+          <br />
+          お問い合わせ先：{OPERATOR.contact}
+        </p>
+        <p className="text-xs leading-relaxed text-mirai-text-note">
+          {OPERATOR_NOTICE}
+        </p>
+      </div>
+
       {/* データの出典について */}
       <div className="space-y-3">
         <h3 className="text-sm font-bold text-black">掲載コンテンツについて</h3>

@@ -4,6 +4,11 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/features/auth/server/lib/auth-server";
 import { routes } from "@/lib/routes";
 import { getErrorMessage } from "@/lib/utils/get-error-message";
+import {
+  assignOrderNumbers,
+  type MoveDirection,
+  moveItem,
+} from "@/lib/utils/move-item";
 import { trimOrNull } from "@/lib/utils/normalize-string";
 import type {
   ArticlePublishStatus,
@@ -16,9 +21,11 @@ import {
 import {
   createArticleRecord,
   deleteArticleRecord,
+  findArticleIdsInOrder,
   updateArticleIsFeatured,
   updateArticlePublishStatus,
   updateArticleRecord,
+  updateArticleSortOrder,
 } from "../repositories/session-article-repository";
 
 function toFields(input: SessionArticleInput) {
@@ -29,6 +36,7 @@ function toFields(input: SessionArticleInput) {
     title: input.title.trim(),
     summary: trimOrNull(input.summary),
     content: input.content.trim(),
+    simple_content: trimOrNull(input.simple_content),
     source_pages: trimOrNull(input.source_pages),
     sort_order: input.sort_order,
   };
@@ -131,6 +139,32 @@ export async function setSessionArticleFeatured(
     console.error("Set article featured error:", error);
     return {
       error: getErrorMessage(error, "注目の更新中にエラーが発生しました"),
+    };
+  }
+}
+
+/** 記事を、同じ会期の中で1つ上／下へ動かす */
+export async function moveSessionArticle(
+  dietSessionId: string,
+  articleId: string,
+  direction: MoveDirection
+) {
+  try {
+    await requireAdmin();
+    const ids = await findArticleIdsInOrder(dietSessionId);
+    const moved = moveItem(ids, articleId, direction);
+    if (!moved) return { success: true };
+
+    // 番号を10刻みで振り直して保存する（同じ番号が並んでいても順序が確定する）
+    for (const { id, order } of assignOrderNumbers(moved)) {
+      await updateArticleSortOrder(id, order);
+    }
+    revalidatePath(routes.articlesOfSession(dietSessionId));
+    return { success: true };
+  } catch (error) {
+    console.error("Move session article error:", error);
+    return {
+      error: getErrorMessage(error, "並び順の変更中にエラーが発生しました"),
     };
   }
 }

@@ -148,6 +148,9 @@ async function main() {
           .insert({
             ...fields,
             slug: b.slug,
+            // 表示順は新規のときだけ決める（管理画面で並べ替えた順序を上書きしない）。
+            // bills-data.ts の並びが議会だよりの採決ページの順。
+            display_order: (bills.indexOf(b) + 1) * 10,
             publish_status: "draft" as const,
             is_featured: false,
             is_review_completed: false,

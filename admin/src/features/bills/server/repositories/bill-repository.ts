@@ -30,7 +30,11 @@ export async function findBillsWithDietSessions(
   if (dietSessionId) {
     query = query.eq("diet_session_id", dietSessionId);
   }
-  const { data, error } = await query.order(field, orderOptions);
+  const { data, error } = await query
+    .order(field, orderOptions)
+    // 同じ値のときは、手動で決めた表示順 → 作成日の順にして、並びを固定する
+    .order("display_order", { ascending: true })
+    .order("created_at", { ascending: true });
 
   if (error) {
     throw new Error(`Failed to fetch bills: ${error.message}`);
@@ -188,4 +192,36 @@ export async function findPreviewTokenForValidation(
     return null;
   }
   return data;
+}
+
+/** 同じ会期の議案を、表示順（小さい順）で返す。並べ替え用。 */
+export async function findBillIdsInSessionOrder(
+  dietSessionId: string | null
+): Promise<string[]> {
+  const supabase = createAdminClient();
+  let query = supabase.from("bills").select("id");
+  query = dietSessionId
+    ? query.eq("diet_session_id", dietSessionId)
+    : query.is("diet_session_id", null);
+  const { data, error } = await query
+    .order("display_order", { ascending: true })
+    .order("created_at", { ascending: true });
+  if (error) {
+    throw new Error(`Failed to fetch bill order: ${error.message}`);
+  }
+  return (data ?? []).map((r) => r.id as string);
+}
+
+export async function updateBillDisplayOrder(
+  billId: string,
+  displayOrder: number
+) {
+  const supabase = createAdminClient();
+  const { error } = await supabase
+    .from("bills")
+    .update({ display_order: displayOrder })
+    .eq("id", billId);
+  if (error) {
+    throw new Error(`Failed to update bill display_order: ${error.message}`);
+  }
 }

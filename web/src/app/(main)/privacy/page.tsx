@@ -6,7 +6,7 @@ import {
   LegalParagraph,
   LegalSectionTitle,
 } from "@/components/layouts/legal-page-layout";
-import { OPERATOR } from "@/config/operator";
+import { OPERATOR, OPERATOR_NOTICE } from "@/config/operator";
 import { operatorLabel } from "@/lib/operator-label";
 
 export const metadata: Metadata = {
@@ -102,6 +102,7 @@ export default function PrivacyPage() {
             個人情報の確認・修正・削除のご相談や、掲載内容の誤りのご連絡は、下記までお願いします。
           </LegalParagraph>
           <LegalParagraph>{operatorLabel(OPERATOR.contact)}</LegalParagraph>
+          <LegalParagraph>{OPERATOR_NOTICE}</LegalParagraph>
         </section>
       </Container>
     </LegalPageLayout>

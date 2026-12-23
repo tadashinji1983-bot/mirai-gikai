@@ -15,6 +15,7 @@ import {
 import { routes } from "@/lib/routes";
 import { BillActionsMenu } from "../../../client/components/bill-actions-menu/bill-actions-menu";
 import { FeaturedToggle } from "../../../client/components/bill-list/featured-toggle";
+import { OrderButtons } from "../../../client/components/bill-list/order-buttons";
 import { PreviewButton } from "../../../client/components/bill-list/preview-button";
 import { PublishStatusBadge } from "../../../client/components/bill-list/publish-status-badge";
 import { ViewButton } from "../../../client/components/bill-list/view-button";
@@ -54,11 +55,21 @@ export async function BillList({
   dietSessionId?: string | null;
 }) {
   const bills = await getBills(sortConfig, dietSessionId);
+  // 矢印で並べ替えられるのは、「会期を1つ選んで」「表示順の昇順」のとき
+  const canReorder =
+    Boolean(dietSessionId) &&
+    sortConfig.field === "display_order" &&
+    sortConfig.order === "asc";
 
   return (
     <div>
       <div className="mb-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-        <div className="text-sm text-gray-600">{bills.length}件の議案</div>
+        <div className="text-sm text-gray-600">
+          {bills.length}件の議案
+          {canReorder
+            ? "（右端の矢印で並び順を変えられます。公開サイトも同じ順に並びます）"
+            : "（並び順を変えるには、会期を選んでください）"}
+        </div>
         <Link href={routes.billNew()}>
           <Button>
             <Plus className="h-4 w-4 mr-1" />
@@ -94,12 +105,24 @@ export async function BillList({
               >
                 法案提出日
               </SortableTableHead>
+              {canReorder && <TableHead className="w-[90px]">並び順</TableHead>}
               <TableHead className="w-[50px]" />
             </TableRow>
           </TableHeader>
           <TableBody>
-            {bills.map((bill) => (
-              <BillRow key={bill.id} bill={bill} />
+            {bills.map((bill, index) => (
+              <BillRow
+                key={bill.id}
+                bill={bill}
+                reorder={
+                  canReorder
+                    ? {
+                        isFirst: index === 0,
+                        isLast: index === bills.length - 1,
+                      }
+                    : null
+                }
+              />
             ))}
           </TableBody>
         </Table>
@@ -108,7 +131,13 @@ export async function BillList({
   );
 }
 
-function BillRow({ bill }: { bill: BillWithDietSession }) {
+function BillRow({
+  bill,
+  reorder,
+}: {
+  bill: BillWithDietSession;
+  reorder: { isFirst: boolean; isLast: boolean } | null;
+}) {
   return (
     <TableRow>
       <TableCell className="max-w-[400px]">
@@ -151,6 +180,15 @@ function BillRow({ bill }: { bill: BillWithDietSession }) {
             })
           : "-"}
       </TableCell>
+      {reorder && (
+        <TableCell>
+          <OrderButtons
+            billId={bill.id}
+            isFirst={reorder.isFirst}
+            isLast={reorder.isLast}
+          />
+        </TableCell>
+      )}
       <TableCell>
         <BillActionsMenu billId={bill.id} billName={bill.name} />
       </TableCell>

@@ -95,18 +95,6 @@ export default async function Home() {
         />
       )}
 
-      {/* 注目の記事（管理画面で「注目」を付けた公開中の記事） */}
-      {activeSession?.slug && featuredArticles.length > 0 && (
-        <Container>
-          <div className="pt-6">
-            <FeaturedArticlesSection
-              sessionSlug={activeSession.slug}
-              articles={featuredArticles}
-            />
-          </div>
-        </Container>
-      )}
-
       <Container>
         <div className="pt-4">
           <CategoryTabs
@@ -138,6 +126,14 @@ export default async function Home() {
             <section id={FEATURED_ANCHOR}>
               <FeaturedBillSection bills={featuredBills} />
             </section>
+
+            {/* 注目の記事（管理画面で「注目」を付けた公開中の記事）。注目の議案の下に置く */}
+            {activeSession?.slug && featuredArticles.length > 0 && (
+              <FeaturedArticlesSection
+                sessionSlug={activeSession.slug}
+                articles={featuredArticles}
+              />
+            )}
 
             {/* タグ別議案一覧セクション（タグに紐づく議案を全件出す） */}
             <BillsByTagSection billsByTag={tagGroups} />

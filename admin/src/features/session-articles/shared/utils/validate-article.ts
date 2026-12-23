@@ -3,6 +3,7 @@ import type { SessionArticleInput } from "../types";
 
 const MAX_TITLE = 100;
 const MAX_CONTENT = 20000;
+const MAX_SIMPLE_CONTENT = 5000;
 
 /** 入力のエラーを日本語で返す。問題なければ null。 */
 export function validateArticleInput(
@@ -20,6 +21,10 @@ export function validateArticleInput(
   if (content.length === 0) return "本文を入力してください";
   if (content.length > MAX_CONTENT) {
     return `本文は${MAX_CONTENT}文字以内にしてください`;
+  }
+
+  if (input.simple_content.trim().length > MAX_SIMPLE_CONTENT) {
+    return `簡単な説明は${MAX_SIMPLE_CONTENT}文字以内にしてください`;
   }
 
   if (!Number.isInteger(input.sort_order)) {

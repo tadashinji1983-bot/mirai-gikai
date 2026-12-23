@@ -1,6 +1,8 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { BillVotesForm } from "@/features/bill-votes/client/components/bill-votes-form";
+import { getBillVotesEditData } from "@/features/bill-votes/server/loaders/get-bill-votes-edit-data";
 import { BillContentsEditForm } from "@/features/bills-edit/client/components/bill-contents-edit-form";
 import { BillEditForm } from "@/features/bills-edit/client/components/bill-edit-form";
 import { BillTagsForm } from "@/features/bills-edit/client/components/bill-tags-form";
@@ -51,6 +53,8 @@ export default async function BillEditPage({ params }: BillEditPageProps) {
     notFound();
   }
 
+  const voteData = await getBillVotesEditData(bill.id, bill.diet_session_id);
+
   const normalTitle = contents.find(
     (content) => content.difficulty_level === "normal"
   )?.title;
@@ -76,14 +80,23 @@ export default async function BillEditPage({ params }: BillEditPageProps) {
         {/* 1. 説明文（いちばんよく編集するので最初に置く） */}
         <BillContentsEditForm bill={bill} billContents={contents} />
 
-        {/* 2. 基本情報（名称・状態・日付など） */}
+        {/* 2. 採決状況（議会だよりの表のとおりに入力） */}
+        <BillVotesForm
+          billId={bill.id}
+          dietSessionId={bill.diet_session_id}
+          members={voteData.members}
+          votes={voteData.votes}
+          voteResult={voteData.voteResult}
+        />
+
+        {/* 3. 基本情報（名称・状態・日付など） */}
         <BillEditForm
           bill={bill}
           dietSessions={dietSessions}
           shareImageDefaultTitle={normalTitle || bill.name}
         />
 
-        {/* 3. そのほかの設定。ふだんは閉じておく */}
+        {/* 4. そのほかの設定。ふだんは閉じておく */}
         <details className="rounded-lg border bg-white p-4">
           <summary className="cursor-pointer text-sm font-medium">
             そのほかの設定（スタンス・付帯決議・動画・タグ・速報画像）

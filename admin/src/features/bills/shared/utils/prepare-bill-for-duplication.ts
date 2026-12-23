@@ -20,6 +20,8 @@ export function prepareBillForDuplication(originalBill: Bill): BillInsert {
     name: `${originalBill.name} (複製)`,
     publish_status: "draft",
     is_review_completed: false,
+    // 採決状況（議員ごとの賛否）は複製しないので、結果も空にする
+    vote_result: null,
   };
 }
 

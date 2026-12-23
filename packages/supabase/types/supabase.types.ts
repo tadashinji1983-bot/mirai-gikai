@@ -251,6 +251,45 @@ export type Database = {
           },
         ]
       }
+      bill_votes: {
+        Row: {
+          bill_id: string
+          created_at: string
+          id: string
+          member_id: string
+          vote: string
+        }
+        Insert: {
+          bill_id: string
+          created_at?: string
+          id?: string
+          member_id: string
+          vote: string
+        }
+        Update: {
+          bill_id?: string
+          created_at?: string
+          id?: string
+          member_id?: string
+          vote?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bill_votes_bill_id_fkey"
+            columns: ["bill_id"]
+            isOneToOne: false
+            referencedRelation: "bills"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bill_votes_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "session_members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bills: {
         Row: {
           article_kind: Database["public"]["Enums"]["bill_article_kind"]
@@ -279,6 +318,7 @@ export type Database = {
           thumbnail_url: string | null
           updated_at: string
           use_knowledge_source_in_chat: boolean
+          vote_result: string | null
         }
         Insert: {
           article_kind?: Database["public"]["Enums"]["bill_article_kind"]
@@ -307,6 +347,7 @@ export type Database = {
           thumbnail_url?: string | null
           updated_at?: string
           use_knowledge_source_in_chat?: boolean
+          vote_result?: string | null
         }
         Update: {
           article_kind?: Database["public"]["Enums"]["bill_article_kind"]
@@ -335,6 +376,7 @@ export type Database = {
           thumbnail_url?: string | null
           updated_at?: string
           use_knowledge_source_in_chat?: boolean
+          vote_result?: string | null
         }
         Relationships: [
           {
@@ -1093,6 +1135,41 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "session_articles_diet_session_id_fkey"
+            columns: ["diet_session_id"]
+            isOneToOne: false
+            referencedRelation: "diet_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      session_members: {
+        Row: {
+          created_at: string
+          diet_session_id: string
+          id: string
+          is_speaker: boolean
+          name: string
+          sort_order: number
+        }
+        Insert: {
+          created_at?: string
+          diet_session_id: string
+          id?: string
+          is_speaker?: boolean
+          name: string
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          diet_session_id?: string
+          id?: string
+          is_speaker?: boolean
+          name?: string
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "session_members_diet_session_id_fkey"
             columns: ["diet_session_id"]
             isOneToOne: false
             referencedRelation: "diet_sessions"

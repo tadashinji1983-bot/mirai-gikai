@@ -20,6 +20,9 @@ export type ArticleData = {
   simple_content?: string;
   source_pages: string;
   sort_order: number;
+  /** 省略時は下書き。採決状況のように、最初から公開したい記事に指定する */
+  publish_status?: "draft" | "published";
+  is_featured?: boolean;
 };
 
 const S = "r8-9-teirei";
@@ -27,6 +30,68 @@ const S = "r8-9-teirei";
 import { simpleContents } from "./articles-simple-data";
 
 const baseArticles: ArticleData[] = [
+  {
+    sessionSlug: "r8-9-teirei",
+    slug: "votes-sept",
+    kind: "vote",
+    title: "9月定例会の採決状況",
+    summary: "議第41号〜49号は、すべて議員9人全員の賛成で決まりました。",
+    source_pages: "P6",
+    sort_order: 5,
+    publish_status: "published",
+    is_featured: true,
+    content: `9月定例会（9月3日〜11日）で、議員一人ひとりがどう投票したかの一覧です。いずれの議案も、議員9人全員が賛成しました。
+
+| 議案 | 結果 | 賛成 | 反対 | 欠席・退席 |
+| --- | --- | --- | --- | --- |
+| 議第41号 令和7年度の一般会計・特別会計（3つ）の決算の認定 | 認定 | 9人 | 0人 | 0人 |
+| 議第42号 令和7年度の下水道事業会計の決算の認定 | 認定 | 9人 | 0人 | 0人 |
+| 議第43号 令和8年度の一般会計補正予算（第4号） | 可決 | 9人 | 0人 | 0人 |
+| 議第44号 国民健康保険特別会計補正予算（第2号） | 可決 | 9人 | 0人 | 0人 |
+| 議第45号 後期高齢者医療特別会計補正予算（第1号） | 可決 | 9人 | 0人 | 0人 |
+| 議第46号 介護保険特別会計補正予算（第2号） | 可決 | 9人 | 0人 | 0人 |
+| 議第47号 下水道事業会計補正予算（第1号） | 可決 | 9人 | 0人 | 0人 |
+| 議第48号 教育委員会委員の任命 | 同意 | 9人 | 0人 | 0人 |
+| 議第49号 人権擁護委員の推薦 | 適任と答申 | 9人 | 0人 | 0人 |
+
+議員は、村山隆、須貝勝司、田宮昌幸、夛田慎二、斎藤眞一、鈴木徹雄、渡辺博文、佐東幸治、渡邉史の9人です。議長の鎌上徹さんは、採決に加わりません。`,
+  },
+  {
+    sessionSlug: "r8-8-rinji-4",
+    slug: "votes-rinji4",
+    kind: "vote",
+    title: "8月臨時会（第4回）の採決状況",
+    summary: "議第39号は、議員9人全員の賛成で可決されました。",
+    source_pages: "P14",
+    sort_order: 5,
+    publish_status: "published",
+    is_featured: false,
+    content: `第4回臨時会（8月4日）で、議員一人ひとりがどう投票したかの一覧です。議員9人全員が賛成しました。
+
+| 議案 | 結果 | 賛成 | 反対 | 欠席・退席 |
+| --- | --- | --- | --- | --- |
+| 議第39号 令和8年度の一般会計補正予算（第2号） | 可決 | 9人 | 0人 | 0人 |
+
+議員は、村山隆、須貝勝司、田宮昌幸、夛田慎二、斎藤眞一、鈴木徹雄、渡辺博文、佐東幸治、渡邉史の9人です。議長の鎌上徹さんは、採決に加わりません。`,
+  },
+  {
+    sessionSlug: "r8-8-rinji-5",
+    slug: "votes-rinji5",
+    kind: "vote",
+    title: "8月臨時会（第5回）の採決状況",
+    summary: "議第40号は、議員9人全員の賛成で可決されました。",
+    source_pages: "P14",
+    sort_order: 5,
+    publish_status: "published",
+    is_featured: false,
+    content: `第5回臨時会（8月26日）で、議員一人ひとりがどう投票したかの一覧です。議員9人全員が賛成しました。
+
+| 議案 | 結果 | 賛成 | 反対 | 欠席・退席 |
+| --- | --- | --- | --- | --- |
+| 議第40号 令和8年度の一般会計補正予算（第3号） | 可決 | 9人 | 0人 | 0人 |
+
+議員は、村山隆、須貝勝司、田宮昌幸、夛田慎二、斎藤眞一、鈴木徹雄、渡辺博文、佐東幸治、渡邉史の9人です。議長の鎌上徹さんは、採決に加わりません。`,
+  },
   {
     sessionSlug: S,
     slug: "diary-2026-summer",
@@ -351,5 +416,6 @@ const baseArticles: ArticleData[] = [
 
 export const articles: ArticleData[] = baseArticles.map((a) => ({
   ...a,
+  publish_status: a.publish_status ?? "published",
   simple_content: simpleContents[a.slug],
 }));

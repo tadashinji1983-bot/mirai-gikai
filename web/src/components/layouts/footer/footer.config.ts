@@ -54,10 +54,6 @@ export const policyLinks: FooterPolicyLink[] = [
     href: routes.privacy(),
   },
   {
-    label: "開発者向け",
-    href: routes.developers(),
-  },
-  {
     label: "RSS",
     href: BILLS_FEED_PATH,
     file: true,

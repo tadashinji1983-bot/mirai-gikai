@@ -190,9 +190,9 @@ export function toBreakingNewsStance(
 export type BreakingNewsImageInput = {
   result: BreakingNewsResult;
   steps: BreakingNewsStep[];
-  /** 閣法か議員立法か。種類が未設定なら null（画像に出さない） */
+  /** 議案の種類（町長提出・議員提出など）。未設定なら null（画像に出さない） */
   proposalTypeLabel: string | null;
-  /** 場所（例: 衆議院 本会議）。空なら画像に出さない */
+  /** 場所（例: 中山町議会 本会議）。空なら画像に出さない */
   place: string;
   titleLines: string[];
   stance: BreakingNewsStance | null;

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Container } from "@/components/layouts/container";
 import {
   LegalList,
@@ -7,11 +6,12 @@ import {
   LegalParagraph,
   LegalSectionTitle,
 } from "@/components/layouts/legal-page-layout";
-import { routes } from "@/lib/routes";
+import { OPERATOR } from "@/config/operator";
+import { operatorLabel } from "@/lib/operator-label";
 
 export const metadata: Metadata = {
-  title: "プライバシーポリシー | みらい議会",
-  description: "みらい議会のプライバシーポリシー",
+  title: "プライバシーポリシー | みらい議会＠中山町",
+  description: "みらい議会＠中山町のプライバシーポリシー",
 };
 
 export default function PrivacyPage() {
@@ -20,125 +20,72 @@ export default function PrivacyPage() {
       className="bg-transparent pt-24 md:pt-12"
       title="プライバシーポリシー"
       enLabel="Privacy Policy"
-      description="チームみらい（以下「当組織」といいます）における個人情報の取り扱いについてご説明します。"
+      description={`${operatorLabel(OPERATOR.name)}（以下「運営者」といいます）における、みらい議会＠中山町（以下「本サービス」といいます）の個人情報の取り扱いについてご説明します。`}
     >
       <Container className="space-y-8">
         <p className="text-sm text-mirai-text-muted">
-          最終更新日：2026年7月29日
+          最終更新日：2026年12月23日
         </p>
 
         <section className="space-y-4">
-          <LegalSectionTitle>1. 個人情報の定義</LegalSectionTitle>
+          <LegalSectionTitle>1. 取得する情報</LegalSectionTitle>
           <LegalParagraph>
-            個人情報とは、以下のような情報であって、特定の個人を識別することができるものを指します。
+            本サービスは、閲覧するだけであれば、氏名やメールアドレスなどの個人情報を入力していただく必要はありません。次の情報を、取得することがあります。
           </LegalParagraph>
           <LegalList
             items={[
-              "氏名、年齢、性別、住所、電話番号、職業、メールアドレス",
-              "個人ごとに割り当てられたIDやパスワード、その他識別可能な記号",
-              "当組織の提供するサービスであるみらい議会におけるAIインタビュー機能（以下「みらい議会AIインタビュー機能」といいます。）を通じて取得される対話ログ、音声データ、および行動履歴",
-              "他の情報と容易に照合することができ、それにより特定の個人を識別できることとなるもの",
+              "アクセス情報：閲覧したページ、閲覧した日時、お使いの端末・ブラウザの種類、おおよその地域など。サイトの運営と改善のために、アクセス解析のサービスを使う場合があります。",
+              "ふりがな表示などの機能のために、お使いの端末に保存される設定（Cookie、ローカルストレージ）。",
+              "お問い合わせをいただいた場合の、お名前・メールアドレス・お問い合わせの内容。",
+              "AIによる機能を提供する場合の、入力された質問の内容。個人を特定できる情報は、入力しないでください。",
             ]}
           />
         </section>
 
         <section className="space-y-4">
-          <LegalSectionTitle>2. 個人情報の収集方法と使用範囲</LegalSectionTitle>
-          <LegalParagraph>
-            個人情報をご提供いただく際には、ユーザーの同意に基づいて行うことを原則とします。また、当組織は、以下に定める目的での利用を除き、個人情報を無断で利用することはありません。
-          </LegalParagraph>
+          <LegalSectionTitle>2. 利用目的</LegalSectionTitle>
           <LegalList
             items={[
-              "ユーザーが利用する当組織のサービス（以下「当組織サービス」といいます。）の運営およびそれに伴うユーザーとのやりとり・情報提供",
-              "当組織サービスの安全な運営に必要な不正対策",
-              "当組織サービスの改善・新規開発",
-              "当組織における政策立案",
-              "当組織サービスに係る情報提供・広告配信",
-              "上記の各利用目的に必要な各種調査・分析",
-              "「3. 第三者への情報提供について」に定める場合における第三者への開示・提供",
-            ]}
-          />
-          <LegalParagraph>
-            なお、みらい議会AIインタビュー機能を通じて当組織が取得した回答内容については、当組織は、以下の通り取り扱います。
-          </LegalParagraph>
-          <LegalList
-            items={[
-              {
-                id: "publish",
-                content: (
-                  <>
-                    <span className="font-semibold text-slate-800">公開：</span>
-                    ユーザーが回答時に公開に同意した場合に限り、当ウェブサイトや報告書等で公開されることがあります。本人が公開に同意しなかった回答内容は、第三者に公開または提供されることはありません。
-                  </>
-                ),
-              },
-              {
-                id: "open-data",
-                content: (
-                  <>
-                    <span className="font-semibold text-slate-800">
-                      第三者への提供（オープンデータ公開）：
-                    </span>
-                    インタビューデータを、別途定める「
-                    <Link
-                      href={routes.interviewDataTerms()}
-                      className="text-primary-accent underline"
-                    >
-                      みらい議会AIインタビューデータ利用規約
-                    </Link>
-                    」に同意する者であれば誰でもダウンロード可能なオープンデータとして第三者に提供することがあります。
-                  </>
-                ),
-              },
-              {
-                id: "statistics",
-                content: (
-                  <>
-                    <span className="font-semibold text-slate-800">
-                      統計的利用：
-                    </span>
-                    取得したデータは、個人を特定できない統計情報に加工した上で、第三者へ公表する場合があります。
-                  </>
-                ),
-              },
+              "本サービスの運営・改善",
+              "お問い合わせへの対応",
+              "不正なアクセスへの対策",
+              "個人を特定できない統計情報の作成",
             ]}
           />
         </section>
 
         <section className="space-y-4">
-          <LegalSectionTitle>3. 第三者への情報提供について</LegalSectionTitle>
+          <LegalSectionTitle>3. 第三者への提供</LegalSectionTitle>
           <LegalParagraph>
             以下のいずれかに該当する場合を除き、個人情報を第三者に開示・提供することはありません。
           </LegalParagraph>
           <LegalList
             items={[
-              "「2. 個人情報の収集方法と使用範囲」に定めるみらい議会AIインタビュー機能を通じて当組織が取得した回答内容を、本人が公開に同意した範囲で公開する場合、および別途定める「みらい議会AIインタビューデータ利用規約」に同意する者であれば誰でもダウンロード可能なオープンデータとして第三者に提供する場合",
-              "ユーザー本人の同意がある場合",
-              "統計的なデータなど、個人を特定できない状態で提供する場合",
+              "ご本人の同意がある場合",
               "法令に基づく開示請求（裁判所・警察等）があった場合",
-              "不正アクセスや規約違反など、緊急の対応が必要と判断された場合",
+              "人の生命・身体・財産を守るために、緊急の対応が必要な場合",
             ]}
           />
         </section>
 
         <section className="space-y-4">
-          <LegalSectionTitle>4. 安全管理措置</LegalSectionTitle>
+          <LegalSectionTitle>4. 外部サービスの利用</LegalSectionTitle>
           <LegalParagraph>
-            個人情報の適切な管理を行うために、責任者を定め、厳正な管理体制を構築しています。AI処理に伴うデータ保管についても、最新のセキュリティ対策を講じます。
+            本サービスは、サイトの配信（Vercel）、データの保管（Neon）、アクセス解析、ふりがな表示、AIによる機能などに、外部のサービスを利用することがあります。これらのサービスにも、各社のプライバシーポリシーが適用されます。
           </LegalParagraph>
         </section>
 
         <section className="space-y-4">
           <LegalSectionTitle>5. Cookie（クッキー）について</LegalSectionTitle>
           <LegalParagraph>
-            当ウェブサイトでは、利便性向上とアクセス解析（Googleアナリティクス等）のためにCookieを使用しています。これらは匿名で収集され、個人を特定するものではありません。
+            利便性の向上とアクセス解析のために、Cookieなどを使用することがあります。収集される情報は、個人を特定するものではありません。ブラウザの設定で、Cookieを無効にすることもできます。
           </LegalParagraph>
         </section>
 
         <section className="space-y-4">
-          <LegalSectionTitle>6. 保管期間と廃棄</LegalSectionTitle>
+          <LegalSectionTitle>6. 安全管理</LegalSectionTitle>
           <LegalParagraph>
-            取得した個人情報および対話ログは、法令（政治資金規正法等）に基づき必要な期間（原則7年間）保管した後、適切な方法で廃棄・削除します。なお、本人の同意に基づき公開された回答内容、および個人を特定できないよう加工した上でオープンデータとして提供されたデータなど当組織が管理していない情報は、廃棄・削除を行うことはできないため、継続して公開・提供されることがあります。
+            取得した情報は、不正なアクセス、紛失、漏えいを防ぐために、適切な管理を行います。お問い合わせをいただいた情報は、対応に必要な期間を過ぎたら、削除します。
           </LegalParagraph>
         </section>
 
@@ -152,9 +99,9 @@ export default function PrivacyPage() {
         <section className="space-y-4">
           <LegalSectionTitle>8. お問い合わせ窓口</LegalSectionTitle>
           <LegalParagraph>
-            個人情報の確認・修正・削除、またはみらい議会AIインタビュー機能の回答公開の停止等のご相談は、下記までご連絡ください。
+            個人情報の確認・修正・削除のご相談や、掲載内容の誤りのご連絡は、下記までお願いします。
           </LegalParagraph>
-          <LegalParagraph>support@team-mir.ai</LegalParagraph>
+          <LegalParagraph>{operatorLabel(OPERATOR.contact)}</LegalParagraph>
         </section>
       </Container>
     </LegalPageLayout>

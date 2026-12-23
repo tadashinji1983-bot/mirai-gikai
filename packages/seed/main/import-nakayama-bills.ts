@@ -10,6 +10,7 @@
  * - 議案の解説文（bill_contents）は、実行のたびに、この議案データの内容で置き換える
  *   （管理画面で手直しした解説文も、再実行すると元に戻る）
  */
+import { parseVoteMarks } from "@mirai-gikai/shared/bill-votes/votes";
 import { createAdminClient } from "@mirai-gikai/supabase";
 import { closePgPool } from "@mirai-gikai/supabase/credentials";
 import { type BillData, bills, sessions } from "../nakayama/bills-data";
@@ -34,6 +35,20 @@ function pickBills(slugsEnv: string | undefined): BillData[] {
 
 function check(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(`議案データの不備: ${message}`);
+}
+
+function validateVotes(targets: BillData[]) {
+  for (const b of targets) {
+    if (!b.vote_marks) continue;
+    const session = sessions.find((x) => x.slug === b.sessionSlug);
+    const count = session?.members?.length ?? 0;
+    const marks = parseVoteMarks(b.vote_marks);
+    if (marks.length !== count) {
+      throw new Error(
+        `議案データの不備: ${b.slug} の採決状況が ${marks.length} 人分です（議員は ${count} 人）`
+      );
+    }
+  }
 }
 
 function validate(targets: BillData[]) {
@@ -64,6 +79,7 @@ async function main() {
   }
   const targets = pickBills(process.env.SLUGS);
   validate(targets);
+  validateVotes(targets);
   const supabase = createAdminClient();
 
   try {
@@ -74,7 +90,8 @@ async function main() {
     const { data: sessionRows, error: sessionError } = await supabase
       .from("diet_sessions")
       .upsert(
-        neededSessions.map(({ is_active: _ignored, ...s }) => ({
+        neededSessions.map(
+        ({ is_active: _ignored, members: _members, speaker: _speaker, ...s }) => ({
           ...s,
           // 未指定の項目は null にして、データの内容どおりに揃える
           source_label: s.source_label ?? null,
@@ -88,6 +105,31 @@ async function main() {
     const sessionIdBySlug = new Map(
       (sessionRows ?? []).map((r) => [r.slug as string, r.id as string])
     );
+
+    // 議員名簿（まだ無い議員だけ追加する。管理画面で直した名簿は変えない）
+    for (const sess of neededSessions) {
+      const sessionId = sessionIdBySlug.get(sess.slug);
+      if (!sessionId || !sess.members) continue;
+      const { data: have, error: haveError } = await supabase
+        .from("session_members")
+        .select("name")
+        .eq("diet_session_id", sessionId);
+      if (haveError) throw haveError;
+      const haveNames = new Set((have ?? []).map((r) => r.name as string));
+      const wanted = [
+        ...sess.members.map((name) => ({ name, is_speaker: false })),
+        ...(sess.speaker ? [{ name: sess.speaker, is_speaker: true }] : []),
+      ];
+      for (const [index, w] of wanted.entries()) {
+        if (haveNames.has(w.name)) continue;
+        const { error } = await supabase.from("session_members").insert({
+          diet_session_id: sessionId,
+          ...w,
+          sort_order: (index + 1) * 10,
+        });
+        if (error) throw error;
+      }
+    }
 
     // 表示中の会期がまだ無ければ、いちばん新しい会期を表示中にする
     const { data: activeRows, error: activeError } = await supabase
@@ -112,7 +154,7 @@ async function main() {
     // 2. 議案（新規は draft、既存は公開状態を変えない）
     const { data: existing, error: existingError } = await supabase
       .from("bills")
-      .select("id, slug")
+      .select("id, slug, vote_result")
       .in(
         "slug",
         targets.map((b) => b.slug)
@@ -120,6 +162,12 @@ async function main() {
     if (existingError) throw existingError;
     const existingIdBySlug = new Map(
       (existing ?? []).map((r) => [r.slug as string, r.id as string])
+    );
+    const existingVoteResult = new Map(
+      (existing ?? []).map((r) => [
+        r.slug as string,
+        (r.vote_result as string | null) ?? null,
+      ])
     );
 
     const billIdBySlug = new Map<string, string>();
@@ -133,6 +181,10 @@ async function main() {
         submitted_date: `${b.submitted_date}T00:00:00+09:00`,
         diet_session_id: sessionIdBySlug.get(b.sessionSlug) ?? null,
         article_kind: "standard" as const,
+        // 議決の結果は、まだ空のときだけ入れる（管理画面で直した内容は変えない）
+        ...(b.vote_result && !existingVoteResult.get(b.slug)
+          ? { vote_result: b.vote_result }
+          : {}),
       };
       const existingId = existingIdBySlug.get(b.slug);
       if (existingId) {
@@ -159,6 +211,41 @@ async function main() {
           .single();
         if (error) throw error;
         billIdBySlug.set(b.slug, data.id as string);
+      }
+    }
+
+    // 採決状況（議員ごとの賛否）。まだ1件も無い議案にだけ入れる（管理画面の入力は変えない）
+    for (const b of targets) {
+      if (!b.vote_marks) continue;
+      const billId = billIdBySlug.get(b.slug) as string;
+      const sessionId = sessionIdBySlug.get(b.sessionSlug);
+      const session = sessions.find((x) => x.slug === b.sessionSlug);
+      if (!sessionId || !session?.members) continue;
+      const { data: haveVotes, error: haveVotesError } = await supabase
+        .from("bill_votes")
+        .select("id")
+        .eq("bill_id", billId);
+      if (haveVotesError) throw haveVotesError;
+      if ((haveVotes ?? []).length > 0) continue;
+
+      const { data: memberRows, error: memberError } = await supabase
+        .from("session_members")
+        .select("id, name")
+        .eq("diet_session_id", sessionId);
+      if (memberError) throw memberError;
+      const idByName = new Map(
+        (memberRows ?? []).map((r) => [r.name as string, r.id as string])
+      );
+      const marks = parseVoteMarks(b.vote_marks);
+      const rows = session.members.flatMap((name, i) => {
+        const memberId = idByName.get(name);
+        return memberId
+          ? [{ bill_id: billId, member_id: memberId, vote: marks[i] }]
+          : [];
+      });
+      if (rows.length > 0) {
+        const { error } = await supabase.from("bill_votes").insert(rows);
+        if (error) throw error;
       }
     }
 

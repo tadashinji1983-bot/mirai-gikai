@@ -1,5 +1,6 @@
 import { Container } from "@/components/layouts/container";
 import type { DifficultyLevelEnum } from "@/features/bill-difficulty/shared/types";
+import { BillVoteSummary } from "@/features/bill-votes/server/components/bill-vote-summary";
 import { InterviewLandingSection } from "@/features/interview-config/client/components/interview-landing-section";
 import { getInterviewConfig } from "@/features/interview-config/server/loaders/get-interview-config";
 import { getPublicReportsByBillId } from "@/features/interview-report/server/loaders/get-public-reports-by-bill-id";
@@ -76,6 +77,13 @@ export async function BillDetailLayout({
               statusNote={bill.status_note}
             />
           </div>
+
+          {/* 採決の結果（議会だよりの採決状況から作る。未入力なら出ない） */}
+          <BillVoteSummary
+            billId={bill.id}
+            dietSessionId={bill.diet_session_id}
+            voteResult={bill.vote_result}
+          />
 
           <BillContent bill={bill} />
         </Container>

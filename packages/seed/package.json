@@ -13,6 +13,7 @@
     "reset-admin-password": "tsx main/reset-admin-password.ts"
   },
   "dependencies": {
+    "@mirai-gikai/shared": "workspace:*",
     "@mirai-gikai/supabase": "workspace:*",
     "@supabase/supabase-js": "^2.57.0",
     "csv-parse": "^7.0.0"

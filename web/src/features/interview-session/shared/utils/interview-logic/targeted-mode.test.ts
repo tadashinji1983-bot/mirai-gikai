@@ -24,6 +24,7 @@ const makeBill = (
   common_name: null,
   diet_session_id: null,
   display_order: 1000,
+  vote_result: null,
   first_published_at: null,
   publish_status: "published",
   published_at: null,

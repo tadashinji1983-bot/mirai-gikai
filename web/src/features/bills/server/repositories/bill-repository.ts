@@ -35,6 +35,7 @@ export async function findPublishedBillsWithContents(
     )
     .eq("publish_status", "published")
     .eq("bill_contents.difficulty_level", difficultyLevel)
+    .order("display_order", { ascending: true })
     .order("submitted_date", { ascending: false, nullsFirst: false });
 
   if (error) {
@@ -296,6 +297,7 @@ export async function findPublishedBillsByDietSession(
     .eq("diet_session_id", dietSessionId)
     .eq("publish_status", "published")
     .eq("bill_contents.difficulty_level", difficultyLevel)
+    .order("display_order", { ascending: true })
     .order("status_order", { ascending: true })
     .order("submitted_date", { ascending: false, nullsFirst: false });
 
@@ -335,6 +337,7 @@ export async function findPreviousSessionBills(
     .eq("diet_session_id", dietSessionId)
     .eq("publish_status", "published")
     .eq("bill_contents.difficulty_level", difficultyLevel)
+    .order("display_order", { ascending: true })
     .order("status_order", { ascending: true })
     .order("submitted_date", { ascending: false, nullsFirst: false })
     .limit(limit);
@@ -494,6 +497,7 @@ export async function findFeaturedBillsWithContents(
     )
     .eq("is_featured", true)
     .eq("bill_contents.difficulty_level", difficultyLevel)
+    .order("display_order", { ascending: true })
     .order("submitted_date", { ascending: false, nullsFirst: false });
 
   if (dietSessionId) {

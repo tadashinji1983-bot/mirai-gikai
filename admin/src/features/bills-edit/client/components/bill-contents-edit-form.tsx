@@ -9,7 +9,6 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { routes } from "@/lib/routes";
 import {
   Form,
   FormControl,
@@ -22,6 +21,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import { routes } from "@/lib/routes";
 
 import { updateBillContents } from "../../server/actions/update-bill-contents";
 import type { Bill } from "../../shared/types";
@@ -94,8 +94,10 @@ export function BillContentsEditForm({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>議案コンテンツ編集</CardTitle>
-        <p className="text-sm text-gray-600">{bill.name}</p>
+        <CardTitle>説明文の編集</CardTitle>
+        <p className="text-sm text-gray-600">
+          公開サイトの「簡単な説明」「詳しい説明」を、タブで切り替えて編集します。
+        </p>
       </CardHeader>
       <CardContent>
         <Form {...form}>
@@ -120,13 +122,12 @@ export function BillContentsEditForm({
                     name={`${level.value}.title`}
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>タイトル</FormLabel>
+                        <FormLabel>見出し</FormLabel>
                         <FormControl>
                           <Input {...field} />
                         </FormControl>
                         <FormDescription>
-                          {level.label}
-                          レベル向けのタイトルを入力してください（任意・最大200文字）
+                          {level.label}の見出しです（任意・最大200文字）
                         </FormDescription>
                         <FormMessage />
                       </FormItem>
@@ -138,13 +139,12 @@ export function BillContentsEditForm({
                     name={`${level.value}.summary`}
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>要約</FormLabel>
+                        <FormLabel>ひとこと要約</FormLabel>
                         <FormControl>
                           <Textarea {...field} className="min-h-[100px]" />
                         </FormControl>
                         <FormDescription>
-                          {level.label}
-                          レベル向けの要約を入力してください（任意・最大500文字）
+                          議案の一覧に表示される短い説明です（任意・最大500文字）
                         </FormDescription>
                         <FormMessage />
                       </FormItem>
@@ -156,7 +156,7 @@ export function BillContentsEditForm({
                     name={`${level.value}.content`}
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>内容</FormLabel>
+                        <FormLabel>説明の本文</FormLabel>
                         <FormControl>
                           <Textarea
                             {...field}
@@ -164,8 +164,11 @@ export function BillContentsEditForm({
                           />
                         </FormControl>
                         <FormDescription>
-                          {level.label}
-                          レベル向けの内容をMarkdown形式で入力してください（任意・最大50000文字）
+                          {level.value === "normal"
+                            ? "やさしい言葉で、短めに書きます。"
+                            : "表や、議決の結果など、くわしい内容を書きます。"}
+                          「## 見出し」「-
+                          箇条書き」「**太字**」が使えます（最大50000文字）
                         </FormDescription>
                         <FormMessage />
                       </FormItem>

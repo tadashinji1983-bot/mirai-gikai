@@ -257,6 +257,7 @@ export type Database = {
           common_name: string | null
           created_at: string
           diet_session_id: string | null
+          display_order: number
           first_published_at: string | null
           id: string
           is_featured: boolean
@@ -284,6 +285,7 @@ export type Database = {
           common_name?: string | null
           created_at?: string
           diet_session_id?: string | null
+          display_order?: number
           first_published_at?: string | null
           id?: string
           is_featured?: boolean
@@ -311,6 +313,7 @@ export type Database = {
           common_name?: string | null
           created_at?: string
           diet_session_id?: string | null
+          display_order?: number
           first_published_at?: string | null
           id?: string
           is_featured?: boolean
@@ -1047,6 +1050,7 @@ export type Database = {
           is_featured: boolean
           kind: string
           publish_status: string
+          simple_content: string | null
           slug: string
           sort_order: number
           source_pages: string | null
@@ -1062,6 +1066,7 @@ export type Database = {
           is_featured?: boolean
           kind?: string
           publish_status?: string
+          simple_content?: string | null
           slug: string
           sort_order?: number
           source_pages?: string | null
@@ -1077,6 +1082,7 @@ export type Database = {
           is_featured?: boolean
           kind?: string
           publish_status?: string
+          simple_content?: string | null
           slug?: string
           sort_order?: number
           source_pages?: string | null

@@ -9,6 +9,7 @@ const valid: SessionArticleInput = {
   title: "委員会の報告",
   summary: "",
   content: "本文です",
+  simple_content: "",
   source_pages: "P20",
   sort_order: 10,
 };

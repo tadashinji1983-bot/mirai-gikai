@@ -4,7 +4,7 @@ import { parseBillSortParams } from "./parse-bill-sort-params";
 describe("parseBillSortParams", () => {
   it("パラメータなしの場合はデフォルト値を返す", () => {
     const result = parseBillSortParams();
-    expect(result).toEqual({ field: "created_at", order: "desc" });
+    expect(result).toEqual({ field: "display_order", order: "asc" });
   });
 
   it("有効なフィールドとオーダーを返す", () => {
@@ -24,21 +24,21 @@ describe("parseBillSortParams", () => {
 
   it("不正なフィールドはデフォルトフィールドにフォールバックする", () => {
     const result = parseBillSortParams("invalid_field", "asc");
-    expect(result).toEqual({ field: "created_at", order: "asc" });
+    expect(result).toEqual({ field: "display_order", order: "asc" });
   });
 
   it("不正なオーダーはデフォルトオーダーにフォールバックする", () => {
     const result = parseBillSortParams("status_order", "invalid");
-    expect(result).toEqual({ field: "status_order", order: "desc" });
+    expect(result).toEqual({ field: "status_order", order: "asc" });
   });
 
   it("両方不正な場合は完全にデフォルトにフォールバックする", () => {
     const result = parseBillSortParams("bad", "bad");
-    expect(result).toEqual({ field: "created_at", order: "desc" });
+    expect(result).toEqual({ field: "display_order", order: "asc" });
   });
 
   it("undefinedパラメータはデフォルトにフォールバックする", () => {
     const result = parseBillSortParams(undefined, undefined);
-    expect(result).toEqual({ field: "created_at", order: "desc" });
+    expect(result).toEqual({ field: "display_order", order: "asc" });
   });
 });

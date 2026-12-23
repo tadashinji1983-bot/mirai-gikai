@@ -1,10 +1,14 @@
+import type { DifficultyLevelEnum } from "@/features/bill-difficulty/shared/types";
 import { parseArticleMarkdown } from "@/lib/markdown/article-markdown";
 import type { SessionArticle } from "../../shared/types";
 import { articleAnchorId } from "../../shared/utils/article-anchor";
 import { groupArticlesByKind } from "../../shared/utils/article-kind";
+import { pickArticleContent } from "../../shared/utils/pick-article-content";
 
 type SessionArticleListProps = {
   articles: SessionArticle[];
+  /** 「ふつう」= かんたん表示、「難しい」= 詳しい表示 */
+  level: DifficultyLevelEnum;
 };
 
 /**
@@ -13,6 +17,7 @@ type SessionArticleListProps = {
  */
 export async function SessionArticleList({
   articles,
+  level,
 }: SessionArticleListProps) {
   const groups = groupArticlesByKind(articles);
 
@@ -31,7 +36,7 @@ export async function SessionArticleList({
           <h2 className="text-xl font-bold text-mirai-text">{group.label}</h2>
           <div className="flex flex-col gap-3">
             {group.articles.map((article) => (
-              <ArticleItem key={article.id} article={article} />
+              <ArticleItem key={article.id} article={article} level={level} />
             ))}
           </div>
         </section>
@@ -40,8 +45,14 @@ export async function SessionArticleList({
   );
 }
 
-async function ArticleItem({ article }: { article: SessionArticle }) {
-  const body = await parseArticleMarkdown(article.content);
+async function ArticleItem({
+  article,
+  level,
+}: {
+  article: SessionArticle;
+  level: DifficultyLevelEnum;
+}) {
+  const body = await parseArticleMarkdown(pickArticleContent(article, level));
 
   return (
     <details

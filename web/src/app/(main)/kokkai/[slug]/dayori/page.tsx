@@ -2,6 +2,8 @@ import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/layouts/container";
+import { DifficultySelector } from "@/features/bill-difficulty/client/components/difficulty-selector";
+import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/get-difficulty-level";
 import { getDietSessionBySlug } from "@/features/diet-sessions/server/loaders/get-diet-session-by-slug";
 import { formatSessionSourceNote } from "@/features/diet-sessions/shared/utils/session-source-note";
 import { SessionArticleList } from "@/features/session-articles/server/components/session-article-list";
@@ -34,7 +36,10 @@ export default async function DietSessionDayoriPage({ params }: Props) {
     notFound();
   }
 
-  const articles = await findArticlesByDietSessionId(session.id);
+  const [articles, level] = await Promise.all([
+    findArticlesByDietSessionId(session.id),
+    getDifficultyLevel(),
+  ]);
   const sourceNote = formatSessionSourceNote(session);
 
   return (
@@ -50,7 +55,16 @@ export default async function DietSessionDayoriPage({ params }: Props) {
           </p>
         </header>
 
-        <SessionArticleList articles={articles} />
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-mirai-border bg-white px-4 py-3">
+          <span className="text-[13px] text-mirai-text-secondary">
+            {level === "hard"
+              ? "いまは、詳しい説明を表示しています。"
+              : "いまは、簡単な説明を表示しています。"}
+          </span>
+          <DifficultySelector currentLevel={level} />
+        </div>
+
+        <SessionArticleList articles={articles} level={level} />
 
         <nav className="flex items-center gap-2 text-[15px]">
           <Link href={routes.home()} className="text-black">

@@ -6,7 +6,7 @@ import {
   LegalParagraph,
   LegalSectionTitle,
 } from "@/components/layouts/legal-page-layout";
-import { OPERATOR } from "@/config/operator";
+import { OPERATOR, OPERATOR_NOTICE } from "@/config/operator";
 import { operatorLabel } from "@/lib/operator-label";
 
 export const metadata: Metadata = {
@@ -40,6 +40,7 @@ export default function TermsPage() {
               "掲載している内容は、「なかやま議会だより」などの公表資料をもとに、運営者がまとめ直したものです。出典は、各ページに記載しています。",
               `運営者：${operatorLabel(OPERATOR.name)}`,
               `お問い合わせ先：${operatorLabel(OPERATOR.contact)}`,
+              OPERATOR_NOTICE,
             ]}
           />
         </section>

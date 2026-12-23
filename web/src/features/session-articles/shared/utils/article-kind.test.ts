@@ -16,6 +16,7 @@ const article = (
   publish_status: "published",
   is_featured: false,
   content: "本文",
+  simple_content: null,
   source_pages: null,
   sort_order,
   created_at: "2026-11-01T00:00:00Z",

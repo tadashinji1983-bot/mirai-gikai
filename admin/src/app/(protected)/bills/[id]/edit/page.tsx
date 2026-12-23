@@ -1,6 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { BillContentsEditForm } from "@/features/bills-edit/client/components/bill-contents-edit-form";
 import { BillEditForm } from "@/features/bills-edit/client/components/bill-edit-form";
 import { BillTagsForm } from "@/features/bills-edit/client/components/bill-tags-form";
 import { BillVideosForm } from "@/features/bills-edit/client/components/bill-videos-form";
@@ -68,33 +69,50 @@ export default async function BillEditPage({ params }: BillEditPageProps) {
 
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900">議案編集</h1>
-        <p className="text-gray-600 mt-1">議案の基本情報を編集します</p>
+        <p className="text-gray-600 mt-1">{bill.name}</p>
       </div>
 
       <div className="space-y-6">
+        {/* 1. 説明文（いちばんよく編集するので最初に置く） */}
+        <BillContentsEditForm bill={bill} billContents={contents} />
+
+        {/* 2. 基本情報（名称・状態・日付など） */}
         <BillEditForm
           bill={bill}
           dietSessions={dietSessions}
           shareImageDefaultTitle={normalTitle || bill.name}
         />
-        <StanceForm billId={bill.id} stance={stance} billStatus={bill.status} />
-        <SupplementaryResolutionForms
-          billId={bill.id}
-          resolutions={supplementaryResolutions}
-        />
-        <BillVideosForm billId={bill.id} videos={videos} />
-        <BillTagsForm
-          billId={bill.id}
-          allTags={allTags}
-          selectedTagIds={selectedTagIds}
-        />
-        <BreakingNewsImageGenerator
-          billId={bill.id}
-          originatingHouse={bill.originating_house}
-          proposalType={bill.proposal_type}
-          defaultTitle={normalTitle || bill.name}
-          publishedStance={toBreakingNewsStance(stance, new Date())}
-        />
+
+        {/* 3. そのほかの設定。ふだんは閉じておく */}
+        <details className="rounded-lg border bg-white p-4">
+          <summary className="cursor-pointer text-sm font-medium">
+            そのほかの設定（スタンス・付帯決議・動画・タグ・速報画像）
+          </summary>
+          <div className="mt-4 space-y-6">
+            <StanceForm
+              billId={bill.id}
+              stance={stance}
+              billStatus={bill.status}
+            />
+            <SupplementaryResolutionForms
+              billId={bill.id}
+              resolutions={supplementaryResolutions}
+            />
+            <BillVideosForm billId={bill.id} videos={videos} />
+            <BillTagsForm
+              billId={bill.id}
+              allTags={allTags}
+              selectedTagIds={selectedTagIds}
+            />
+            <BreakingNewsImageGenerator
+              billId={bill.id}
+              originatingHouse={bill.originating_house}
+              proposalType={bill.proposal_type}
+              defaultTitle={normalTitle || bill.name}
+              publishedStance={toBreakingNewsStance(stance, new Date())}
+            />
+          </div>
+        </details>
       </div>
     </div>
   );

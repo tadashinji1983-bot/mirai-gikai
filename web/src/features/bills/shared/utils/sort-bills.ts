@@ -1,6 +1,7 @@
 import { BILL_STATUS_ORDER, type BillStatusEnum } from "../types";
 
 export const BILL_SORT_KEYS = [
+  "manual",
   "voices",
   "new",
   "updated",
@@ -11,6 +12,7 @@ export const BILL_SORT_KEYS = [
 export type BillSortKey = (typeof BILL_SORT_KEYS)[number];
 
 export const BILL_SORT_LABELS: Record<BillSortKey, string> = {
+  manual: "表示順（おすすめ）",
   voices: "声が集まっている順",
   new: "提出日が新しい順",
   updated: "更新が新しい順",
@@ -18,7 +20,8 @@ export const BILL_SORT_LABELS: Record<BillSortKey, string> = {
   status: "審議状況順",
 };
 
-export const DEFAULT_BILL_SORT: BillSortKey = "new";
+/** 初期値は、管理画面で決めた並び順（取得した順のまま）。 */
+export const DEFAULT_BILL_SORT: BillSortKey = "manual";
 
 /** 文字列を並び順に絞り込む型ガード。URL 直打ちで壊れないようにする。 */
 export function isBillSortKey(value: unknown): value is BillSortKey {
@@ -51,6 +54,9 @@ export function sortBills<T extends SortableBill>(
   const sorted = [...bills];
 
   switch (key) {
+    case "manual":
+      // 取得時に、管理画面の並び順（display_order）で並んでいる。そのまま返す。
+      return sorted;
     case "voices":
       // 回答が無い議案は 0 として最後尾に沈む。
       return sorted.sort(

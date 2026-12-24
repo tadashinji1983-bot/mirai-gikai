@@ -22,8 +22,20 @@ function bill(
 
 const ids = (bills: { id: string }[]) => bills.map((b) => b.id);
 
+describe("sortBills: manual（表示順）", () => {
+  it("取得した順（管理画面の並び順）を、そのまま保つ", () => {
+    const input = [
+      bill("a", { submitted_date: "2026-01-01" }),
+      bill("b", { submitted_date: "2026-09-01" }),
+      bill("c", { submitted_date: null }),
+    ];
+    expect(ids(sortBills(input, "manual"))).toEqual(["a", "b", "c"]);
+  });
+});
+
 describe("isBillSortKey", () => {
   it("既知のキーだけ通す", () => {
+    expect(isBillSortKey("manual")).toBe(true);
     expect(isBillSortKey("new")).toBe(true);
     expect(isBillSortKey("status")).toBe(true);
     expect(isBillSortKey("voices")).toBe(true);

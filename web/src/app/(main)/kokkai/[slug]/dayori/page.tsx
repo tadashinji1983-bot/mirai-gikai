@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { Container } from "@/components/layouts/container";
 import { DifficultySelector } from "@/features/bill-difficulty/client/components/difficulty-selector";
 import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/get-difficulty-level";
-import { SessionVotesSection } from "@/features/bill-votes/server/components/session-votes-section";
 import { getDietSessionBySlug } from "@/features/diet-sessions/server/loaders/get-diet-session-by-slug";
 import { formatSessionSourceNote } from "@/features/diet-sessions/shared/utils/session-source-note";
 import { SessionArticleList } from "@/features/session-articles/server/components/session-article-list";
@@ -64,8 +63,6 @@ export default async function DietSessionDayoriPage({ params }: Props) {
           </span>
           <DifficultySelector currentLevel={level} />
         </div>
-
-        <SessionVotesSection dietSessionId={session.id} level={level} />
 
         <SessionArticleList articles={articles} level={level} />
 

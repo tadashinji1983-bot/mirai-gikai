@@ -83,6 +83,7 @@ export async function BillDetailLayout({
             billId={bill.id}
             dietSessionId={bill.diet_session_id}
             voteResult={bill.vote_result}
+            level={currentDifficulty}
           />
 
           <BillContent bill={bill} />

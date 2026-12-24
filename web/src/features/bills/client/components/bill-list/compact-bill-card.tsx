@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { Card } from "@/components/ui/card";
+import { resolveThumbnailSrc } from "@/features/bills/shared/utils/resolve-thumbnail-src";
 import { formatDateWithDots } from "@/lib/utils/date";
 import type { BillWithContent } from "../../../shared/types";
 import { getArticleReviewState } from "../../../shared/utils/article-review-state";
@@ -50,17 +51,15 @@ export function CompactBillCard({ bill, className }: CompactBillCardProps) {
         </div>
 
         {/* サムネイル画像 */}
-        {bill.thumbnail_url && (
-          <div className="relative w-24 h-16 flex-shrink-0 self-center mr-4 rounded-lg overflow-hidden">
-            <Image
-              src={bill.thumbnail_url}
-              alt={bill.name}
-              fill
-              className="object-cover"
-              sizes="96px"
-            />
-          </div>
-        )}
+        <div className="relative w-24 h-16 flex-shrink-0 self-center mr-4 rounded-lg overflow-hidden">
+          <Image
+            src={resolveThumbnailSrc(bill.thumbnail_url)}
+            alt={bill.name}
+            fill
+            className="object-cover"
+            sizes="96px"
+          />
+        </div>
       </div>
     </Card>
   );

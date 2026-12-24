@@ -102,7 +102,7 @@ describe("CompactBillCard", () => {
   });
 
   // staging で多くの議案がサムネイル未設定だった。無い側も崩れずに出る必要がある。
-  it("サムネイルが未設定なら画像を出さない", () => {
+  it("サムネイルが未設定なら、既定の画像を出す", () => {
     render(
       <CompactBillCard
         bill={createMockBill({
@@ -114,10 +114,12 @@ describe("CompactBillCard", () => {
 
     // レビュー完了バッジも img なので、サムネイルの代替テキストで狙う。
     expect(
-      screen.queryByRole("img", {
-        name: "揮発油税等の暫定税率の廃止等に関する法律案",
-      })
-    ).not.toBeInTheDocument();
+      screen
+        .getByRole("img", {
+          name: "揮発油税等の暫定税率の廃止等に関する法律案",
+        })
+        .getAttribute("src")
+    ).toContain(encodeURIComponent("/img/default-bill-thumbnail.png"));
   });
 
   it("サムネイルがあれば正式名称を代替テキストにして出す", () => {

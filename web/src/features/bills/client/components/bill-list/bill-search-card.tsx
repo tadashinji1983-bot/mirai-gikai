@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { RubySafeLineClamp } from "@/components/ruby-safe-line-clamp";
 import { Card } from "@/components/ui/card";
+import { resolveThumbnailSrc } from "@/features/bills/shared/utils/resolve-thumbnail-src";
 import { routes } from "@/lib/routes";
 import { formatDateWithDots } from "@/lib/utils/date";
 import type { BillWithContent } from "../../../shared/types";
@@ -73,17 +74,15 @@ export function BillSearchCard({ bill }: { bill: BillWithContent }) {
             )}
           </div>
 
-          {bill.thumbnail_url && (
-            <div className="relative h-16 w-24 shrink-0 self-start overflow-hidden rounded-lg sm:h-[90px] sm:w-[120px]">
-              <Image
-                src={bill.thumbnail_url}
-                alt=""
-                fill
-                className="object-cover"
-                sizes="(min-width: 640px) 120px, 96px"
-              />
-            </div>
-          )}
+          <div className="relative h-16 w-24 shrink-0 self-start overflow-hidden rounded-lg sm:h-[90px] sm:w-[120px]">
+            <Image
+              src={resolveThumbnailSrc(bill.thumbnail_url)}
+              alt=""
+              fill
+              className="object-cover"
+              sizes="(min-width: 640px) 120px, 96px"
+            />
+          </div>
         </div>
 
         {hasBadges && (

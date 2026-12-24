@@ -8,6 +8,7 @@ import {
   DEFAULT_DIFFICULTY,
   type DifficultyLevelEnum,
 } from "@/features/bill-difficulty/shared/types";
+import { resolveThumbnailSrc } from "@/features/bills/shared/utils/resolve-thumbnail-src";
 import { getInterviewLPLink } from "@/features/interview-config/shared/utils/interview-links";
 import { routes } from "@/lib/routes";
 import { formatDateWithDots } from "@/lib/utils/date";
@@ -47,20 +48,16 @@ export async function BillDetailHeader({
 
   return (
     <div className="mb-8 bg-white rounded-b-4xl">
-      {bill.thumbnail_url ? (
-        <div className="relative w-full h-72 md:h-80">
-          <Image
-            src={bill.thumbnail_url}
-            alt={bill.name}
-            fill
-            className="object-cover"
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            priority
-          />
-        </div>
-      ) : (
-        <div className="w-full h-20 bg-white-100" />
-      )}
+      <div className="relative w-full h-72 md:h-80">
+        <Image
+          src={resolveThumbnailSrc(bill.thumbnail_url)}
+          alt={bill.name}
+          fill
+          className="object-cover"
+          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+          priority
+        />
+      </div>
 
       <div className="px-4 pt-8 mb-3">
         {displayTitle && (

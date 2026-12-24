@@ -38,8 +38,7 @@ export type BillData = {
   name: string;
   common_name: string;
   submitted_date: string; // YYYY-MM-DD
-  status: "enacted" 
- "introduced";
+  status: "enacted" | "rejected" | "in_receiving_house" | "introduced";
   status_note: string;
   /** 議決の結果（議会だよりの表の議案名の下や本文の表現。例: 原案どおり可決） */
   vote_result?: string;

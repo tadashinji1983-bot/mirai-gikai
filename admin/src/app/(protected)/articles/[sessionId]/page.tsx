@@ -37,7 +37,11 @@ export default async function SessionArticlesPage({ params }: Props) {
       <p className="mb-8 text-sm text-gray-500">
         公開サイトの「議会だよりの記事」に載る記事です。保存すると、すぐに公開サイトへ反映されます。
       </p>
-      <ArticleList dietSessionId={sessionId} articles={articles} />
+      <ArticleList
+        dietSessionId={sessionId}
+        sessionSlug={session.slug}
+        articles={articles}
+      />
     </div>
   );
 }

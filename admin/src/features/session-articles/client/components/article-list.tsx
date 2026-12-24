@@ -1,7 +1,14 @@
 "use client";
 
 import { getArticleKindLabel } from "@mirai-gikai/shared/session-articles/kinds";
-import { ArrowDown, ArrowUp, Eye, EyeOff, Star } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ExternalLink,
+  Eye,
+  EyeOff,
+  Star,
+} from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -19,6 +26,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { env } from "@/lib/env";
 import { routes } from "@/lib/routes";
 import type { MoveDirection } from "@/lib/utils/move-item";
 import {
@@ -26,16 +34,19 @@ import {
   moveSessionArticle,
   setSessionArticleFeatured,
   setSessionArticlePublishStatus,
+  setSessionArticleReviewCompleted,
 } from "../../server/actions/save-session-article";
 import type { SessionArticle } from "../../shared/types";
 
 type Props = {
   dietSessionId: string;
+  /** 公開ページのURLを作るための、会期のslug */
+  sessionSlug: string | null;
   articles: SessionArticle[];
 };
 
 /** 記事の一覧。記事のタイトルを選ぶと、その記事の編集ページが開く（議案と同じ操作） */
-export function ArticleList({ dietSessionId, articles }: Props) {
+export function ArticleList({ dietSessionId, sessionSlug, articles }: Props) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -121,20 +132,6 @@ export function ArticleList({ dietSessionId, articles }: Props) {
                     </Link>
                   </div>
                   <div className="text-xs text-gray-500">
-                    <span
-                      className={
-                        article.is_review_completed
-                          ? "mr-2 rounded bg-green-100 px-1.5 py-0.5 text-green-800"
-                          : "mr-2 rounded bg-gray-100 px-1.5 py-0.5 text-gray-600"
-                      }
-                    >
-                      {article.is_review_completed ? "確認済み" : "未確認"}
-                    </span>
-                    {article.content_edited_at && (
-                      <span className="mr-2 rounded bg-blue-100 px-1.5 py-0.5 text-blue-800">
-                        直した記事
-                      </span>
-                    )}
                     {getArticleKindLabel(article.kind)}
                     {article.source_pages && ` ／ ${article.source_pages}`}
                   </div>
@@ -201,6 +198,63 @@ export function ArticleList({ dietSessionId, articles }: Props) {
                       ? "公開中"
                       : "下書き"}
                   </Button>
+                  {article.publish_status === "published" && sessionSlug && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() =>
+                        window.open(
+                          `${env.webUrl}/kokkai/${sessionSlug}/dayori/${article.slug}`,
+                          "_blank"
+                        )
+                      }
+                    >
+                      <ExternalLink className="h-4 w-4" />
+                      公開ページ
+                    </Button>
+                  )}
+                  <label
+                    className="flex items-center gap-1.5 text-xs text-gray-700"
+                    title={
+                      article.is_review_completed
+                        ? "確認済み（外すと、公開サイトに「確認中」と出ます）"
+                        : "内容を確認したらチェック"
+                    }
+                  >
+                    <input
+                      type="checkbox"
+                      className="h-5 w-5 cursor-pointer"
+                      checked={article.is_review_completed}
+                      disabled={isSubmitting}
+                      onChange={(e) =>
+                        handleQuickUpdate(
+                          () =>
+                            setSessionArticleReviewCompleted(
+                              dietSessionId,
+                              article.id,
+                              e.target.checked
+                            ),
+                          e.target.checked
+                            ? "確認済みにしました"
+                            : "確認済みを外しました"
+                        )
+                      }
+                    />
+                    確認済み
+                  </label>
+                  <label
+                    className="flex items-center gap-1.5 text-xs text-gray-700"
+                    title="管理画面で文章を書き換えると、自動でチェックが付きます（取り込みで上書きされません）"
+                  >
+                    <input
+                      type="checkbox"
+                      className="h-5 w-5"
+                      checked={Boolean(article.content_edited_at)}
+                      readOnly
+                      disabled
+                    />
+                    書き換え済み
+                  </label>
                   <Button
                     variant="outline"
                     size="sm"

@@ -15,6 +15,7 @@ const session = (
   source_label: null,
   source_published_on: null,
   visitor_guide: null,
+  hero_image_url: null,
   start_date: "2025-10-24",
   end_date: "2025-12-17",
   is_active: false,

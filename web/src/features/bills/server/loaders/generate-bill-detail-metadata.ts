@@ -1,10 +1,9 @@
 import "server-only";
 import type { Metadata } from "next";
 import type { DifficultyLevelEnum } from "@/features/bill-difficulty/shared/types";
-import { env } from "@/lib/env";
 import { buildBillDetailMetadata } from "../../shared/utils/bill-seo";
-import { resolveBillShareImageUrl } from "../../shared/utils/bill-share-image";
 import { getBillById } from "./get-bill-by-id";
+import { getBillShareImageUrl } from "./get-bill-share-image-url";
 
 /**
  * 議案詳細ページ（やさしい版・詳しい版）の Metadata。
@@ -22,9 +21,5 @@ export async function generateBillDetailMetadata(
     };
   }
 
-  return buildBillDetailMetadata(
-    bill,
-    level,
-    resolveBillShareImageUrl(bill, env.webUrl)
-  );
+  return buildBillDetailMetadata(bill, level, await getBillShareImageUrl(bill));
 }

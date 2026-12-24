@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { getBillById } from "@/features/bills/server/loaders/get-bill-by-id";
-import { resolveBillShareImageUrl } from "@/features/bills/shared/utils/bill-share-image";
+import { getBillShareImageUrl } from "@/features/bills/server/loaders/get-bill-share-image-url";
 import { TopicListPage } from "@/features/user-topic-analysis/server/components/topic-list-page";
-import { env } from "@/lib/env";
 import { routes } from "@/lib/routes";
 
 interface TopicsPageProps {
@@ -17,7 +16,7 @@ export async function generateMetadata({
   const billName = bill?.bill_content?.title || bill?.name || "法案";
   const title = `法案のトピック一覧 - ${billName}`;
   const description = `${billName}に寄せられた意見をAIが整理したトピック一覧`;
-  const shareImageUrl = resolveBillShareImageUrl(bill, env.webUrl);
+  const shareImageUrl = await getBillShareImageUrl(bill);
 
   return {
     title,

@@ -26,6 +26,7 @@ import { deleteDietSession } from "../../server/actions/delete-diet-session";
 import { setActiveDietSession } from "../../server/actions/set-active-diet-session";
 import { updateDietSession } from "../../server/actions/update-diet-session";
 import type { DietSession } from "../../shared/types";
+import { SessionHeroImageEditor } from "./session-hero-image-editor";
 
 type DietSessionItemProps = {
   session: DietSession;
@@ -264,6 +265,13 @@ export function DietSessionItem({ session }: DietSessionItemProps) {
                   `（${formatDate(session.source_published_on)} 発行）`}
               </div>
             )}
+            <div className="mt-3">
+              <SessionHeroImageEditor
+                sessionId={session.id}
+                slug={session.slug}
+                heroImageUrl={session.hero_image_url}
+              />
+            </div>
             {session.shugiin_url && (
               <div className="text-sm text-gray-500 mt-1">
                 <a

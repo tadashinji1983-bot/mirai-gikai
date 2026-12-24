@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { getBillById } from "@/features/bills/server/loaders/get-bill-by-id";
-import { resolveBillShareImageUrl } from "@/features/bills/shared/utils/bill-share-image";
+import { getBillShareImageUrl } from "@/features/bills/server/loaders/get-bill-share-image-url";
 import { TopicDetailPage } from "@/features/user-topic-analysis/server/components/topic-detail-page";
 import { getPublicTopicDetail } from "@/features/user-topic-analysis/server/loaders/get-public-topic-detail";
 import { parseTopicFilter } from "@/features/user-topic-analysis/shared/utils/filter-topics";
-import { env } from "@/lib/env";
 import { routes } from "@/lib/routes";
 
 interface TopicDetailRouteProps {
@@ -31,7 +30,7 @@ export async function generateMetadata({
     : `トピック詳細 - ${billName}`;
   const description =
     topic?.description || `${billName}に寄せられた意見トピックの詳細`;
-  const shareImageUrl = resolveBillShareImageUrl(bill, env.webUrl);
+  const shareImageUrl = await getBillShareImageUrl(bill);
 
   return {
     title,

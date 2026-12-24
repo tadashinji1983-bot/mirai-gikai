@@ -122,3 +122,25 @@ export async function findDietSessionById(id: string) {
 
   return data;
 }
+
+/**
+ * 過去の議会ページ上部の画像URLを更新する。null で「自動生成に戻す」。
+ */
+export async function updateDietSessionHeroImage(
+  id: string,
+  heroImageUrl: string | null
+) {
+  const supabase = createAdminClient();
+  const { data, error } = await supabase
+    .from("diet_sessions")
+    .update({ hero_image_url: heroImageUrl })
+    .eq("id", id)
+    .select()
+    .single();
+
+  if (error) {
+    throw new Error(`会期の画像の更新に失敗しました: ${error.message}`);
+  }
+
+  return data;
+}

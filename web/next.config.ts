@@ -31,6 +31,8 @@ const nextConfig: NextConfig = {
   htmlLimitedBots: new RegExp(`${HTML_LIMITED_BOT_UA_RE.source}|Googlebot`),
   outputFileTracingIncludes: {
     "/api/og/report": ["../packages/shared/src/og/ogp-logo.png"],
+    "/api/og/session": ["./public/img/hero-base.png"],
+    "/api/og/issue": ["./public/img/ogp-base.png"],
   },
   redirects: async () => [
     {

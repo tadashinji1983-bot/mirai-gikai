@@ -23,6 +23,7 @@ import {
   deleteArticleRecord,
   findArticleIdsInOrder,
   updateArticleIsFeatured,
+  updateArticleIsReviewCompleted,
   updateArticlePublishStatus,
   updateArticleRecord,
   updateArticleSortOrder,
@@ -140,6 +141,25 @@ export async function setSessionArticleFeatured(
     console.error("Set article featured error:", error);
     return {
       error: getErrorMessage(error, "注目の更新中にエラーが発生しました"),
+    };
+  }
+}
+
+/** 一覧から、「内容を確認しました」をオン・オフする */
+export async function setSessionArticleReviewCompleted(
+  dietSessionId: string,
+  id: string,
+  isReviewCompleted: boolean
+) {
+  try {
+    await requireAdmin();
+    await updateArticleIsReviewCompleted(id, isReviewCompleted);
+    revalidatePath(routes.articlesOfSession(dietSessionId));
+    return { success: true };
+  } catch (error) {
+    console.error("Set article review completed error:", error);
+    return {
+      error: getErrorMessage(error, "確認済みの更新中にエラーが発生しました"),
     };
   }
 }

@@ -148,6 +148,25 @@ export async function updateArticleIsFeatured(id: string, isFeatured: boolean) {
   }
 }
 
+/** 「内容を確認しました」だけを変える */
+export async function updateArticleIsReviewCompleted(
+  id: string,
+  isReviewCompleted: boolean
+) {
+  const supabase = createAdminClient();
+  const { error } = await supabase
+    .from("session_articles")
+    .update({
+      is_review_completed: isReviewCompleted,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", id);
+
+  if (error) {
+    throw new Error(`確認済みの更新に失敗しました: ${error.message}`);
+  }
+}
+
 /** 会期の記事を、並び順（小さい順）に並べた ID の一覧で返す。並べ替え用。 */
 export async function findArticleIdsInOrder(
   dietSessionId: string

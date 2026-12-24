@@ -1,8 +1,11 @@
 # 中山町の議案データを Neon に登録する（手動実行専用）
 # 使い方: Actions タブ → 「Neon import bills」→ Run workflow
 #
-# - 登録した議案は「非公開（draft）」。管理画面で確認してから公開する
-# - 何度実行しても安全（すでにある議案は公開状態を変えず、解説文だけ入れ直す）
+# - 登録した議案・記事は「非公開（draft）」。管理画面で確認してから公開する
+# - 何度実行しても安全
+#   ・管理画面で文章を直した議案・記事は、そのまま残す
+#   ・直していないものは、新しい内容で上書きし、「内容を確認しました」のチェックを外す
+#   ・公開状態・注目・並び順は変えない
 #
 # 必要な Secrets: NEON_DATABASE_URL（Neon の接続文字列）
 name: Neon import bills
@@ -11,13 +14,13 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: "登録する内容（trial=議案3件 / all=議案11件すべて / custom=下の欄で指定 / articles=議会だより記事）"
+        description: "登録する内容（all=議会だより一括＝議案11件＋記事 / trial=議案3件 / custom=下の欄で指定 / articles=記事だけ）"
         required: true
         type: choice
-        default: "trial"
+        default: "all"
         options:
-          - trial
           - all
+          - trial
           - custom
           - articles
       custom_slugs:
@@ -59,10 +62,6 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: 議会だより記事を登録する
-        if: ${{ inputs.target == 'articles' }}
-        run: pnpm import-articles
-
       - name: 議案を登録する
         if: ${{ inputs.target != 'articles' }}
         run: |
@@ -76,3 +75,8 @@ jobs:
             exit 1
           fi
           pnpm import-bills
+
+      # 議案のあとに記事を登録する（all のときだけ。記事は会期を使うので、議案が先）
+      - name: 議会だより記事を登録する
+        if: ${{ inputs.target == 'all' || inputs.target == 'articles' }}
+        run: pnpm import-articles

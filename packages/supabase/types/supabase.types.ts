@@ -97,6 +97,7 @@ export type Database = {
         Row: {
           bill_id: string
           content: string
+          content_edited_at: string | null
           created_at: string
           difficulty_level: Database["public"]["Enums"]["difficulty_level_enum"]
           id: string
@@ -107,6 +108,7 @@ export type Database = {
         Insert: {
           bill_id: string
           content: string
+          content_edited_at?: string | null
           created_at?: string
           difficulty_level: Database["public"]["Enums"]["difficulty_level_enum"]
           id?: string
@@ -117,6 +119,7 @@ export type Database = {
         Update: {
           bill_id?: string
           content?: string
+          content_edited_at?: string | null
           created_at?: string
           difficulty_level?: Database["public"]["Enums"]["difficulty_level_enum"]
           id?: string
@@ -1086,10 +1089,12 @@ export type Database = {
       session_articles: {
         Row: {
           content: string
+          content_edited_at: string | null
           created_at: string
           diet_session_id: string
           id: string
           is_featured: boolean
+          is_review_completed: boolean
           kind: string
           publish_status: string
           simple_content: string | null
@@ -1102,10 +1107,12 @@ export type Database = {
         }
         Insert: {
           content: string
+          content_edited_at?: string | null
           created_at?: string
           diet_session_id: string
           id?: string
           is_featured?: boolean
+          is_review_completed?: boolean
           kind?: string
           publish_status?: string
           simple_content?: string | null
@@ -1118,10 +1125,12 @@ export type Database = {
         }
         Update: {
           content?: string
+          content_edited_at?: string | null
           created_at?: string
           diet_session_id?: string
           id?: string
           is_featured?: boolean
+          is_review_completed?: boolean
           kind?: string
           publish_status?: string
           simple_content?: string | null

@@ -15,6 +15,10 @@ export type SessionArticle = {
   simple_content: string | null;
   source_pages: string | null;
   sort_order: number;
+  /** 「内容を確認しました」のチェック。取り込みで上書きされると外れる */
+  is_review_completed: boolean;
+  /** 管理画面で文章を直した日時。直していなければ null（取り込みで上書きされる） */
+  content_edited_at: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -30,4 +34,5 @@ export type SessionArticleInput = {
   simple_content: string;
   source_pages: string;
   sort_order: number;
+  is_review_completed: boolean;
 };

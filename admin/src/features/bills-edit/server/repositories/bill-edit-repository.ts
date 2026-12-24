@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { BillVideoKind } from "@mirai-gikai/shared/bill-videos/kinds";
+import { hasTextChanged } from "@mirai-gikai/shared/import-policy/decide-import-action";
 import { createAdminClient } from "@mirai-gikai/supabase";
 import { BILL_THUMBNAILS_BUCKET } from "../../shared/constants";
 import type { BillInsert } from "../../shared/types";
@@ -121,6 +122,25 @@ export async function upsertBillContent(params: {
   content: string;
 }) {
   const supabase = createAdminClient();
+
+  // 文章が変わったときだけ「直した日時」を記録する（保存しただけでは記録しない）。
+  // 記録があると、議会だよりの取り込みで上書きされない。
+  const { data: current, error: currentError } = await supabase
+    .from("bill_contents")
+    .select("title, summary, content")
+    .eq("bill_id", params.billId)
+    .eq("difficulty_level", params.difficultyLevel)
+    .maybeSingle();
+  if (currentError) {
+    throw new Error(
+      `Failed to fetch bill content (${params.difficultyLevel}): ${currentError.message}`
+    );
+  }
+  const now = new Date().toISOString();
+  const edited =
+    !current ||
+    hasTextChanged(current, params, ["title", "summary", "content"]);
+
   const { error } = await supabase.from("bill_contents").upsert(
     {
       bill_id: params.billId,
@@ -128,7 +148,8 @@ export async function upsertBillContent(params: {
       title: params.title,
       summary: params.summary,
       content: params.content,
-      updated_at: new Date().toISOString(),
+      ...(edited ? { content_edited_at: now } : {}),
+      updated_at: now,
     },
     {
       onConflict: "bill_id,difficulty_level",

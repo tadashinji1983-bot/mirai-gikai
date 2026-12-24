@@ -39,6 +39,7 @@ function toFields(input: SessionArticleInput) {
     simple_content: trimOrNull(input.simple_content),
     source_pages: trimOrNull(input.source_pages),
     sort_order: input.sort_order,
+    is_review_completed: input.is_review_completed,
   };
 }
 

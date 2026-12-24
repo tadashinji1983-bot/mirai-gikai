@@ -1,5 +1,6 @@
 import "server-only";
 
+import { hasTextChanged } from "@mirai-gikai/shared/import-policy/decide-import-action";
 import { createAdminClient } from "@mirai-gikai/supabase";
 import type { ArticlePublishStatus, SessionArticle } from "../../shared/types";
 
@@ -13,7 +14,18 @@ type ArticleFields = {
   simple_content: string | null;
   source_pages: string | null;
   sort_order: number;
+  is_review_completed: boolean;
 };
+
+/** 直したかどうかを見る、文章の項目 */
+const TEXT_KEYS = [
+  "kind",
+  "title",
+  "summary",
+  "content",
+  "simple_content",
+  "source_pages",
+] as const;
 
 export async function findArticlesByDietSessionId(
   dietSessionId: string
@@ -48,9 +60,27 @@ export async function createArticleRecord(
 
 export async function updateArticleRecord(id: string, fields: ArticleFields) {
   const supabase = createAdminClient();
+
+  // 文章が変わったときだけ「直した日時」を記録する（保存しただけでは記録しない）。
+  // 記録があると、議会だよりの取り込みで上書きされない。
+  const { data: current, error: currentError } = await supabase
+    .from("session_articles")
+    .select("kind, title, summary, content, simple_content, source_pages")
+    .eq("id", id)
+    .single();
+  if (currentError) {
+    throw new Error(`記事の更新に失敗しました: ${currentError.message}`);
+  }
+  const now = new Date().toISOString();
+  const edited = hasTextChanged(current, fields, TEXT_KEYS);
+
   const { error } = await supabase
     .from("session_articles")
-    .update({ ...fields, updated_at: new Date().toISOString() })
+    .update({
+      ...fields,
+      ...(edited ? { content_edited_at: now } : {}),
+      updated_at: now,
+    })
     .eq("id", id);
 
   if (error) {

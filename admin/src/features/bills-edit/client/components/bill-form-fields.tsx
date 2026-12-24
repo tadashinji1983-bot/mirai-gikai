@@ -265,6 +265,27 @@ export function BillFormFields({
         )}
       />
 
+      <FormField
+        control={control}
+        name="is_review_completed"
+        render={({ field }) => (
+          <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+            <FormControl>
+              <Checkbox
+                checked={field.value}
+                onCheckedChange={field.onChange}
+              />
+            </FormControl>
+            <div className="space-y-1 leading-none">
+              <FormLabel>内容を確認しました</FormLabel>
+              <FormDescription>
+                確認の目印です。オフのあいだは、公開サイトの議案に「確認中」の表示が出ます。議会だよりの取り込みで、この議案の説明文が新しい内容に上書きされると、チェックは外れます（説明文を直して保存した議案は、上書きされません）。
+              </FormDescription>
+            </div>
+          </FormItem>
+        )}
+      />
+
       <details className="rounded-md border bg-gray-50 p-4">
         <summary className="cursor-pointer text-sm font-medium">
           詳細設定（ふだんは変更しなくて大丈夫です）
@@ -407,27 +428,6 @@ export function BillFormFields({
                   コンテンツ同期用の識別子です（最大200文字）
                 </FormDescription>
                 <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={control}
-            name="is_review_completed"
-            render={({ field }) => (
-              <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
-                <FormControl>
-                  <Checkbox
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
-                  />
-                </FormControl>
-                <div className="space-y-1 leading-none">
-                  <FormLabel>記事レビュー完了</FormLabel>
-                  <FormDescription>
-                    未完了の場合、記事にレビュー中バナーが表示されます
-                  </FormDescription>
-                </div>
               </FormItem>
             )}
           />

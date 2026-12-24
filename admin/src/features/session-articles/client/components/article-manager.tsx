@@ -50,6 +50,7 @@ const emptyForm = (sortOrder: number): SessionArticleInput => ({
   simple_content: "",
   source_pages: "",
   sort_order: sortOrder,
+  is_review_completed: false,
 });
 
 const toForm = (a: SessionArticle): SessionArticleInput => ({
@@ -62,6 +63,7 @@ const toForm = (a: SessionArticle): SessionArticleInput => ({
   simple_content: a.simple_content ?? "",
   source_pages: a.source_pages ?? "",
   sort_order: a.sort_order,
+  is_review_completed: a.is_review_completed,
 });
 
 export function ArticleManager({ dietSessionId, articles }: Props) {
@@ -223,6 +225,26 @@ export function ArticleManager({ dietSessionId, articles }: Props) {
             </TabsContent>
           </Tabs>
 
+          <label
+            className="flex items-start gap-2 rounded-md border bg-white p-3 text-sm"
+            htmlFor="art-reviewed"
+          >
+            <input
+              id="art-reviewed"
+              type="checkbox"
+              className="mt-1"
+              checked={form.is_review_completed}
+              onChange={(e) => set("is_review_completed", e.target.checked)}
+              disabled={isSubmitting}
+            />
+            <span>
+              <span className="font-medium">内容を確認しました</span>
+              <span className="block text-xs text-gray-500">
+                確認の目印です。議会だよりの取り込みで、この記事が新しい内容に上書きされると、チェックは外れます（文章を直して保存した記事は、上書きされません）。
+              </span>
+            </span>
+          </label>
+
           <details className="rounded-md border bg-gray-50 p-3 text-sm">
             <summary className="cursor-pointer font-medium">
               公開・種類などの設定
@@ -353,6 +375,20 @@ export function ArticleManager({ dietSessionId, articles }: Props) {
                     {article.title}
                   </div>
                   <div className="text-xs text-gray-500">
+                    <span
+                      className={
+                        article.is_review_completed
+                          ? "mr-2 rounded bg-green-100 px-1.5 py-0.5 text-green-800"
+                          : "mr-2 rounded bg-gray-100 px-1.5 py-0.5 text-gray-600"
+                      }
+                    >
+                      {article.is_review_completed ? "確認済み" : "未確認"}
+                    </span>
+                    {article.content_edited_at && (
+                      <span className="mr-2 rounded bg-blue-100 px-1.5 py-0.5 text-blue-800">
+                        直した記事
+                      </span>
+                    )}
                     {getArticleKindLabel(article.kind)}
                     {article.source_pages && ` ／ ${article.source_pages}`}
                   </div>

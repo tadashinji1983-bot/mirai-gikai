@@ -8,6 +8,10 @@
     "test:watch": "vitest"
   },
   "exports": {
+    "./import-policy/decide-import-action": {
+      "types": "./src/import-policy/decide-import-action.ts",
+      "default": "./src/import-policy/decide-import-action.ts"
+    },
     "./bill-votes/votes": {
       "types": "./src/bill-votes/votes.ts",
       "default": "./src/bill-votes/votes.ts"

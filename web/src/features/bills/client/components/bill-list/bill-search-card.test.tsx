@@ -83,14 +83,12 @@ describe("BillSearchCard", () => {
   });
 
   // staging で多くの議案がサムネイル未設定だった。無い側も崩れずに出る必要がある。
-  it("サムネイルが未設定なら、既定の画像を出す", () => {
+  it("サムネイルが未設定なら画像を出さない", () => {
     const { container } = render(
       <BillSearchCard bill={createMockBill({ thumbnail_url: null })} />
     );
 
-    expect(
-      container.querySelector('img[alt=""]')?.getAttribute("src")
-    ).toContain(encodeURIComponent("/img/default-bill-thumbnail.png"));
+    expect(container.querySelector('img[alt=""]')).not.toBeInTheDocument();
   });
 
   it("提出日があるときだけ日付を出す", () => {

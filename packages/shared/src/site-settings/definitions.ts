@@ -11,6 +11,8 @@ export const SITE_SETTING_KEYS = [
   "operator_name",
   "operator_contact",
   "operator_notice",
+  "content_notice",
+  "disclaimer",
   "report_url",
   "dayori_url",
 ] as const;
@@ -99,6 +101,28 @@ export const SITE_SETTING_DEFINITIONS: readonly SiteSettingDefinition[] = [
     allowEmpty: false,
     defaultValue:
       "このサイトは個人で運営している非公式のものです。中山町・中山町議会事務局は運営に関わっていません。このサイトの内容や使い方について、議会事務局や町役場へ問い合わせないでください。お問い合わせは、上記の運営者までお願いします。",
+    maxLength: 1000,
+  },
+  {
+    key: "content_notice",
+    label: "「掲載コンテンツについて」の説明文",
+    description:
+      "議案ページとトップの下部にある、掲載内容の説明です。改行はそのまま反映されます。",
+    kind: "textarea",
+    allowEmpty: false,
+    defaultValue:
+      "掲載されている議案情報は、中山町議会に提出された議案などの公開情報を基に、運営者がAIを活用しながら背景情報を整理したものです。\n「AI自動生成版」の記事は、AIが作成した解説を人によるレビューを経ずに掲載しています。",
+    maxLength: 1000,
+  },
+  {
+    key: "disclaimer",
+    label: "「免責事項」の説明文",
+    description:
+      "議案ページとトップの下部にある、免責事項です。改行はそのまま反映されます。",
+    kind: "textarea",
+    allowEmpty: false,
+    defaultValue:
+      "本サイトで公開する情報は、可能な限り正確かつ最新の情報を反映するよう努めていますが、その正確性・完全性・即時性について保証するものではありません。また、AIチャットは不正確または誤解を招く回答を生成する可能性があります。正確な情報は、公式文書や一次資料をご確認ください。",
     maxLength: 1000,
   },
   {

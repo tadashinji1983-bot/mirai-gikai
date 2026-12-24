@@ -9,7 +9,7 @@ const defaults: BillsListParams = {
   query: "",
   status: "all",
   tagId: null,
-  sort: "new",
+  sort: "manual",
   interviewOnly: false,
 };
 
@@ -43,7 +43,7 @@ describe("parseBillsListParams", () => {
       sort: "popular",
     });
     expect(parsed.status).toBe("all");
-    expect(parsed.sort).toBe("new");
+    expect(parsed.sort).toBe("manual");
   });
 
   it("配列で来たら先頭を採る", () => {
@@ -75,9 +75,9 @@ describe("buildBillsListQuery", () => {
   });
 
   it("既定値はURLに出さない", () => {
-    expect(buildBillsListQuery(defaults, { status: "all", sort: "new" })).toBe(
-      ""
-    );
+    expect(
+      buildBillsListQuery(defaults, { status: "all", sort: "manual" })
+    ).toBe("");
   });
 
   it("差し替えた値だけ載せる", () => {

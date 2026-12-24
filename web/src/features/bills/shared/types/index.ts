@@ -5,7 +5,11 @@ export type Bill = Database["public"]["Tables"]["bills"]["Row"];
 export type BillInsert = Database["public"]["Tables"]["bills"]["Insert"];
 export type BillUpdate = Database["public"]["Tables"]["bills"]["Update"];
 
-export type BillContent = Database["public"]["Tables"]["bill_contents"]["Row"];
+// content_edited_at は管理画面・取り込み用の項目なので、公開側では扱わない
+export type BillContent = Omit<
+  Database["public"]["Tables"]["bill_contents"]["Row"],
+  "content_edited_at"
+>;
 export type BillContentInsert =
   Database["public"]["Tables"]["bill_contents"]["Insert"];
 export type BillContentUpdate =

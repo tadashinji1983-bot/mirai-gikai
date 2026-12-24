@@ -12,6 +12,7 @@ const valid: SessionArticleInput = {
   simple_content: "",
   source_pages: "P20",
   sort_order: 10,
+  is_review_completed: false,
 };
 
 describe("validateArticleInput", () => {

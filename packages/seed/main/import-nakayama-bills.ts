@@ -7,10 +7,16 @@
  * - 何度実行しても安全（スラッグで上書き）
  * - 新しく登録する議案は「非公開（draft）」。すでにある議案は、公開状態を変えない
  * - 表示中の会期がまだ無いときだけ、いちばん新しい会期を「表示中」にする
- * - 議案の解説文（bill_contents）は、実行のたびに、この議案データの内容で置き換える
- *   （管理画面で手直しした解説文も、再実行すると元に戻る）
+ * - 議案の解説文（bill_contents）は、簡単な説明・詳しい説明を別々に判断する
+ *     ・まだ無い → 入れる
+ *     ・管理画面で直した（content_edited_at がある） → そのまま残す
+ *     ・直していない → 新しい内容で上書きし、その議案の確認チェックを外す
  */
 import { parseVoteMarks } from "@mirai-gikai/shared/bill-votes/votes";
+import {
+  decideImportAction,
+  hasTextChanged,
+} from "@mirai-gikai/shared/import-policy/decide-import-action";
 import { createAdminClient } from "@mirai-gikai/supabase";
 import { closePgPool } from "@mirai-gikai/supabase/credentials";
 import { type BillData, bills, sessions } from "../nakayama/bills-data";
@@ -249,27 +255,80 @@ async function main() {
       }
     }
 
-    // 3. 解説文（置き換え）
+    // 3. 解説文（簡単／詳しいを別々に判断する）
+    //    - まだ無い            → 入れる
+    //    - 管理画面で直した     → そのまま残す
+    //    - 直していない         → 新しい内容で上書きし、確認チェックを外す
     const billIds = [...billIdBySlug.values()];
-    const { error: deleteError } = await supabase
-      .from("bill_contents")
-      .delete()
-      .in("bill_id", billIds);
-    if (deleteError) throw deleteError;
-
-    const contentRows = targets.flatMap((b) =>
-      b.contents.map((c) => ({
-        bill_id: billIdBySlug.get(b.slug) as string,
-        difficulty_level: c.difficulty_level,
-        title: c.title,
-        summary: c.summary,
-        content: c.content,
-      }))
+    const { data: existingContents, error: existingContentsError } =
+      await supabase
+        .from("bill_contents")
+        .select("bill_id, difficulty_level, title, summary, content, content_edited_at")
+        .in("bill_id", billIds);
+    if (existingContentsError) throw existingContentsError;
+    const existingContent = new Map(
+      (existingContents ?? []).map((r) => [
+        `${r.bill_id}/${r.difficulty_level}`,
+        {
+          content_edited_at: (r.content_edited_at as string | null) ?? null,
+          title: r.title as string,
+          summary: r.summary as string,
+          content: r.content as string,
+        },
+      ])
     );
-    const { error: contentError } = await supabase
-      .from("bill_contents")
-      .insert(contentRows);
-    if (contentError) throw contentError;
+
+    const overwrittenSlugs = new Set<string>();
+    const keptNotes: string[] = [];
+    for (const b of targets) {
+      const billId = billIdBySlug.get(b.slug) as string;
+      for (const c of b.contents) {
+        const have = existingContent.get(`${billId}/${c.difficulty_level}`);
+        const text = {
+          title: c.title,
+          summary: c.summary,
+          content: c.content,
+        };
+        const action = decideImportAction(have);
+        // 直していなくても、新しい内容と同じなら何もしない（確認チェックも外さない）
+        if (
+          action === "overwrite" &&
+          have &&
+          !hasTextChanged(have, text, ["title", "summary", "content"])
+        ) {
+          continue;
+        }
+        if (action === "insert") {
+          const { error } = await supabase.from("bill_contents").insert({
+            bill_id: billId,
+            difficulty_level: c.difficulty_level,
+            ...text,
+          });
+          if (error) throw error;
+        } else if (action === "overwrite") {
+          const { error } = await supabase
+            .from("bill_contents")
+            .update({ ...text, content_edited_at: null })
+            .eq("bill_id", billId)
+            .eq("difficulty_level", c.difficulty_level);
+          if (error) throw error;
+          overwrittenSlugs.add(b.slug);
+        } else {
+          keptNotes.push(
+            `${b.slug}（${c.difficulty_level === "normal" ? "簡単な説明" : "詳しい説明"}）`
+          );
+        }
+      }
+    }
+
+    // 上書きした議案は、まだ人が読んでいないので、確認チェックを外す
+    for (const slug of overwrittenSlugs) {
+      const { error } = await supabase
+        .from("bills")
+        .update({ is_review_completed: false })
+        .eq("id", billIdBySlug.get(slug) as string);
+      if (error) throw error;
+    }
 
     const created = targets.filter((b) => !existingIdBySlug.has(b.slug));
     console.log(
@@ -278,6 +337,16 @@ async function main() {
       } 件）`
     );
     for (const b of targets) console.log(`   - ${b.slug}: ${b.name}`);
+    console.log(
+      `   上書きした議案（確認チェックを外しました）: ${
+        overwrittenSlugs.size > 0 ? [...overwrittenSlugs].join(", ") : "なし"
+      }`
+    );
+    console.log(
+      `   あなたが直したので残した説明文: ${
+        keptNotes.length > 0 ? keptNotes.join(", ") : "なし"
+      }`
+    );
   } finally {
     await closePgPool();
   }

@@ -3,12 +3,18 @@
  *
  *   DATABASE_URL="postgresql://…" pnpm import-articles
  *
- * - 何度実行しても安全。すでにある記事（スラッグが同じもの）の本文などには触らない
- *   （管理画面で直した記事や、管理画面で追加・削除した記事は、そのまま残る）
- * - まだ無い記事だけを追加する
- * - すでにある記事は、「簡単な説明」が空のときだけ、データの内容を入れる
+ * - 何度実行しても安全
+ * - まだ無い記事（スラッグが無いもの）は、追加する
+ * - すでにある記事は、1件ごとに判断する
+ *   ・管理画面で文章を直した（content_edited_at がある） → そのまま残す
+ *   ・直していない → 新しい内容で上書きし、確認チェックを外す
+ *   （公開状態・注目・並び順は、どちらの場合も変えない）
  * - 先に議案の登録（pnpm import-bills）で、会期ができている必要がある
  */
+import {
+  decideImportAction,
+  hasTextChanged,
+} from "@mirai-gikai/shared/import-policy/decide-import-action";
 import { createAdminClient } from "@mirai-gikai/supabase";
 import { closePgPool } from "@mirai-gikai/supabase/credentials";
 import { articles } from "../nakayama/articles-data";
@@ -52,32 +58,74 @@ async function main() {
 
       const { data: existing, error: existingError } = await supabase
         .from("session_articles")
-        .select("slug, simple_content")
+        .select(
+          "slug, kind, title, summary, content, simple_content, source_pages, content_edited_at"
+        )
         .eq("diet_session_id", session.id);
       if (existingError) throw existingError;
-      const existingSlugs = new Set((existing ?? []).map((r) => r.slug));
+      const existingBySlug = new Map(
+        (existing ?? []).map((r) => [
+          r.slug as string,
+          r as {
+            kind: string;
+            title: string;
+            summary: string | null;
+            content: string;
+            simple_content: string | null;
+            source_pages: string | null;
+            content_edited_at: string | null;
+          },
+        ])
+      );
 
-      // すでにある記事でも、「簡単な説明」がまだ空のものだけ、データの内容を入れる
-      // （管理画面で書いた簡単な説明は上書きしない）
-      let filled = 0;
-      for (const row of existing ?? []) {
-        if (row.simple_content?.trim()) continue;
-        const data = articles.find(
-          (a) => a.sessionSlug === sessionSlug && a.slug === row.slug
-        );
-        if (!data?.simple_content) continue;
-        const { error: updateError } = await supabase
-          .from("session_articles")
-          .update({ simple_content: data.simple_content })
-          .eq("diet_session_id", session.id)
-          .eq("slug", row.slug);
-        if (updateError) throw updateError;
-        filled++;
+      // すでにある記事: 直していないものだけ、新しい内容で上書きする
+      const overwritten: string[] = [];
+      const kept: string[] = [];
+      for (const data of articles) {
+        if (data.sessionSlug !== sessionSlug) continue;
+        const have = existingBySlug.get(data.slug);
+        const action = decideImportAction(have);
+        // 直していなくても、新しい内容と同じなら何もしない（確認チェックも外さない）
+        if (
+          action === "overwrite" &&
+          have &&
+          !hasTextChanged(have, data, [
+            "kind",
+            "title",
+            "summary",
+            "content",
+            "simple_content",
+            "source_pages",
+          ])
+        ) {
+          continue;
+        }
+        if (action === "keep") {
+          kept.push(data.slug);
+        } else if (action === "overwrite") {
+          const { error: updateError } = await supabase
+            .from("session_articles")
+            .update({
+              kind: data.kind,
+              title: data.title,
+              summary: data.summary ?? null,
+              content: data.content,
+              simple_content: data.simple_content ?? null,
+              source_pages: data.source_pages ?? null,
+              content_edited_at: null,
+              is_review_completed: false,
+              updated_at: new Date().toISOString(),
+            })
+            .eq("diet_session_id", session.id)
+            .eq("slug", data.slug);
+          if (updateError) throw updateError;
+          overwritten.push(data.slug);
+        }
       }
 
       const rows = articles
         .filter(
-          (a) => a.sessionSlug === sessionSlug && !existingSlugs.has(a.slug)
+          (a) => a.sessionSlug === sessionSlug && !existingBySlug.has(a.slug)
         )
         .map(({ sessionSlug: _s, ...a }) => ({
           ...a,
@@ -90,7 +138,10 @@ async function main() {
         if (insertError) throw insertError;
       }
 
-      console.log(`✅ ${sessionSlug}: 記事 ${rows.length} 件を追加しました（すでにある ${existingSlugs.size} 件は本文などはそのまま。簡単な説明を ${filled} 件に追加）`);
+      console.log(
+        `✅ ${sessionSlug}: 記事を追加 ${rows.length} 件／上書き ${overwritten.length} 件（確認チェックを外しました）／あなたが直したので残した ${kept.length} 件`
+      );
+      if (kept.length > 0) console.log(`   残した記事: ${kept.join(", ")}`);
     }
   } finally {
     await closePgPool();

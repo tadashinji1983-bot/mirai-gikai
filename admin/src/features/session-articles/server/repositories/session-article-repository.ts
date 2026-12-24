@@ -43,6 +43,22 @@ export async function findArticlesByDietSessionId(
   return (data ?? []) as SessionArticle[];
 }
 
+export async function findArticleById(
+  id: string
+): Promise<SessionArticle | null> {
+  const supabase = createAdminClient();
+  const { data, error } = await supabase
+    .from("session_articles")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`記事の取得に失敗しました: ${error.message}`);
+  }
+  return (data as SessionArticle | null) ?? null;
+}
+
 export async function createArticleRecord(
   dietSessionId: string,
   slug: string,

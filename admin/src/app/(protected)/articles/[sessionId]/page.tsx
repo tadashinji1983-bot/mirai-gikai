@@ -3,7 +3,7 @@ import { SessionSwitcher } from "@/features/diet-sessions/server/components/sess
 import { loadDietSessions } from "@/features/diet-sessions/server/loaders/load-diet-sessions";
 import { findDietSessionById } from "@/features/diet-sessions/server/repositories/diet-session-repository";
 import { formatSessionLabel } from "@/features/diet-sessions/shared/utils/format-session-label";
-import { ArticleManager } from "@/features/session-articles/client/components/article-manager";
+import { ArticleList } from "@/features/session-articles/client/components/article-list";
 import { loadSessionArticles } from "@/features/session-articles/server/loaders/load-session-articles";
 import { routes } from "@/lib/routes";
 
@@ -37,7 +37,7 @@ export default async function SessionArticlesPage({ params }: Props) {
       <p className="mb-8 text-sm text-gray-500">
         公開サイトの「議会だよりの記事」に載る記事です。保存すると、すぐに公開サイトへ反映されます。
       </p>
-      <ArticleManager dietSessionId={sessionId} articles={articles} />
+      <ArticleList dietSessionId={sessionId} articles={articles} />
     </div>
   );
 }

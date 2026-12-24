@@ -23,6 +23,9 @@ export const routes = {
   // ── 議会だより記事 ────────────────────────────────
   articles: () => "/articles" as const,
   articlesOfSession: (sessionId: string) => `/articles/${sessionId}` as const,
+  articleNew: (sessionId: string) => `/articles/${sessionId}/new` as const,
+  articleEdit: (sessionId: string, articleId: string) =>
+    `/articles/${sessionId}/${articleId}` as const,
 
   // ── 議案配下 ──────────────────────────────────────
   billEdit: (billId: string) => `/bills/${billId}/edit` as const,

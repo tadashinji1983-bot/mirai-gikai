@@ -1,10 +1,11 @@
 import Image from "next/image";
-import { EXTERNAL_LINKS } from "@/config/external-links";
+import { getSiteSettings } from "@/features/site-settings/server/loaders/get-site-settings";
 
-export function ReportProblemButton() {
+export async function ReportProblemButton() {
+  const { report_url: reportUrl } = await getSiteSettings();
   return (
     <a
-      href={EXTERNAL_LINKS.REPORT}
+      href={reportUrl}
       target="_blank"
       rel="noopener noreferrer"
       className="flex items-center justify-center gap-1.5 py-2 text-base font-bold"

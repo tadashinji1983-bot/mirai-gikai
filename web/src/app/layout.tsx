@@ -2,11 +2,11 @@ import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import NextTopLoader from "nextjs-toploader";
 import type { ReactNode } from "react";
-import { SITE_DESCRIPTION, SITE_NAME } from "@/config/site";
 import {
   BILLS_FEED_PATH,
   BILLS_FEED_TITLE,
 } from "@/features/bills/shared/utils/bill-rss-feed";
+import { getSiteSettings } from "@/features/site-settings/server/loaders/get-site-settings";
 import { env } from "@/lib/env";
 
 // フォントは next/font/google ではなく、ブラウザが Google Fonts から直接読み込む。
@@ -18,56 +18,58 @@ const GOOGLE_FONTS_URL =
 
 const isDev = process.env.NODE_ENV === "development";
 const isStaging = process.env.VERCEL_TARGET_ENV === "staging";
-const siteTitle = SITE_NAME;
-const siteDescription = SITE_DESCRIPTION;
-const siteName = SITE_NAME;
-const ogImage = {
-  url: "/ogp.jpg",
-  width: 1200,
-  height: 630,
-  alt: "みらい議会＠中山町のOGPイメージ",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { site_name: siteName, site_description: siteDescription } =
+    await getSiteSettings();
+  const siteTitle = siteName;
+  const ogImage = {
+    url: "/ogp.jpg",
+    width: 1200,
+    height: 630,
+    alt: `${siteName}のOGPイメージ`,
+  };
 
-export const metadata: Metadata = {
-  metadataBase: new URL(env.webUrl),
-  title: siteTitle,
-  description: siteDescription,
-  keywords: [siteName, "議案", "政治", "中山町", "町議会", "政策", "解説"],
-  icons: {
-    icon: isDev
-      ? "/icons/pwa/icon_dev_192_v3.png"
-      : isStaging
-        ? "/icons/pwa/icon_staging_192.png"
-        : "/icons/pwa/icon_android_192.png",
-    apple: isStaging
-      ? "/icons/pwa/icon_staging_ios.png"
-      : "/icons/pwa/icon_ios.png",
-  },
-  manifest: "/manifest.json",
-  openGraph: {
+  return {
+    metadataBase: new URL(env.webUrl),
     title: siteTitle,
     description: siteDescription,
-    images: [ogImage],
-    siteName,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: siteTitle,
-    description: siteDescription,
-    images: [ogImage.url],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
+    keywords: [siteName, "議案", "政治", "中山町", "町議会", "政策", "解説"],
+    icons: {
+      icon: isDev
+        ? "/icons/pwa/icon_dev_192_v3.png"
+        : isStaging
+          ? "/icons/pwa/icon_staging_192.png"
+          : "/icons/pwa/icon_android_192.png",
+      apple: isStaging
+        ? "/icons/pwa/icon_staging_ios.png"
+        : "/icons/pwa/icon_ios.png",
+    },
+    manifest: "/manifest.json",
+    openGraph: {
+      title: siteTitle,
+      description: siteDescription,
+      images: [ogImage],
+      siteName,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: siteTitle,
+      description: siteDescription,
+      images: [ogImage.url],
+    },
+    robots: {
       index: true,
       follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-video-preview": -1,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+      },
     },
-  },
-};
+  };
+}
 
 export const viewport: Viewport = {
   width: "device-width",

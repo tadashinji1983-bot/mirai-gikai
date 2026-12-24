@@ -11,6 +11,7 @@ const navigationLinks = [
   { href: routes.articles(), label: "記事管理" },
   { href: routes.dietSessions(), label: "会期管理" },
   { href: routes.tags(), label: "タグ管理" },
+  { href: routes.siteSettings(), label: "サイト設定" },
   // インタビュー(/interviews)・有識者(/experts)・全議案トピック分析(/user-topic-analysis)は、
   // 公開時点では使わないためヘッダーに出さない（URL直アクセスのみ。使うときは、ここに戻す）。
   { href: routes.admins(), label: "管理者" },

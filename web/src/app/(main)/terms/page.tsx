@@ -6,7 +6,7 @@ import {
   LegalParagraph,
   LegalSectionTitle,
 } from "@/components/layouts/legal-page-layout";
-import { OPERATOR, OPERATOR_NOTICE } from "@/config/operator";
+import { getSiteSettings } from "@/features/site-settings/server/loaders/get-site-settings";
 import { operatorLabel } from "@/lib/operator-label";
 
 export const metadata: Metadata = {
@@ -14,7 +14,8 @@ export const metadata: Metadata = {
   description: "みらい議会＠中山町の利用規約",
 };
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const settings = await getSiteSettings();
   return (
     <LegalPageLayout
       title="利用規約"
@@ -38,9 +39,9 @@ export default function TermsPage() {
               "本サービスは、山形県中山町の議会に提出された議案や、議会の活動を、わかりやすくお伝えする、非公式のサイトです。",
               "本サービスは、中山町、中山町議会、および政党チームみらいが運営するものではありません。",
               "掲載している内容は、「なかやま議会だより」などの公表資料をもとに、運営者がまとめ直したものです。出典は、各ページに記載しています。",
-              `運営者：${operatorLabel(OPERATOR.name)}`,
-              `お問い合わせ先：${operatorLabel(OPERATOR.contact)}`,
-              OPERATOR_NOTICE,
+              `運営者：${operatorLabel(settings.operator_name)}`,
+              `お問い合わせ先：${operatorLabel(settings.operator_contact)}`,
+              settings.operator_notice,
             ]}
           />
         </section>

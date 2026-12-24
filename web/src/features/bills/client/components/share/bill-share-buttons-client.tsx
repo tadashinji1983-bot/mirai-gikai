@@ -3,19 +3,21 @@
 import Image from "next/image";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { EXTERNAL_LINKS } from "@/config/external-links";
 import { BillShareModal } from "./bill-share-modal";
 
 interface BillShareButtonsClientProps {
   shareMessage: string;
   shareUrl: string;
   thumbnailUrl?: string | null;
+  /** 誤りの報告の送り先（フォームのURLか mailto:）。サイト設定で変更できる */
+  reportUrl: string;
 }
 
 export function BillShareButtonsClient({
   shareMessage,
   shareUrl,
   thumbnailUrl,
+  reportUrl,
 }: BillShareButtonsClientProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -28,7 +30,7 @@ export function BillShareButtonsClient({
   };
 
   const handleReport = () => {
-    window.open(EXTERNAL_LINKS.REPORT, "_blank");
+    window.open(reportUrl, "_blank");
   };
 
   return (

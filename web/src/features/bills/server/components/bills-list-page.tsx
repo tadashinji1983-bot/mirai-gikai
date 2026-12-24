@@ -15,9 +15,9 @@ import type { Route } from "next";
 import Link from "next/link";
 import { Container } from "@/components/layouts/container";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
-import { TOWN_GIKAI_DAYORI_URL } from "@/config/external-links";
 import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/get-difficulty-level";
 import { HomeChatClient } from "@/features/chat/client/components/home-chat-client";
+import { getSiteSettings } from "@/features/site-settings/server/loaders/get-site-settings";
 import { routes } from "@/lib/routes";
 import { BillSearchCard } from "../../client/components/bill-list/bill-search-card";
 import { BillsSortSelect } from "../../client/components/bill-list/bills-sort-select";
@@ -55,11 +55,14 @@ export async function BillsListPage({
   searchParams: BillsListSearchParams;
 }) {
   const params = parseBillsListParams(searchParams);
-  const [allBills, featuredTags, currentDifficulty] = await Promise.all([
-    getBillsWithReportCounts(),
-    getFeaturedTags(),
-    getDifficultyLevel(),
-  ]);
+  const [allBills, featuredTags, currentDifficulty, siteSettings] =
+    await Promise.all([
+      getBillsWithReportCounts(),
+      getFeaturedTags(),
+      getDifficultyLevel(),
+      getSiteSettings(),
+    ]);
+  const dayoriUrl = siteSettings.dayori_url;
 
   // タグ以外の絞り込みを先に適用し、そこからタグ絞り込みを派生させる。
   // 同じキーワード検索を2度走らせずに、タブとチップの母集合を作れる。
@@ -253,10 +256,10 @@ export async function BillsListPage({
         )}
 
         {/* 掲載外の議案は町公式サイトの議会だよりに送る */}
-        {TOWN_GIKAI_DAYORI_URL && (
+        {dayoriUrl && (
           <div className="mt-8 text-sm text-mirai-text-secondary">
             <Link
-              href={TOWN_GIKAI_DAYORI_URL as Route}
+              href={dayoriUrl as Route}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 hover:opacity-80"

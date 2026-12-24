@@ -9,6 +9,7 @@ export const WEB_CACHE_TAGS = {
   BILLS: "bills",
   DIET_SESSIONS: "diet-sessions",
   INTERVIEW_CONFIGS: "interview-configs",
+  SITE_SETTINGS: "site-settings",
   PUBLIC_INTERVIEW_REPORTS: "public-interview-reports",
 } as const;
 

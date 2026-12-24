@@ -3,7 +3,6 @@
  * 配列の順が、公開画面での並び順（web と admin で共有する）。
  */
 export const ARTICLE_KIND_LABELS = [
-  { kind: "vote", label: "採決状況" },
   { kind: "diary", label: "議会ダイアリー" },
   { kind: "general_question", label: "一般質問" },
   { kind: "petition", label: "請願・陳情" },

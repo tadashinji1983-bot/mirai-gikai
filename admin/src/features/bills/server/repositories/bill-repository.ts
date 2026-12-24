@@ -42,6 +42,42 @@ export async function findBillsWithDietSessions(
   return data;
 }
 
+/**
+ * 管理画面で文章を書き換えたことがある議案のIDを返す
+ * （やさしい版・詳しい版のどちらかに、書き換えの記録がある議案）。
+ */
+export async function findEditedBillIds(billIds: string[]): Promise<string[]> {
+  if (billIds.length === 0) return [];
+  const supabase = createAdminClient();
+  const { data, error } = await supabase
+    .from("bill_contents")
+    .select("bill_id")
+    .in("bill_id", billIds)
+    .not("content_edited_at", "is", null);
+
+  if (error) {
+    throw new Error(`Failed to fetch edited bill contents: ${error.message}`);
+  }
+  return (data ?? []).map((row) => row.bill_id as string);
+}
+
+export async function updateBillIsReviewCompleted(
+  billId: string,
+  isReviewCompleted: boolean
+) {
+  const supabase = createAdminClient();
+  const { error } = await supabase
+    .from("bills")
+    .update({ is_review_completed: isReviewCompleted })
+    .eq("id", billId);
+
+  if (error) {
+    throw new Error(
+      `Failed to update bill is_review_completed: ${error.message}`
+    );
+  }
+}
+
 export async function findBillById(billId: string) {
   const supabase = createAdminClient();
   const { data, error } = await supabase

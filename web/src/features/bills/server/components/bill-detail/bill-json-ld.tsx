@@ -7,7 +7,7 @@ import {
   buildBillJsonLd,
   serializeJsonLd,
 } from "../../../shared/utils/bill-seo";
-import { resolveBillShareImageUrl } from "../../../shared/utils/bill-share-image";
+import { getBillShareImageUrl } from "../../loaders/get-bill-share-image-url";
 
 interface BillJsonLdProps {
   bill: BillWithContent;
@@ -15,10 +15,10 @@ interface BillJsonLdProps {
 }
 
 /** 議案詳細ページの構造化データ。正式名称・通称を検索エンジンに明示する。 */
-export function BillJsonLd({ bill, level }: BillJsonLdProps) {
+export async function BillJsonLd({ bill, level }: BillJsonLdProps) {
   const jsonLd = buildBillJsonLd(bill, level, {
     url: new URL(billDetailPathFor(bill.id, level), env.webUrl).toString(),
-    imageUrl: resolveBillShareImageUrl(bill, env.webUrl),
+    imageUrl: await getBillShareImageUrl(bill),
   });
 
   return (

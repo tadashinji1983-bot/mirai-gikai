@@ -9,6 +9,8 @@ export type DietSession = {
   source_published_on: string | null;
   /** 傍聴案内。改行はそのまま表示する */
   visitor_guide: string | null;
+  /** 過去の議会ページ上部の画像URL。null なら会期名入りの画像を自動生成する */
+  hero_image_url: string | null;
   start_date: string;
   end_date: string;
   is_active: boolean;

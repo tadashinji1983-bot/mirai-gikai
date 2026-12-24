@@ -2,6 +2,7 @@ import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import NextTopLoader from "nextjs-toploader";
 import type { ReactNode } from "react";
+import { SITE_DESCRIPTION, SITE_NAME } from "@/config/site";
 import {
   BILLS_FEED_PATH,
   BILLS_FEED_TITLE,
@@ -17,10 +18,9 @@ const GOOGLE_FONTS_URL =
 
 const isDev = process.env.NODE_ENV === "development";
 const isStaging = process.env.VERCEL_TARGET_ENV === "staging";
-const siteTitle = "みらい議会＠中山町";
-const siteDescription =
-  "中山町議会で今どんな議案が検討されているか、わかりやすく伝えるプラットフォーム";
-const siteName = "みらい議会＠中山町";
+const siteTitle = SITE_NAME;
+const siteDescription = SITE_DESCRIPTION;
+const siteName = SITE_NAME;
 const ogImage = {
   url: "/ogp.jpg",
   width: 1200,

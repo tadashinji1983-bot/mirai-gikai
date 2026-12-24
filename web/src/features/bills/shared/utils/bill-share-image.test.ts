@@ -39,4 +39,24 @@ describe("resolveBillShareImageUrl", () => {
       "https://example.com/ogp.jpg"
     );
   });
+
+  it("画像が無く号数が分かるときは、号数入りの画像を返す", () => {
+    expect(
+      resolveBillShareImageUrl(
+        { share_thumbnail_url: null, thumbnail_url: null },
+        WEB_URL,
+        40
+      )
+    ).toBe("https://example.com/api/og/issue?n=40");
+  });
+
+  it("議案の画像があれば、号数が分かっても議案の画像を優先する", () => {
+    expect(
+      resolveBillShareImageUrl(
+        { share_thumbnail_url: "https://img/share.jpg", thumbnail_url: null },
+        WEB_URL,
+        40
+      )
+    ).toBe("https://img/share.jpg");
+  });
 });

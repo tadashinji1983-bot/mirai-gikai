@@ -70,6 +70,28 @@ export async function findDietSessionBySlug(
 }
 
 /**
+ * IDで国会会期を取得
+ */
+export async function findDietSessionById(
+  id: string
+): Promise<DietSession | null> {
+  const supabase = createAdminClient();
+
+  const { data, error } = await supabase
+    .from("diet_sessions")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Failed to fetch diet session by id:", error);
+    return null;
+  }
+
+  return data;
+}
+
+/**
  * 指定日より前の直近の国会会期を取得
  */
 export async function findPreviousDietSession(

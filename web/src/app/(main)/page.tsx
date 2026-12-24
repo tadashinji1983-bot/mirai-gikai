@@ -1,7 +1,9 @@
+import type { Metadata } from "next";
 import { Container } from "@/components/layouts/container";
 import { About } from "@/components/top/about";
 import { ComingSoonSection } from "@/components/top/coming-soon-section";
 import { CHAT_ENABLED } from "@/config/features";
+import { SITE_DESCRIPTION, SITE_NAME } from "@/config/site";
 import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/get-difficulty-level";
 import { BillDisclaimer } from "@/features/bills/client/components/bill-detail/bill-disclaimer";
 import { BillSearchOverlay } from "@/features/bills/client/components/bill-search-overlay";
@@ -20,12 +22,52 @@ import { pickHomeSections } from "@/features/bills/shared/utils/pick-home-sectio
 import { HomeChatClient } from "@/features/chat/client/components/home-chat-client";
 import { TopSessionCard } from "@/features/diet-sessions/client/components/top-session-card";
 import { getActiveDietSession } from "@/features/diet-sessions/server/loaders/get-active-diet-session";
+import {
+  issueShareImagePath,
+  parseIssueNumber,
+} from "@/features/diet-sessions/shared/utils/issue-number";
 import { FeaturedArticlesSection } from "@/features/session-articles/server/components/featured-articles-section";
 import {
   countArticlesByDietSessionId,
   findFeaturedArticlesByDietSessionId,
 } from "@/features/session-articles/server/repositories/session-article-repository";
+import { env } from "@/lib/env";
 import { getJapanTime } from "@/lib/utils/date";
+
+/**
+ * トップページのSNS共有画像は、表示中の会期の議会だより号数入りにする。
+ * 号数が分からないときは、サイト共通の画像（layout の設定）のまま。
+ */
+export async function generateMetadata(): Promise<Metadata> {
+  const activeSession = await getActiveDietSession();
+  const path = issueShareImagePath(
+    parseIssueNumber(activeSession?.source_label)
+  );
+  if (!path) return {};
+
+  const image = new URL(path, env.webUrl).toString();
+  return {
+    openGraph: {
+      title: SITE_NAME,
+      description: SITE_DESCRIPTION,
+      siteName: SITE_NAME,
+      images: [
+        {
+          url: image,
+          width: 1200,
+          height: 630,
+          alt: `${SITE_NAME}のOGPイメージ`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: SITE_NAME,
+      description: SITE_DESCRIPTION,
+      images: [image],
+    },
+  };
+}
 
 /** カテゴリタブの「注目」から飛ばす先。 */
 const FEATURED_ANCHOR = "featured";

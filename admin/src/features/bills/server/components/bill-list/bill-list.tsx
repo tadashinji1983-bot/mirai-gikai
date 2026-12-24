@@ -18,12 +18,13 @@ import { FeaturedToggle } from "../../../client/components/bill-list/featured-to
 import { OrderButtons } from "../../../client/components/bill-list/order-buttons";
 import { PreviewButton } from "../../../client/components/bill-list/preview-button";
 import { PublishStatusBadge } from "../../../client/components/bill-list/publish-status-badge";
+import { ReviewCheckbox } from "../../../client/components/bill-list/review-checkbox";
 import { ViewButton } from "../../../client/components/bill-list/view-button";
 import { BILL_STATUS_CONFIG } from "../../../shared/constants/bill-config";
 import type {
+  BillListItem,
   BillSortConfig,
   BillStatus,
-  BillWithDietSession,
 } from "../../../shared/types";
 import { getBillStatusLabel } from "../../../shared/types";
 import { getBills } from "../../loaders/get-bills";
@@ -33,7 +34,7 @@ function StatusBadge({
   originatingHouse,
 }: {
   status: BillStatus;
-  originatingHouse: BillWithDietSession["originating_house"];
+  originatingHouse: BillListItem["originating_house"];
 }) {
   const config = BILL_STATUS_CONFIG[status];
   const Icon = config.icon;
@@ -98,13 +99,10 @@ export async function BillList({
               >
                 審議ステータス
               </SortableTableHead>
-              <SortableTableHead
-                field="submitted_date"
-                currentField={sortConfig.field}
-                currentOrder={sortConfig.order}
-              >
-                法案提出日
-              </SortableTableHead>
+              <TableHead className="w-[90px] text-center">確認済み</TableHead>
+              <TableHead className="w-[110px] text-center">
+                書き換え済み
+              </TableHead>
               {canReorder && <TableHead className="w-[90px]">並び順</TableHead>}
               <TableHead className="w-[50px]" />
             </TableRow>
@@ -135,7 +133,7 @@ function BillRow({
   bill,
   reorder,
 }: {
-  bill: BillWithDietSession;
+  bill: BillListItem;
   reorder: { isFirst: boolean; isLast: boolean } | null;
 }) {
   return (
@@ -173,12 +171,22 @@ function BillRow({
           originatingHouse={bill.originating_house}
         />
       </TableCell>
-      <TableCell className="text-gray-600">
-        {bill.submitted_date
-          ? new Date(bill.submitted_date).toLocaleDateString("ja-JP", {
-              timeZone: "Asia/Tokyo",
-            })
-          : "-"}
+      <TableCell className="text-center">
+        <ReviewCheckbox
+          billId={bill.id}
+          isReviewCompleted={bill.is_review_completed}
+        />
+      </TableCell>
+      <TableCell className="text-center">
+        <input
+          type="checkbox"
+          className="h-5 w-5"
+          checked={bill.hasEditedContent}
+          readOnly
+          disabled
+          aria-label="管理画面で文章を書き換えた"
+          title="管理画面で文章を書き換えると、自動でチェックが付きます（取り込みで上書きされません）"
+        />
       </TableCell>
       {reorder && (
         <TableCell>

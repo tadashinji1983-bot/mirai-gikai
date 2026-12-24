@@ -18,6 +18,11 @@ export type BillWithDietSession = Bill & {
   diet_sessions: { name: string } | null;
 };
 
+/** 一覧用: 管理画面で文章を書き換えたことがあるか（やさしい版・詳しい版のどちらか）を足したもの */
+export type BillListItem = BillWithDietSession & {
+  hasEditedContent: boolean;
+};
+
 import type { SortConfig } from "@/lib/sort";
 
 // ソート関連の型定義

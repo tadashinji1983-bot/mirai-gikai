@@ -8,6 +8,10 @@
     "test:watch": "vitest"
   },
   "exports": {
+    "./site-settings/definitions": {
+      "types": "./src/site-settings/definitions.ts",
+      "default": "./src/site-settings/definitions.ts"
+    },
     "./import-policy/decide-import-action": {
       "types": "./src/import-policy/decide-import-action.ts",
       "default": "./src/import-policy/decide-import-action.ts"

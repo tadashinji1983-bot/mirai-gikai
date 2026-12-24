@@ -1,19 +1,20 @@
 import { ExternalLink } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
-import { TOWN_GIKAI_DAYORI_URL } from "@/config/external-links";
 import type { ComingSoonBill } from "@/features/bills/shared/types";
+import { getSiteSettings } from "@/features/site-settings/server/loaders/get-site-settings";
 import { Card, CardContent } from "../ui/card";
 
 interface ComingSoonSectionProps {
   bills: ComingSoonBill[];
 }
 
-export function ComingSoonSection({ bills }: ComingSoonSectionProps) {
-  const dayoriLink = TOWN_GIKAI_DAYORI_URL && (
+export async function ComingSoonSection({ bills }: ComingSoonSectionProps) {
+  const { dayori_url: dayoriUrl } = await getSiteSettings();
+  const dayoriLink = dayoriUrl && (
     <div className="text-right text-sm text-mirai-text-secondary">
       <Link
-        href={TOWN_GIKAI_DAYORI_URL as Route}
+        href={dayoriUrl as Route}
         target="_blank"
         rel="noopener noreferrer"
         className="hover:opacity-80 inline-flex items-center gap-1"

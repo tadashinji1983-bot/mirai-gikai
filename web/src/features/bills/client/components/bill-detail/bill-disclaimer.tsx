@@ -1,18 +1,19 @@
-import { OPERATOR, OPERATOR_NOTICE } from "@/config/operator";
+import { getSiteSettings } from "@/features/site-settings/server/loaders/get-site-settings";
 
-export function BillDisclaimer() {
+export async function BillDisclaimer() {
+  const settings = await getSiteSettings();
   return (
     <div className="space-y-6 pt-4 pb-10">
       {/* 運営者・お問い合わせ先 */}
       <div className="space-y-3">
         <h3 className="text-sm font-bold text-black">運営者・お問い合わせ</h3>
         <p className="text-xs leading-relaxed text-mirai-text-note">
-          運営者：{OPERATOR.name}
+          運営者：{settings.operator_name}
           <br />
-          お問い合わせ先：{OPERATOR.contact}
+          お問い合わせ先：{settings.operator_contact}
         </p>
         <p className="text-xs leading-relaxed text-mirai-text-note">
-          {OPERATOR_NOTICE}
+          {settings.operator_notice}
         </p>
       </div>
 

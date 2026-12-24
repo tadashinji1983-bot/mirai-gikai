@@ -6,7 +6,7 @@ import {
   LegalParagraph,
   LegalSectionTitle,
 } from "@/components/layouts/legal-page-layout";
-import { OPERATOR, OPERATOR_NOTICE } from "@/config/operator";
+import { getSiteSettings } from "@/features/site-settings/server/loaders/get-site-settings";
 import { operatorLabel } from "@/lib/operator-label";
 
 export const metadata: Metadata = {
@@ -14,13 +14,14 @@ export const metadata: Metadata = {
   description: "みらい議会＠中山町のプライバシーポリシー",
 };
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const settings = await getSiteSettings();
   return (
     <LegalPageLayout
       className="bg-transparent pt-24 md:pt-12"
       title="プライバシーポリシー"
       enLabel="Privacy Policy"
-      description={`${operatorLabel(OPERATOR.name)}（以下「運営者」といいます）における、みらい議会＠中山町（以下「本サービス」といいます）の個人情報の取り扱いについてご説明します。`}
+      description={`${operatorLabel(settings.operator_name)}（以下「運営者」といいます）における、みらい議会＠中山町（以下「本サービス」といいます）の個人情報の取り扱いについてご説明します。`}
     >
       <Container className="space-y-8">
         <p className="text-sm text-mirai-text-muted">
@@ -101,8 +102,10 @@ export default function PrivacyPage() {
           <LegalParagraph>
             個人情報の確認・修正・削除のご相談や、掲載内容の誤りのご連絡は、下記までお願いします。
           </LegalParagraph>
-          <LegalParagraph>{operatorLabel(OPERATOR.contact)}</LegalParagraph>
-          <LegalParagraph>{OPERATOR_NOTICE}</LegalParagraph>
+          <LegalParagraph>
+            {operatorLabel(settings.operator_contact)}
+          </LegalParagraph>
+          <LegalParagraph>{settings.operator_notice}</LegalParagraph>
         </section>
       </Container>
     </LegalPageLayout>

@@ -3,7 +3,6 @@ import { Container } from "@/components/layouts/container";
 import { About } from "@/components/top/about";
 import { ComingSoonSection } from "@/components/top/coming-soon-section";
 import { CHAT_ENABLED } from "@/config/features";
-import { SITE_DESCRIPTION, SITE_NAME } from "@/config/site";
 import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/get-difficulty-level";
 import { BillDisclaimer } from "@/features/bills/client/components/bill-detail/bill-disclaimer";
 import { BillSearchOverlay } from "@/features/bills/client/components/bill-search-overlay";
@@ -31,6 +30,7 @@ import {
   countArticlesByDietSessionId,
   findFeaturedArticlesByDietSessionId,
 } from "@/features/session-articles/server/repositories/session-article-repository";
+import { getSiteSettings } from "@/features/site-settings/server/loaders/get-site-settings";
 import { env } from "@/lib/env";
 import { getJapanTime } from "@/lib/utils/date";
 
@@ -39,7 +39,12 @@ import { getJapanTime } from "@/lib/utils/date";
  * 号数が分からないときは、サイト共通の画像（layout の設定）のまま。
  */
 export async function generateMetadata(): Promise<Metadata> {
-  const activeSession = await getActiveDietSession();
+  const [activeSession, settings] = await Promise.all([
+    getActiveDietSession(),
+    getSiteSettings(),
+  ]);
+  const siteName = settings.site_name;
+  const siteDescription = settings.site_description;
   const path = issueShareImagePath(
     parseIssueNumber(activeSession?.source_label)
   );
@@ -48,22 +53,22 @@ export async function generateMetadata(): Promise<Metadata> {
   const image = new URL(path, env.webUrl).toString();
   return {
     openGraph: {
-      title: SITE_NAME,
-      description: SITE_DESCRIPTION,
-      siteName: SITE_NAME,
+      title: siteName,
+      description: siteDescription,
+      siteName: siteName,
       images: [
         {
           url: image,
           width: 1200,
           height: 630,
-          alt: `${SITE_NAME}のOGPイメージ`,
+          alt: `${siteName}のOGPイメージ`,
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
-      title: SITE_NAME,
-      description: SITE_DESCRIPTION,
+      title: siteName,
+      description: siteDescription,
       images: [image],
     },
   };

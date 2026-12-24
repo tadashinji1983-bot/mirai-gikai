@@ -11,6 +11,8 @@ export const routes = {
   home: () => "/" as const,
   terms: () => "/terms" as const,
   privacy: () => "/privacy" as const,
+  /** 画像の置き場所を確認するための一時ページ（公開前に削除） */
+  imageCheck: () => "/image-check" as const,
   developers: () => "/developers" as const,
   developersOpenDataApi: () => "/developers/open-data-api" as const,
   interviewDataTerms: () => "/developers/interview-data-terms" as const,

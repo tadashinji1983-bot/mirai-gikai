@@ -2,8 +2,6 @@ import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/layouts/container";
-import { DifficultySelector } from "@/features/bill-difficulty/client/components/difficulty-selector";
-import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/get-difficulty-level";
 import { getDietSessionBySlug } from "@/features/diet-sessions/server/loaders/get-diet-session-by-slug";
 import { formatSessionSourceNote } from "@/features/diet-sessions/shared/utils/session-source-note";
 import { SessionArticleList } from "@/features/session-articles/server/components/session-article-list";
@@ -36,10 +34,7 @@ export default async function DietSessionDayoriPage({ params }: Props) {
     notFound();
   }
 
-  const [articles, level] = await Promise.all([
-    findArticlesByDietSessionId(session.id),
-    getDifficultyLevel(),
-  ]);
+  const articles = await findArticlesByDietSessionId(session.id);
   const sourceNote = formatSessionSourceNote(session);
 
   return (
@@ -51,20 +46,11 @@ export default async function DietSessionDayoriPage({ params }: Props) {
             <p className="text-xs text-mirai-text-secondary">{sourceNote}</p>
           )}
           <p className="text-[13px] leading-relaxed text-mirai-text-secondary">
-            議会だよりの記事を、やさしい言葉でまとめています。見出しを押すと、記事が開きます。
+            議会だよりの記事を、やさしい言葉でまとめています。記事を選ぶと、その記事のページが開きます。
           </p>
         </header>
 
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-mirai-border bg-white px-4 py-3">
-          <span className="text-[13px] text-mirai-text-secondary">
-            {level === "hard"
-              ? "いまは、詳しい説明を表示しています。"
-              : "いまは、簡単な説明を表示しています。"}
-          </span>
-          <DifficultySelector currentLevel={level} />
-        </div>
-
-        <SessionArticleList articles={articles} level={level} />
+        <SessionArticleList sessionSlug={slug} articles={articles} />
 
         <nav className="flex items-center gap-2 text-[15px]">
           <Link href={routes.home()} className="text-black">

@@ -3,7 +3,6 @@ import type { Route } from "next";
 import Link from "next/link";
 import { routes } from "@/lib/routes";
 import type { SessionArticle } from "../../shared/types";
-import { articleAnchorId } from "../../shared/utils/article-anchor";
 
 type FeaturedArticlesSectionProps = {
   sessionSlug: string;
@@ -28,7 +27,7 @@ export function FeaturedArticlesSection({
           <li key={article.id}>
             <Link
               href={
-                `${routes.kokkaiSessionDayori(sessionSlug)}#${articleAnchorId(article.slug)}` as Route
+                routes.kokkaiSessionArticle(sessionSlug, article.slug) as Route
               }
               className="flex items-center gap-3 rounded-xl border border-mirai-border bg-white px-4 py-3 hover:opacity-80"
             >

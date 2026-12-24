@@ -23,6 +23,29 @@ export async function findArticlesByDietSessionId(
   return (data ?? []) as SessionArticle[];
 }
 
+/** 会期の公開中の記事を、記事のslugで1件取得する。見つからなければ null */
+export async function findPublishedArticleBySlug(
+  dietSessionId: string,
+  articleSlug: string
+): Promise<SessionArticle | null> {
+  const supabase = createAdminClient();
+
+  const { data, error } = await supabase
+    .from("session_articles")
+    .select("*")
+    .eq("diet_session_id", dietSessionId)
+    .eq("slug", articleSlug)
+    .eq("publish_status", "published")
+    .maybeSingle();
+
+  if (error) {
+    console.error("Failed to fetch session article:", error);
+    return null;
+  }
+
+  return (data as SessionArticle | null) ?? null;
+}
+
 /** 会期の公開中の「注目の記事」を、並び順で取得する */
 export async function findFeaturedArticlesByDietSessionId(
   dietSessionId: string

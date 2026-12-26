@@ -5,14 +5,17 @@ import { Header } from "@/components/header";
 import { AuthGate } from "@/components/layouts/auth-gate";
 import { Footer } from "@/components/layouts/footer/footer";
 import { MainLayout } from "@/components/layouts/main-layout";
+import { getSiteSettings } from "@/features/site-settings/server/loaders/get-site-settings";
 import { env } from "@/lib/env";
 import { RubyfulInitializer } from "@/lib/rubyful";
+import { RubyDictionaryApplier } from "@/lib/rubyful/ruby-dictionary-applier";
 
-export default function MainGroupLayout({
+export default async function MainGroupLayout({
   children,
 }: Readonly<{
   children: ReactNode;
 }>) {
+  const settings = await getSiteSettings();
   return (
     <>
       <SpeedInsights />
@@ -20,6 +23,7 @@ export default function MainGroupLayout({
         <GoogleAnalytics gaId={env.analytics.gaTrackingId} />
       )}
       <RubyfulInitializer />
+      <RubyDictionaryApplier dictionaryText={settings.ruby_dictionary ?? ""} />
       <AuthGate />
 
       <MainLayout>

@@ -3,6 +3,8 @@
  * 公開サイト（web）と管理画面（admin）の両方で使う。
  */
 
+import { parseRubyDictionary } from "./ruby-dictionary";
+
 export const SITE_SETTING_KEYS = [
   "site_name",
   "site_description",
@@ -15,6 +17,7 @@ export const SITE_SETTING_KEYS = [
   "disclaimer",
   "report_url",
   "dayori_url",
+  "ruby_dictionary",
 ] as const;
 
 export type SiteSettingKey = (typeof SITE_SETTING_KEYS)[number];
@@ -145,6 +148,16 @@ export const SITE_SETTING_DEFINITIONS: readonly SiteSettingDefinition[] = [
     defaultValue: "https://www.town.nakayama.yamagata.jp/soshiki/gikai/328.html",
     maxLength: 500,
   },
+  {
+    key: "ruby_dictionary",
+    label: "ふりがなの読み（自動のふりがなの間違いを直す）",
+    description:
+      "「言葉＝読み」を1行に1つ書きます（例：中山町＝なかやままち）。ふりがなモードで、ここに書いた言葉は、書いた読みで表示します。読みはひらがなで書きます。#で始まる行は、メモとして無視します。",
+    kind: "textarea",
+    allowEmpty: true,
+    defaultValue: "中山町＝なかやままち",
+    maxLength: 5000,
+  },
 ];
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = Object.fromEntries(
@@ -189,6 +202,13 @@ export function validateSiteSettingValue(
   }
   if (value.length > def.maxLength) {
     return `「${def.label}」は${def.maxLength}文字以内にしてください`;
+  }
+  if (key === "ruby_dictionary") {
+    const { errors } = parseRubyDictionary(value);
+    if (errors.length > 0) {
+      const first = errors[0];
+      return `「${def.label}」の${first.line}行目を確認してください（「言葉＝よみ」の形で、読みはひらがなで書きます）`;
+    }
   }
   if (def.kind === "url" && !/^(https:\/\/|mailto:)\S+$/.test(value)) {
     return `「${def.label}」は https:// か mailto: で始まる形式にしてください`;

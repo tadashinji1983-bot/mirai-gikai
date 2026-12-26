@@ -4,8 +4,10 @@ import {
   loadNotoSansJp,
   loadOgpLogoDataUrl,
 } from "@mirai-gikai/shared/og/assets";
+import { fitTitleFontSize } from "@mirai-gikai/shared/site-settings/site-name";
 import { ImageResponse } from "next/og";
 import { parseIssueNumberParam } from "@/features/diet-sessions/shared/utils/issue-number";
+import { getSiteSettings } from "@/features/site-settings/server/loaders/get-site-settings";
 
 // next.config の outputFileTracingIncludes と同じパスを指す
 const BASE_IMAGE_PATH = join(process.cwd(), "public/img/ogp-base.png");
@@ -22,10 +24,16 @@ export async function GET(request: Request) {
     return new Response("Bad request", { status: 400 });
   }
 
-  const [fontData, baseImage] = await Promise.all([
+  const [fontData, baseImage, { site_name: siteName }] = await Promise.all([
     loadNotoSansJp(800),
     loadOgpLogoDataUrl(BASE_IMAGE_PATH),
+    getSiteSettings(),
   ]);
+  const titleFontSize = fitTitleFontSize(siteName, {
+    maxFontSize: 84,
+    maxWidth: 1040,
+    letterSpacing: 4,
+  });
 
   return new ImageResponse(
     <div
@@ -54,12 +62,12 @@ export async function GET(request: Request) {
       <div
         style={{
           display: "flex",
-          fontSize: 84,
+          fontSize: titleFontSize,
           fontWeight: 800,
           letterSpacing: 4,
         }}
       >
-        みらい議会＠中山町
+        {siteName}
       </div>
       <div
         style={{

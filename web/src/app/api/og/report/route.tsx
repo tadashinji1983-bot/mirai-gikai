@@ -7,6 +7,7 @@ import {
 import { ImageResponse } from "next/og";
 import { getReportOgData } from "@/features/interview-report/server/loaders/get-report-og-data";
 import { truncateText } from "@/features/interview-report/shared/utils/truncate-text";
+import { getSiteSettings } from "@/features/site-settings/server/loaders/get-site-settings";
 
 // next.config の outputFileTracingIncludes と同じパスを指す
 const OGP_LOGO_PATH = join(
@@ -46,9 +47,10 @@ export async function GET(request: Request) {
     OG_BILL_NAME_MAX_LENGTH
   );
 
-  const [fontData, logoDataUrl] = await Promise.all([
+  const [fontData, logoDataUrl, { site_name: siteName }] = await Promise.all([
     loadNotoSansJp(800),
     loadOgpLogoDataUrl(OGP_LOGO_PATH),
+    getSiteSettings(),
   ]);
   const fontOptions = buildOgFontOptions(fontData, 800);
 
@@ -122,7 +124,7 @@ export async function GET(request: Request) {
           </div>
         </div>
 
-        {/* みらい議会バッジ */}
+        {/* サイト名バッジ */}
         <div
           style={{
             position: "absolute",
@@ -143,13 +145,13 @@ export async function GET(request: Request) {
         >
           <span
             style={{
-              fontSize: 28,
+              fontSize: 24,
               fontWeight: 800,
               color: "#1f2937",
               letterSpacing: "0.03em",
             }}
           >
-            みらい議会
+            {siteName}
           </span>
         </div>
 
@@ -157,7 +159,7 @@ export async function GET(request: Request) {
         {logoDataUrl && (
           // biome-ignore lint/performance/noImgElement: ignore
           <img
-            alt="みらい議会＠中山町ロゴ"
+            alt={`${siteName}ロゴ`}
             src={logoDataUrl}
             width={189}
             height={160}

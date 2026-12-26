@@ -14,9 +14,10 @@ import { HamburgerMenu } from "./hamburger-menu";
 
 interface HeaderClientProps {
   difficultyLevel: DifficultyLevelEnum;
+  siteName: string;
 }
 
-export function HeaderClient({ difficultyLevel }: HeaderClientProps) {
+export function HeaderClient({ difficultyLevel, siteName }: HeaderClientProps) {
   const pathname = usePathname();
   const showDifficultySelector = isMainPage(pathname);
   const showInterviewActions = isInterviewPage(pathname);
@@ -38,15 +39,10 @@ export function HeaderClient({ difficultyLevel }: HeaderClientProps) {
               className="flex items-center space-x-2"
               aria-label="ホーム"
             >
-              <Image
-                src="/img/logo.svg"
-                alt="みらい議会"
-                width={42}
-                height={36}
-              />
+              <Image src="/img/logo.svg" alt="" width={42} height={36} />
               <Image
                 src="/img/service-logo.svg"
-                alt="みらい議会"
+                alt={siteName}
                 width={115}
                 height={21}
               />

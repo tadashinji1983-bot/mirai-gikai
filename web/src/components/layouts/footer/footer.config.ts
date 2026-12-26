@@ -30,11 +30,6 @@ export const primaryLinks: FooterLink[] = [
     external: true,
   },
   {
-    label: "本家「みらい議会」",
-    href: EXTERNAL_LINKS.UPSTREAM_SERVICE,
-    external: true,
-  },
-  {
     label: "fork元リポジトリ",
     href: EXTERNAL_LINKS.UPSTREAM_REPO,
     external: true,

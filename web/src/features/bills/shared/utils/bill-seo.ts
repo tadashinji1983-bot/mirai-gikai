@@ -106,7 +106,7 @@ export function buildBillDetailMetadata(
 export function buildBillJsonLd(
   bill: BillDetailSeoSource,
   level: DifficultyLevelEnum,
-  options: { url: string; imageUrl: string }
+  options: { url: string; imageUrl: string; publisherName: string }
 ): Record<string, unknown> {
   const headline = headlineFor(bill, level);
   // 見出しに使わなかったほうの名前（やさしい版なら正式名称、詳しい版ならわかりやすいタイトル）
@@ -135,7 +135,7 @@ export function buildBillJsonLd(
     inLanguage: "ja",
     publisher: {
       "@type": "Organization",
-      name: "みらい議会",
+      name: options.publisherName,
     },
     about: {
       "@type": "Legislation",

@@ -2,6 +2,7 @@ import { Home, User } from "lucide-react";
 import type { ReactNode } from "react";
 import { LogoutButton } from "@/features/auth/client/components/logout-button";
 import { getCurrentAdmin } from "@/features/auth/server/lib/auth-server";
+import { loadSiteName } from "@/features/site-settings/server/loaders/load-site-name";
 import { NavigationLinks } from "./layout/navigation-links";
 
 export default async function MainLayout({
@@ -9,7 +10,10 @@ export default async function MainLayout({
 }: {
   children: ReactNode;
 }) {
-  const admin = await getCurrentAdmin();
+  const [admin, siteName] = await Promise.all([
+    getCurrentAdmin(),
+    loadSiteName(),
+  ]);
   return (
     <div className="min-h-dvh bg-gray-50">
       {/* Header */}
@@ -22,7 +26,7 @@ export default async function MainLayout({
                   <Home className="h-5 w-5 text-white" />
                 </div>
                 <h1 className="text-xl font-semibold text-gray-900">
-                  みらい議会＠中山町 管理画面
+                  {siteName} 管理画面
                 </h1>
               </div>
             </div>

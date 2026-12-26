@@ -1,3 +1,4 @@
+import { withSiteName } from "@mirai-gikai/shared/site-settings/site-name";
 import { ChevronRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -12,6 +13,7 @@ import {
   issueShareImagePath,
   parseIssueNumber,
 } from "@/features/diet-sessions/shared/utils/issue-number";
+import { getSiteSettings } from "@/features/site-settings/server/loaders/get-site-settings";
 import { env } from "@/lib/env";
 import { routes } from "@/lib/routes";
 
@@ -21,13 +23,16 @@ type Props = {
 
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
-  const session = await getDietSessionBySlug(slug);
+  const [session, { site_name: siteName }] = await Promise.all([
+    getDietSessionBySlug(slug),
+    getSiteSettings(),
+  ]);
 
   if (!session) {
     return { title: "議会の会期が見つかりません" };
   }
 
-  const title = `${session.name}の議案一覧 | みらい議会＠中山町`;
+  const title = withSiteName(`${session.name}の議案一覧`, siteName);
   const description = `${session.name}（${session.start_date}〜${session.end_date}）に提出された議案の一覧です。`;
   // SNS共有画像は、議会だよりの号数入り（号数が分からなければサイト共通の画像）
   const shareImage = new URL(

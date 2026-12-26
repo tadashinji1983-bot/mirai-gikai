@@ -1,4 +1,5 @@
 import { getArticleKindLabel } from "@mirai-gikai/shared/session-articles/kinds";
+import { withSiteName } from "@mirai-gikai/shared/site-settings/site-name";
 import { ChevronRight } from "lucide-react";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
@@ -13,6 +14,7 @@ import {
 } from "@/features/diet-sessions/shared/utils/issue-number";
 import { findPublishedArticleBySlug } from "@/features/session-articles/server/repositories/session-article-repository";
 import { pickArticleContent } from "@/features/session-articles/shared/utils/pick-article-content";
+import { getSiteSettings } from "@/features/site-settings/server/loaders/get-site-settings";
 import { env } from "@/lib/env";
 import { parseArticleMarkdown } from "@/lib/markdown/article-markdown";
 import { routes } from "@/lib/routes";
@@ -31,11 +33,14 @@ async function loadArticle(slug: string, articleSlug: string) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug, articleSlug } = await params;
-  const found = await loadArticle(slug, articleSlug);
+  const [found, { site_name: siteName }] = await Promise.all([
+    loadArticle(slug, articleSlug),
+    getSiteSettings(),
+  ]);
   if (!found) return { title: "記事が見つかりません" };
 
   const { session, article } = found;
-  const title = `${article.title} | みらい議会＠中山町`;
+  const title = withSiteName(article.title, siteName);
   const description =
     article.summary ?? `${session.name}の議会だより記事です。`;
   // SNS共有画像は、議会だよりの号数入り（号数が分からなければサイト共通の画像）

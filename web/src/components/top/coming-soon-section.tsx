@@ -19,7 +19,7 @@ export async function ComingSoonSection({ bills }: ComingSoonSectionProps) {
         rel="noopener noreferrer"
         className="hover:opacity-80 inline-flex items-center gap-1"
       >
-        これまでの議会の内容は{" "}
+        <span>これまでの議会の内容は</span>
         <span className="underline">議会だより（中山町公式サイト）へ</span>
         <ExternalLink className="h-3 w-3" />
       </Link>

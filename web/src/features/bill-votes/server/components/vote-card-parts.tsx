@@ -31,10 +31,13 @@ export function VoteLines({ summary }: { summary: VoteSummary }) {
             <dt className="w-24 shrink-0 font-bold">
               {VOTE_LABELS[v]}（{names.length}人）
             </dt>
-            <dd>
+            {/* min-w-0: 名前が長く並んでも、画面の幅を超えて広がらないようにする。
+                名前の途中では切れず、名前と名前の間で折り返す（inline-block）。
+                ふりがな表示でも1行に固まらないよう、折り返さない指定は使わない */}
+            <dd className="min-w-0 flex-1">
               {names.length > 0
                 ? names.map((name, i) => (
-                    <span key={name} className="whitespace-nowrap">
+                    <span key={name} className="inline-block">
                       {name}
                       {i < names.length - 1 ? "、" : ""}
                     </span>

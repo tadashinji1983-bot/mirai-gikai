@@ -51,7 +51,7 @@ export function PastSessionList({ sessions }: PastSessionListProps) {
                 href={routes.kokkaiSessionDayori(session.slug) as Route}
                 className="flex items-center justify-between gap-2 px-4 pb-3.5 text-[13px] font-bold text-primary-accent hover:underline"
               >
-                議会だよりの記事を見る（{articleCount}件）
+                <span>議会だよりの記事を見る（{articleCount}件）</span>
                 <ChevronRight className="h-4 w-4 shrink-0" aria-hidden />
               </Link>
             )}

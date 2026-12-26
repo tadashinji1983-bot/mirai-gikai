@@ -64,21 +64,26 @@ export default async function DietSessionBillsPage({ params }: Props) {
   return (
     <div className="bg-mirai-surface-muted">
       {/* ヒーロー画像 */}
-      <div className="relative w-full h-[285px]">
-        {/* アップロード画像があればそれを、無ければ会期名入りの画像を自動で作って使う */}
-        <Image
-          src={
-            session.hero_image_url ??
-            `/api/og/session?slug=${encodeURIComponent(session.slug ?? slug)}&v=${encodeURIComponent(session.updated_at)}`
-          }
-          alt={`${session.name}の議案一覧`}
-          fill
-          priority
-          unoptimized={!session.hero_image_url}
-          className="object-cover"
-          sizes="100vw"
-          quality={85}
-        />
+      {/* スマホは、バナー全体が見えるよう画像の縦横比のまま出す（固定の高さだと左右が切れる）。
+          固定ヘッダーに隠れる分の余白を上に足し、余白はバナーに近い色にする。
+          パソコンは、今までどおり高さを固定する */}
+      <div className="bg-mirai-brand-teal pt-[72px] md:pt-0">
+        <div className="relative aspect-[1600/570] w-full md:aspect-auto md:h-[285px]">
+          {/* アップロード画像があればそれを、無ければ会期名入りの画像を自動で作って使う */}
+          <Image
+            src={
+              session.hero_image_url ??
+              `/api/og/session?slug=${encodeURIComponent(session.slug ?? slug)}&v=${encodeURIComponent(session.updated_at)}`
+            }
+            alt={`${session.name}の議案一覧`}
+            fill
+            priority
+            unoptimized={!session.hero_image_url}
+            className="object-contain md:object-cover"
+            sizes="100vw"
+            quality={85}
+          />
+        </div>
       </div>
 
       <Container className="py-8">

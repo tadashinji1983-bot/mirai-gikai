@@ -264,7 +264,7 @@ export async function BillsListPage({
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 hover:opacity-80"
             >
-              これまでの議会の内容は{" "}
+              <span>これまでの議会の内容は</span>
               <span className="underline">
                 議会だより（中山町公式サイト）へ
               </span>

@@ -62,7 +62,7 @@ export function TopSessionCard({
             href={routes.kokkaiSessionBills(session.slug) as Route}
             className="inline-flex items-center justify-between gap-2 rounded-xl bg-white px-4 py-3 text-[15px] font-bold text-mirai-text shadow-sm hover:opacity-80"
           >
-            この会期の議案をすべて見る（{billCount}件）
+            <span>この会期の議案をすべて見る（{billCount}件）</span>
             <ChevronRight className="h-4 w-4 shrink-0" aria-hidden />
           </Link>
         )}
@@ -73,7 +73,7 @@ export function TopSessionCard({
             href={routes.kokkaiSessionDayori(session.slug) as Route}
             className="inline-flex items-center justify-between gap-2 rounded-xl bg-white px-4 py-3 text-[15px] font-bold text-mirai-text shadow-sm hover:opacity-80"
           >
-            議会だよりの記事を見る（{articleCount}件）
+            <span>議会だよりの記事を見る（{articleCount}件）</span>
             <ChevronRight className="h-4 w-4 shrink-0" aria-hidden />
           </Link>
         )}

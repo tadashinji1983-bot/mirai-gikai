@@ -28,8 +28,8 @@ export function DietSessionBillList({ session, bills }: Props) {
       {/* セクションヘッダー */}
       <div className="flex flex-col gap-0.5">
         <h2 className="text-[22px] font-bold text-black leading-[1.48] flex items-center gap-4">
-          {session.name}の提出議案
-          <span>{bills.length}件</span>
+          <span>{session.name}の提出議案</span>
+          <span className="shrink-0">{bills.length}件</span>
         </h2>
         <p className="text-xs font-medium text-mirai-text">
           {sessionDescription}
@@ -48,14 +48,14 @@ export function DietSessionBillList({ session, bills }: Props) {
       {/* 出典（議会だより等）へのリンク */}
       {session.shugiin_url && (
         <div className="flex items-center gap-1 text-[13px] font-medium text-mirai-text">
-          {session.name}の内容は
+          <span>{session.name}の内容は</span>
           <a
             href={session.shugiin_url}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1"
           >
-            議会だより（出典）へ
+            <span>議会だより（出典）へ</span>
             <ExternalLink className="h-3 w-3" />
           </a>
         </div>

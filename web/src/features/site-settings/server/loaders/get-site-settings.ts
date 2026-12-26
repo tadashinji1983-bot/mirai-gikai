@@ -31,7 +31,8 @@ function baseDefaults(): SiteSettings {
  */
 export async function getSiteSettings(): Promise<SiteSettings> {
   try {
-    return await _getCachedSiteSettings();
+    // 保存済みのキャッシュに、後から増えた項目が無くても、既定値で補う
+    return { ...baseDefaults(), ...(await _getCachedSiteSettings()) };
   } catch (error) {
     console.error("Failed to load site settings:", error);
     return baseDefaults();

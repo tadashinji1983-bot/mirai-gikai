@@ -2,7 +2,6 @@
 
 import type { ReactNode } from "react";
 import { useRef } from "react";
-import { CHAT_ENABLED } from "@/config/features";
 import type { DifficultyLevelEnum } from "@/features/bill-difficulty/shared/types";
 import { TextSelectionWrapper } from "@/features/bills/client/components/text-selection-tooltip/text-selection-wrapper";
 import {
@@ -15,6 +14,8 @@ interface BillDetailClientProps {
   bill: BillWithContent;
   currentDifficulty: DifficultyLevelEnum;
   hasInterviewConfig: boolean;
+  /** 管理画面のスイッチで、AI質問機能がオンか */
+  chatEnabled: boolean;
   children: ReactNode;
 }
 
@@ -30,12 +31,13 @@ export function BillDetailClient({
   bill,
   currentDifficulty,
   hasInterviewConfig,
+  chatEnabled,
   children,
 }: BillDetailClientProps) {
   const chatButtonRef = useRef<ChatButtonRef>(null);
 
   // チャットを出さないときは、本文だけを表示する
-  if (!CHAT_ENABLED) {
+  if (!chatEnabled) {
     return <>{children}</>;
   }
 

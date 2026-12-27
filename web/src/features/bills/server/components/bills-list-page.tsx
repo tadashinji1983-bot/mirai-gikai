@@ -1,5 +1,6 @@
-import { CHAT_ENABLED } from "@/config/features";
 import "server-only";
+
+import { isAiEnabled } from "@mirai-gikai/shared/site-settings/ai-settings";
 
 import {
   AlignLeft,
@@ -63,6 +64,7 @@ export async function BillsListPage({
       getSiteSettings(),
     ]);
   const dayoriUrl = siteSettings.dayori_url;
+  const chatEnabled = isAiEnabled(siteSettings.ai_enabled);
 
   // タグ以外の絞り込みを先に適用し、そこからタグ絞り込みを派生させる。
   // 同じキーワード検索を2度走らせずに、タブとチップの母集合を作れる。
@@ -275,7 +277,7 @@ export async function BillsListPage({
       </Container>
 
       {/* チャットはトップと同じものを出す。文脈は表示中の一覧に合わせる。 */}
-      {CHAT_ENABLED && (
+      {chatEnabled && (
         <HomeChatClient
           currentDifficulty={currentDifficulty}
           bills={bills.map((bill) => ({

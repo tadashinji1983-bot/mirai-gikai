@@ -7,7 +7,6 @@ import remarkBreaks from "remark-breaks";
 import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
 import { unified } from "unified";
-import { CHAT_ENABLED } from "@/config/features";
 import { LongPressSection } from "@/features/bills/client/components/bill-detail/long-press-section";
 import { DifficultyInfoCard } from "@/features/bills/server/components/bill-detail/difficulty-info-card";
 import { rehypeCollapsibleSections } from "./rehype-collapsible-sections";
@@ -37,7 +36,10 @@ const sanitizeSchema = {
  * @param options - オプション（currentLevel等）
  * @returns React Element（部分水和対応）
  */
-export async function parseMarkdown(markdown: string): Promise<ReactElement> {
+export async function parseMarkdown(
+  markdown: string,
+  options: { chatEnabled?: boolean } = {}
+): Promise<ReactElement> {
   // Markdown → mdast（remarkBreaksでソフト改行をbreak nodeに変換）
   const remarkProcessor = unified().use(remarkParse).use(remarkBreaks);
   const parsed = remarkProcessor.parse(markdown);
@@ -50,7 +52,7 @@ export async function parseMarkdown(markdown: string): Promise<ReactElement> {
     .use(rehypeInjectElement, {
       injections: [
         // 「長押しでAIに質問」の案内は、チャットを出すときだけ差し込む
-        ...(CHAT_ENABLED
+        ...(options.chatEnabled
           ? [{ targetH2Index: 3, tagName: "LongPressSection" }]
           : []),
         {

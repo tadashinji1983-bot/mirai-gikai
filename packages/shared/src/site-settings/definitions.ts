@@ -3,6 +3,7 @@
  * 公開サイト（web）と管理画面（admin）の両方で使う。
  */
 
+import { AI_SWITCH_OFF, parseSearchDomains } from "./ai-settings";
 import { parseRubyDictionary } from "./ruby-dictionary";
 
 export const SITE_SETTING_KEYS = [
@@ -18,12 +19,14 @@ export const SITE_SETTING_KEYS = [
   "report_url",
   "dayori_url",
   "ruby_dictionary",
+  "ai_enabled",
+  "ai_search_domains",
 ] as const;
 
 export type SiteSettingKey = (typeof SITE_SETTING_KEYS)[number];
 export type SiteSettings = Record<SiteSettingKey, string>;
 
-export type SiteSettingKind = "text" | "textarea" | "url";
+export type SiteSettingKind = "text" | "textarea" | "url" | "switch";
 
 export type SiteSettingDefinition = {
   key: SiteSettingKey;
@@ -158,6 +161,26 @@ export const SITE_SETTING_DEFINITIONS: readonly SiteSettingDefinition[] = [
     defaultValue: "中山町＝なかやままち",
     maxLength: 5000,
   },
+  {
+    key: "ai_enabled",
+    label: "AI質問機能（オンにすると、質問欄を表示します）",
+    description:
+      "オフのあいだは、質問欄を出さず、質問の受付も止めます。オンにする前に、AIの利用設定と費用の上限を確認し、いくつか質問を試してください。",
+    kind: "switch",
+    allowEmpty: false,
+    defaultValue: AI_SWITCH_OFF,
+    maxLength: 3,
+  },
+  {
+    key: "ai_search_domains",
+    label: "AIがWeb検索してよいサイト（1行に1つ）",
+    description:
+      "ここに書いたサイトだけを、AIが検索します（例：www.town.nakayama.yamagata.jp）。空にすると、Web検索をしません。AIは、議案ページの内容と、検索した内容だけで答え、書かれていないことは「わかりません」と答えます。",
+    kind: "textarea",
+    allowEmpty: true,
+    defaultValue: "",
+    maxLength: 2000,
+  },
 ];
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = Object.fromEntries(
@@ -209,6 +232,15 @@ export function validateSiteSettingValue(
       const first = errors[0];
       return `「${def.label}」の${first.line}行目を確認してください（「言葉＝よみ」の形で、読みはひらがなで書きます）`;
     }
+  }
+  if (key === "ai_search_domains") {
+    const { errors } = parseSearchDomains(value);
+    if (errors.length > 0) {
+      return `「${def.label}」の${errors[0].line}行目を確認してください（www.example.jp のように、サイトのアドレスだけを書きます）`;
+    }
+  }
+  if (key === "ai_enabled" && value !== "on" && value !== "off") {
+    return `「${def.label}」の値が正しくありません`;
   }
   if (def.kind === "url" && !/^(https:\/\/|mailto:)\S+$/.test(value)) {
     return `「${def.label}」は https:// か mailto: で始まる形式にしてください`;

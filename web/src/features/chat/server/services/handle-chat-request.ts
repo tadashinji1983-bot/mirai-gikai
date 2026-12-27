@@ -2,39 +2,39 @@ import { openai } from "@ai-sdk/openai";
 import type { Database } from "@mirai-gikai/supabase";
 import {
   convertToModelMessages,
+  type LanguageModel,
   stepCountIs,
   streamText,
   tool,
-  type LanguageModel,
   type UIMessage,
 } from "ai";
 import { z } from "zod";
 import type { DifficultyLevelEnum } from "@/features/bill-difficulty/shared/types";
-import type { BillWithContent } from "@/features/bills/shared/types";
-import {
-  SUGGEST_INTERVIEW_TOOL_NAME,
-  SUGGEST_INTERVIEW_TOOL_TYPE,
-} from "@/features/chat/shared/constants";
 import {
   findBillContentByDifficulty,
   findPublishedBillById,
 } from "@/features/bills/server/repositories/bill-repository";
-import { ChatError, ChatErrorCode } from "@/features/chat/shared/types/errors";
-import { pickChatKnowledgeSource } from "@/features/chat/shared/utils/pick-chat-knowledge-source";
-import { extractGatewayCost } from "@/features/chat/server/utils/extract-gateway-cost";
+import type { BillWithContent } from "@/features/bills/shared/types";
 import {
   CHAT_MAX_STEPS,
   hasTextInLastStep,
   selectActiveChatTools,
 } from "@/features/chat/server/utils/chat-step-control";
+import { extractGatewayCost } from "@/features/chat/server/utils/extract-gateway-cost";
+import {
+  SUGGEST_INTERVIEW_TOOL_NAME,
+  SUGGEST_INTERVIEW_TOOL_TYPE,
+} from "@/features/chat/shared/constants";
+import { ChatError, ChatErrorCode } from "@/features/chat/shared/types/errors";
+import { pickChatKnowledgeSource } from "@/features/chat/shared/utils/pick-chat-knowledge-source";
 import { findPublicInterviewConfigByBillId } from "@/features/interview-config/server/repositories/interview-config-repository";
+import { AI_MODELS } from "@/lib/ai/models";
 import { env } from "@/lib/env";
 import {
   type CompiledPrompt,
   createPromptProvider,
   type PromptProvider,
 } from "@/lib/prompt";
-import { AI_MODELS } from "@/lib/ai/models";
 import { isWithinDailyCostLimit, recordChatUsage } from "./cost-tracker";
 import {
   checkSystemDailyCostLimit,
@@ -55,6 +55,8 @@ export type ChatMessageMetadata = {
 type ChatRequestParams = {
   messages: UIMessage<ChatMessageMetadata>[];
   userId: string;
+  /** AIがWeb検索してよいサイト。空なら、検索ツールを渡さない */
+  searchDomains?: string[];
   deps?: HandleChatDeps;
 };
 
@@ -73,6 +75,7 @@ type ChatUsageMetadata =
 export async function handleChatRequest({
   messages,
   userId,
+  searchDomains = [],
   deps,
 }: ChatRequestParams) {
   const promptProvider = deps?.promptProvider ?? createPromptProvider();
@@ -104,7 +107,8 @@ export async function handleChatRequest({
   // Build prompt configuration
   const { promptName, promptResult } = await buildPrompt(
     context,
-    promptProvider
+    promptProvider,
+    searchDomains.length > 0
   );
   // Model configuration
   const model = deps?.model ?? AI_MODELS.gpt5_4_mini_fast;
@@ -127,7 +131,7 @@ export async function handleChatRequest({
   );
 
   // Build tools configuration
-  const tools = buildTools(shouldSuggestInterview);
+  const tools = buildTools(shouldSuggestInterview, searchDomains);
   const toolNames = Object.keys(tools);
 
   // Generate streaming response
@@ -198,7 +202,8 @@ function extractChatContext(
  */
 async function buildPrompt(
   context: ChatMessageMetadata,
-  promptProvider: PromptProvider
+  promptProvider: PromptProvider,
+  canSearchWeb: boolean
 ) {
   // Determine prompt name
   const promptName =
@@ -214,6 +219,7 @@ async function buildPrompt(
   if (context.pageContext?.type === "home") {
     variables = {
       billSummary: JSON.stringify(context.pageContext.bills ?? ""),
+      webSearchRules: canSearchWeb ? "on" : "off",
     };
   } else {
     const billId = context.billContext?.id;
@@ -229,6 +235,7 @@ async function buildPrompt(
       billSummary: serverContent?.summary ?? "",
       billContent: serverContent?.content ?? "",
       knowledgeSource: pickChatKnowledgeSource(serverBill),
+      webSearchRules: canSearchWeb ? "on" : "off",
     };
   }
 
@@ -386,11 +393,15 @@ function buildSystemPromptWithInterviewInstructions(
 /**
  * チャットで使用するツール一覧を構築
  */
-function buildTools(shouldSuggestInterview: boolean) {
+function buildTools(shouldSuggestInterview: boolean, searchDomains: string[]) {
   // biome-ignore lint/suspicious/noExplicitAny: OpenAI web_search tool type incompatibility
-  const tools: Record<string, any> = {
-    web_search: openai.tools.webSearch(),
-  };
+  const tools: Record<string, any> = {};
+  // 管理画面で許したサイトだけを検索する。1つも無ければ、検索ツール自体を渡さない
+  if (searchDomains.length > 0) {
+    tools.web_search = openai.tools.webSearch({
+      filters: { allowedDomains: searchDomains },
+    });
+  }
 
   if (shouldSuggestInterview) {
     tools[SUGGEST_INTERVIEW_TOOL_NAME] = tool({

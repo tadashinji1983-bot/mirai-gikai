@@ -30,7 +30,7 @@ const PROMPT_BUILDERS: Record<string, (variables: PromptVariables) => string> =
           'Missing required variable "billSummary" for prompt "top-chat-system"'
         );
       }
-      return buildTopChatSystemPrompt(v.billSummary);
+      return buildTopChatSystemPrompt(v.billSummary, v.webSearchRules === "on");
     },
     "bill-chat-system-normal": (v) => {
       validateBillVariables(v, "bill-chat-system-normal");
@@ -39,7 +39,8 @@ const PROMPT_BUILDERS: Record<string, (variables: PromptVariables) => string> =
         v.billTitle,
         v.billSummary,
         v.billContent,
-        v.knowledgeSource
+        v.knowledgeSource,
+        v.webSearchRules === "on"
       );
     },
     "bill-chat-system-hard": (v) => {
@@ -49,7 +50,8 @@ const PROMPT_BUILDERS: Record<string, (variables: PromptVariables) => string> =
         v.billTitle,
         v.billSummary,
         v.billContent,
-        v.knowledgeSource
+        v.knowledgeSource,
+        v.webSearchRules === "on"
       );
     },
   };

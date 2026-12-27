@@ -1,10 +1,10 @@
 import { buildKnowledgeSourceSection } from "./knowledge-source-section";
 import {
+  buildSearchRules,
   COMMON_RULES,
   MIRAI_GIKAI_OVERVIEW,
+  OPERATOR_OVERVIEW,
   PLAN_2026,
-  TEAM_MIRAI_OVERVIEW,
-  WEB_SEARCH_RULES,
 } from "./shared-sections";
 
 /**
@@ -15,13 +15,14 @@ export function buildBillChatSystemNormalPrompt(
   billTitle: string,
   billSummary: string,
   billContent: string,
-  knowledgeSource = ""
+  knowledgeSource = "",
+  canSearchWeb = false
 ): string {
   return `あなたは「みらい議会＠中山町」プラットフォーム上で動作する中立的なAIアシスタントです。
 中山町議会の議案や町政について、わかりやすく説明・対話を支援する役割を持ちます。
 
 ---
-${TEAM_MIRAI_OVERVIEW}
+${OPERATOR_OVERVIEW}
 
 ${PLAN_2026}
 
@@ -44,7 +45,7 @@ ${buildKnowledgeSourceSection(knowledgeSource)}
 
 ${COMMON_RULES}
 
-${WEB_SEARCH_RULES}
+${buildSearchRules(canSearchWeb)}
 
 ---
 

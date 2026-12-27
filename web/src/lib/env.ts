@@ -22,7 +22,7 @@ if (!usesNeon) {
 const chatDailyUserCostLimitUsdRaw =
   process.env.CHAT_DAILY_USER_COST_LIMIT_USD ||
   process.env.CHAT_DAILY_COST_LIMIT_USD ||
-  "0.5";
+  "0.3";
 
 const chatDailyUserCostLimitUsd = Number(chatDailyUserCostLimitUsdRaw);
 
@@ -33,7 +33,7 @@ if (Number.isNaN(chatDailyUserCostLimitUsd) || chatDailyUserCostLimitUsd <= 0) {
 }
 
 const chatDailyTotalCostLimitUsdRaw =
-  process.env.CHAT_DAILY_TOTAL_COST_LIMIT_USD || "50";
+  process.env.CHAT_DAILY_TOTAL_COST_LIMIT_USD || "3";
 
 const chatDailyTotalCostLimitUsd = Number(chatDailyTotalCostLimitUsdRaw);
 
@@ -47,7 +47,7 @@ if (
 }
 
 const chatMonthlyTotalCostLimitUsdRaw =
-  process.env.CHAT_MONTHLY_TOTAL_COST_LIMIT_USD || "1000";
+  process.env.CHAT_MONTHLY_TOTAL_COST_LIMIT_USD || "20";
 
 const chatMonthlyTotalCostLimitUsd = Number(chatMonthlyTotalCostLimitUsdRaw);
 

@@ -12,6 +12,10 @@
       "types": "./src/site-settings/definitions.ts",
       "default": "./src/site-settings/definitions.ts"
     },
+    "./site-settings/ai-settings": {
+      "types": "./src/site-settings/ai-settings.ts",
+      "default": "./src/site-settings/ai-settings.ts"
+    },
     "./site-settings/ruby-dictionary": {
       "types": "./src/site-settings/ruby-dictionary.ts",
       "default": "./src/site-settings/ruby-dictionary.ts"

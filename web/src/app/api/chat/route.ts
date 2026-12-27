@@ -1,10 +1,11 @@
 import { simulateReadableStream, type UIMessage } from "ai";
-import { getChatSupabaseUser } from "@/features/chat/server/utils/supabase-server";
+import { getChatSettings } from "@/features/chat/server/loaders/get-chat-settings";
 import {
   type ChatMessageMetadata,
   handleChatRequest,
 } from "@/features/chat/server/services/handle-chat-request";
 import { chatErrorToResponse } from "@/features/chat/server/utils/chat-error-response";
+import { getChatSupabaseUser } from "@/features/chat/server/utils/supabase-server";
 import { jsonResponse } from "@/lib/api/response";
 import { registerNodeTelemetry } from "@/lib/telemetry/register";
 
@@ -53,6 +54,12 @@ export async function POST(req: Request) {
   // 明示的にtelemetryを初期化
   await registerNodeTelemetry();
 
+  // 管理画面のスイッチがオフのあいだは、質問を受け付けない（直接の呼び出しも止める）
+  const chatSettings = await getChatSettings();
+  if (!chatSettings.enabled) {
+    return jsonResponse({ error: "AI質問機能は、現在お休み中です" }, 403);
+  }
+
   const { messages }: { messages: UIMessage<ChatMessageMetadata>[] } =
     await req.json();
 
@@ -66,7 +73,11 @@ export async function POST(req: Request) {
   }
 
   try {
-    return await handleChatRequest({ messages, userId: user.id });
+    return await handleChatRequest({
+      messages,
+      userId: user.id,
+      searchDomains: chatSettings.searchDomains,
+    });
   } catch (error) {
     console.error("Chat request error:", error);
     return chatErrorToResponse(error);

@@ -53,8 +53,26 @@ export function SiteSettingsForm({ initialValues }: Props) {
         };
         return (
           <div key={def.key} className="space-y-2">
-            <Label htmlFor={id}>{def.label}</Label>
-            {def.kind === "textarea" ? (
+            {def.kind === "switch" ? (
+              <label className="flex items-center gap-2" htmlFor={id}>
+                <input
+                  id={id}
+                  type="checkbox"
+                  checked={values[def.key] === "on"}
+                  disabled={isSubmitting}
+                  onChange={(e) =>
+                    setValues((prev) => ({
+                      ...prev,
+                      [def.key]: e.target.checked ? "on" : "off",
+                    }))
+                  }
+                />
+                <span className="text-sm font-medium">{def.label}</span>
+              </label>
+            ) : (
+              <Label htmlFor={id}>{def.label}</Label>
+            )}
+            {def.kind === "switch" ? null : def.kind === "textarea" ? (
               <Textarea
                 {...common}
                 rows={def.key === "site_name" ? 1 : 4}

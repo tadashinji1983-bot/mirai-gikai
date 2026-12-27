@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Container } from "@/components/layouts/container";
 import { About } from "@/components/top/about";
 import { ComingSoonSection } from "@/components/top/coming-soon-section";
-import { CHAT_ENABLED } from "@/config/features";
 import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/get-difficulty-level";
 import { BillDisclaimer } from "@/features/bills/client/components/bill-detail/bill-disclaimer";
 import { BillSearchOverlay } from "@/features/bills/client/components/bill-search-overlay";
@@ -19,6 +18,7 @@ import type { BillWithContent } from "@/features/bills/shared/types";
 import { chatBillName } from "@/features/bills/shared/utils/chat-bill-name";
 import { pickHomeSections } from "@/features/bills/shared/utils/pick-home-sections";
 import { HomeChatClient } from "@/features/chat/client/components/home-chat-client";
+import { getChatSettings } from "@/features/chat/server/loaders/get-chat-settings";
 import { TopSessionCard } from "@/features/diet-sessions/client/components/top-session-card";
 import { getActiveDietSession } from "@/features/diet-sessions/server/loaders/get-active-diet-session";
 import {
@@ -92,11 +92,13 @@ export default async function Home() {
     activeSession,
     currentDifficulty,
     searchData,
+    { enabled: chatEnabled },
   ] = await Promise.all([
     loadHomeData(),
     getActiveDietSession(),
     getDifficultyLevel(),
     getBillSearchData(),
+    getChatSettings(),
   ]);
 
   const sessionArticleCount = activeSession
@@ -218,7 +220,7 @@ export default async function Home() {
       </Container>
 
       {/* チャット機能 */}
-      {CHAT_ENABLED && (
+      {chatEnabled && (
         <HomeChatClient
           currentDifficulty={currentDifficulty}
           bills={shownBills.map(toBillChatContext)}

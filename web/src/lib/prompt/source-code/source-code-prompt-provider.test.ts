@@ -129,3 +129,50 @@ describe("SourceCodePromptProvider", () => {
     expect(result.content).not.toContain("<knowledge_source>");
   });
 });
+
+describe("AI回答のルール（資料のみ・検索の許可）", () => {
+  const provider = new SourceCodePromptProvider();
+  const bill = {
+    billName: "a",
+    billTitle: "b",
+    billSummary: "c",
+    billContent: "d",
+  };
+
+  it("チームみらいの紹介文は含まず、別団体であることだけを伝える", async () => {
+    const { content } = await provider.getPrompt(
+      "bill-chat-system-normal",
+      bill
+    );
+    expect(content).toContain(
+      "政党チームみらいが運営しているものではありません"
+    );
+    expect(content).not.toContain("Team Mirai");
+    expect(content).not.toContain("オープンソースの「みらい議会」");
+  });
+
+  it("資料にないことは「わかりません」と答える指示がある", async () => {
+    const { content } = await provider.getPrompt("bill-chat-system-hard", bill);
+    expect(content).toContain(
+      "わかりません。議会だよりや町の公式サイトで確認してください"
+    );
+  });
+
+  it("検索を許可していないときは、検索を使わない説明になる", async () => {
+    const { content } = await provider.getPrompt("top-chat-system", {
+      billSummary: "[]",
+      webSearchRules: "off",
+    });
+    expect(content).toContain("Web検索は使えません");
+    expect(content).not.toContain("運営者が許可した");
+  });
+
+  it("検索を許可しているときは、許可されたサイトだけを検索する説明になる", async () => {
+    const { content } = await provider.getPrompt("bill-chat-system-normal", {
+      ...bill,
+      webSearchRules: "on",
+    });
+    expect(content).toContain("運営者が許可した");
+    expect(content).not.toContain("Web検索は使えません");
+  });
+});

@@ -36,6 +36,7 @@ import {
   type PromptProvider,
 } from "@/lib/prompt";
 import { isWithinDailyCostLimit, recordChatUsage } from "./cost-tracker";
+import { findMinutesContext } from "./find-minutes-context";
 import {
   checkSystemDailyCostLimit,
   checkSystemMonthlyCostLimit,
@@ -64,6 +65,8 @@ type ChatRequestParams = {
 export type HandleChatDeps = {
   promptProvider?: PromptProvider;
   model?: LanguageModel;
+  /** 質問に近い会議録の抜粋を返す（テストで差し替える） */
+  findMinutesContext?: (question: string) => Promise<string>;
 };
 
 type ChatUsageMetadata =
@@ -124,11 +127,16 @@ export async function handleChatRequest({
   // Build system prompt with interview suggestion instructions
   const pageType =
     context.pageContext?.type ?? (context.billContext ? "bill" : undefined);
-  const systemPrompt = buildSystemPromptWithInterviewInstructions(
-    promptResult.content,
-    shouldSuggestInterview,
-    pageType
+  // 質問に近い会議録の発言があれば、根拠として足す
+  const minutesContext = await (deps?.findMinutesContext ?? findMinutesContext)(
+    getLastUserText(messages)
   );
+  const systemPrompt =
+    buildSystemPromptWithInterviewInstructions(
+      promptResult.content,
+      shouldSuggestInterview,
+      pageType
+    ) + minutesContext;
 
   // Build tools configuration
   const tools = buildTools(shouldSuggestInterview, searchDomains);
@@ -417,4 +425,16 @@ function buildTools(shouldSuggestInterview: boolean, searchDomains: string[]) {
   }
 
   return tools;
+}
+
+/** 最後のユーザーメッセージの文字を取り出す */
+function getLastUserText(messages: UIMessage<ChatMessageMetadata>[]): string {
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const msg = messages[i];
+    if (msg.role !== "user") continue;
+    return msg.parts
+      .map((part) => (part.type === "text" ? part.text : ""))
+      .join("");
+  }
+  return "";
 }

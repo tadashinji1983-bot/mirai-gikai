@@ -12,6 +12,22 @@
       "types": "./src/site-settings/definitions.ts",
       "default": "./src/site-settings/definitions.ts"
     },
+    "./minutes/split-minutes": {
+      "types": "./src/minutes/split-minutes.ts",
+      "default": "./src/minutes/split-minutes.ts"
+    },
+    "./minutes/embedding-vector": {
+      "types": "./src/minutes/embedding-vector.ts",
+      "default": "./src/minutes/embedding-vector.ts"
+    },
+    "./minutes/embed-texts": {
+      "types": "./src/minutes/embed-texts.ts",
+      "default": "./src/minutes/embed-texts.ts"
+    },
+    "./minutes/format-minutes-context": {
+      "types": "./src/minutes/format-minutes-context.ts",
+      "default": "./src/minutes/format-minutes-context.ts"
+    },
     "./site-settings/ai-settings": {
       "types": "./src/site-settings/ai-settings.ts",
       "default": "./src/site-settings/ai-settings.ts"

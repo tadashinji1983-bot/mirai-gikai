@@ -19,6 +19,8 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["pg"],
   experimental: {
     serverSourceMaps: true,
+    // 会議録のPDF（4MBまで）をアップロードするため
+    serverActions: { bodySizeLimit: "5mb" },
   },
   typedRoutes: true,
   outputFileTracingIncludes: {

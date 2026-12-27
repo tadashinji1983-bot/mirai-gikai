@@ -1,8 +1,10 @@
 import { Suspense } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LoginForm } from "@/features/auth/client/components/login-form";
+import { loadSiteName } from "@/features/site-settings/server/loaders/load-site-name";
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  const siteName = await loadSiteName();
   return (
     <div className="min-h-dvh flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100 p-4">
       <Card className="w-full max-w-md">
@@ -11,7 +13,7 @@ export default function LoginPage() {
             管理者ログイン
           </CardTitle>
           <p className="text-sm text-muted-foreground text-center">
-            みらい議会＠中山町 管理画面
+            {siteName} 管理画面
           </p>
         </CardHeader>
         <CardContent>
@@ -21,7 +23,8 @@ export default function LoginPage() {
 
           <div className="mt-6 text-center">
             <p className="text-xs text-muted-foreground">
-              みらい議会＠中山町（これは政党チームみらいが運営しているものではありません）
+              {siteName}
+              （これは政党チームみらいが運営しているものではありません）
             </p>
           </div>
         </CardContent>

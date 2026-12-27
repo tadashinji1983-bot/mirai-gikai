@@ -64,7 +64,7 @@ export async function renderBillBreakingNewsImage(
     return { ok: false, reason: "invalid_input", message: input.error };
   }
 
-  const { bold, black, logo } = await loadBreakingNewsImageAssets();
+  const { bold, black, logo, siteName } = await loadBreakingNewsImageAssets();
   if (!bold || !black || !logo) {
     return {
       ok: false,
@@ -76,7 +76,7 @@ export async function renderBillBreakingNewsImage(
 
   const image = await renderBreakingNewsImage({
     input,
-    assets: { bold, black, logo },
+    assets: { bold, black, logo, siteName },
   });
   return { ok: true, png: await image.arrayBuffer() };
 }

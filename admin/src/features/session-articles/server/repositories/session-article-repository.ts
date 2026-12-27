@@ -2,6 +2,10 @@ import "server-only";
 
 import { hasTextChanged } from "@mirai-gikai/shared/import-policy/decide-import-action";
 import { createAdminClient } from "@mirai-gikai/supabase";
+import {
+  publishStatusAfterReviewChange,
+  REVIEW_REQUIRED_MESSAGE,
+} from "@/lib/utils/review-publish";
 import type { ArticlePublishStatus, SessionArticle } from "../../shared/types";
 
 type ArticleFields = {
@@ -65,9 +69,13 @@ export async function createArticleRecord(
   fields: ArticleFields
 ) {
   const supabase = createAdminClient();
-  const { error } = await supabase
-    .from("session_articles")
-    .insert({ diet_session_id: dietSessionId, slug, ...fields });
+  const { error } = await supabase.from("session_articles").insert({
+    diet_session_id: dietSessionId,
+    slug,
+    ...fields,
+    // 公開は、確認のチェックで決まる
+    publish_status: fields.is_review_completed ? "published" : "draft",
+  });
 
   if (error) {
     throw new Error(`記事の作成に失敗しました: ${error.message}`);
@@ -81,7 +89,9 @@ export async function updateArticleRecord(id: string, fields: ArticleFields) {
   // 記録があると、議会だよりの取り込みで上書きされない。
   const { data: current, error: currentError } = await supabase
     .from("session_articles")
-    .select("kind, title, summary, content, simple_content, source_pages")
+    .select(
+      "kind, title, summary, content, simple_content, source_pages, publish_status, is_review_completed"
+    )
     .eq("id", id)
     .single();
   if (currentError) {
@@ -94,6 +104,14 @@ export async function updateArticleRecord(id: string, fields: ArticleFields) {
     .from("session_articles")
     .update({
       ...fields,
+      // 公開は、確認のチェックが変わったときだけ動かす（それ以外は今のまま）
+      publish_status:
+        fields.is_review_completed === current.is_review_completed
+          ? current.publish_status
+          : publishStatusAfterReviewChange(
+              current.publish_status,
+              fields.is_review_completed
+            ),
       ...(edited ? { content_edited_at: now } : {}),
       updated_at: now,
     })
@@ -122,6 +140,17 @@ export async function updateArticlePublishStatus(
   publishStatus: ArticlePublishStatus
 ) {
   const supabase = createAdminClient();
+  if (publishStatus === "published") {
+    const { data, error: findError } = await supabase
+      .from("session_articles")
+      .select("is_review_completed")
+      .eq("id", id)
+      .single();
+    if (findError) {
+      throw new Error(`公開状態の更新に失敗しました: ${findError.message}`);
+    }
+    if (!data.is_review_completed) throw new Error(REVIEW_REQUIRED_MESSAGE);
+  }
   const { error } = await supabase
     .from("session_articles")
     .update({
@@ -154,10 +183,22 @@ export async function updateArticleIsReviewCompleted(
   isReviewCompleted: boolean
 ) {
   const supabase = createAdminClient();
+  const { data: current, error: findError } = await supabase
+    .from("session_articles")
+    .select("publish_status")
+    .eq("id", id)
+    .single();
+  if (findError) {
+    throw new Error(`確認済みの更新に失敗しました: ${findError.message}`);
+  }
   const { error } = await supabase
     .from("session_articles")
     .update({
       is_review_completed: isReviewCompleted,
+      publish_status: publishStatusAfterReviewChange(
+        current.publish_status,
+        isReviewCompleted
+      ),
       updated_at: new Date().toISOString(),
     })
     .eq("id", id);

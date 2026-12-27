@@ -34,7 +34,7 @@ beforeEach(() => {
 
 describe("HeaderClient", () => {
   it("マウント時に難易度設定の現在値をGAへ送る", () => {
-    render(<HeaderClient difficultyLevel="hard" />);
+    render(<HeaderClient difficultyLevel="hard" siteName="テスト名" />);
 
     expect(sendGAEventMock).toHaveBeenCalledWith("event", "difficulty_state", {
       level: "hard",
@@ -42,11 +42,13 @@ describe("HeaderClient", () => {
   });
 
   it("pathnameが変わると再度GAへ送る", () => {
-    const { rerender } = render(<HeaderClient difficultyLevel="normal" />);
+    const { rerender } = render(
+      <HeaderClient difficultyLevel="normal" siteName="テスト名" />
+    );
     expect(sendGAEventMock).toHaveBeenCalledTimes(1);
 
     usePathnameMock.mockReturnValue("/bills/1");
-    rerender(<HeaderClient difficultyLevel="normal" />);
+    rerender(<HeaderClient difficultyLevel="normal" siteName="テスト名" />);
 
     expect(sendGAEventMock).toHaveBeenCalledTimes(2);
   });

@@ -321,11 +321,11 @@ async function main() {
       }
     }
 
-    // 上書きした議案は、まだ人が読んでいないので、確認チェックを外す
+    // 上書きした議案は、まだ人が読んでいないので、確認チェックを外して、公開サイトから外す
     for (const slug of overwrittenSlugs) {
       const { error } = await supabase
         .from("bills")
-        .update({ is_review_completed: false })
+        .update({ is_review_completed: false, publish_status: "draft" })
         .eq("id", billIdBySlug.get(slug) as string);
       if (error) throw error;
     }

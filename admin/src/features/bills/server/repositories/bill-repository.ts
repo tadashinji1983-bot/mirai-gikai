@@ -1,6 +1,10 @@
 import "server-only";
 import type { Database } from "@mirai-gikai/supabase";
 import { createAdminClient } from "@mirai-gikai/supabase";
+import {
+  publishStatusAfterReviewChange,
+  REVIEW_REQUIRED_MESSAGE,
+} from "@/lib/utils/review-publish";
 import type {
   BillInsert,
   BillPublishStatus,
@@ -66,9 +70,26 @@ export async function updateBillIsReviewCompleted(
   isReviewCompleted: boolean
 ) {
   const supabase = createAdminClient();
+  const { data: current, error: findError } = await supabase
+    .from("bills")
+    .select("publish_status")
+    .eq("id", billId)
+    .single();
+  if (findError) {
+    throw new Error(
+      `Failed to update bill is_review_completed: ${findError.message}`
+    );
+  }
+  // 確認のチェックと、公開を結びつける
   const { error } = await supabase
     .from("bills")
-    .update({ is_review_completed: isReviewCompleted })
+    .update({
+      is_review_completed: isReviewCompleted,
+      publish_status: publishStatusAfterReviewChange(
+        current.publish_status,
+        isReviewCompleted
+      ),
+    })
     .eq("id", billId);
 
   if (error) {
@@ -120,6 +141,19 @@ export async function updateBillPublishStatus(
   publishStatus: BillPublishStatus
 ) {
   const supabase = createAdminClient();
+  if (publishStatus === "published") {
+    const { data, error: findError } = await supabase
+      .from("bills")
+      .select("is_review_completed")
+      .eq("id", billId)
+      .single();
+    if (findError) {
+      throw new Error(
+        `Failed to update bill publish status: ${findError.message}`
+      );
+    }
+    if (!data.is_review_completed) throw new Error(REVIEW_REQUIRED_MESSAGE);
+  }
   const { error } = await supabase
     .from("bills")
     .update({ publish_status: publishStatus })

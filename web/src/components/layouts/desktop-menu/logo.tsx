@@ -1,11 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
+import { getSiteSettings } from "@/features/site-settings/server/loaders/get-site-settings";
 import { routes } from "@/lib/routes";
 
 /**
  * デスクトップメニュー: ロゴ (画面左上)
  */
-export function DesktopMenuLogo() {
+export async function DesktopMenuLogo() {
+  const { site_name: siteName } = await getSiteSettings();
   return (
     <Link
       href={routes.home()}
@@ -15,7 +17,7 @@ export function DesktopMenuLogo() {
       <div className="relative w-[116px] h-[98.38px]">
         <Image
           src="/img/logo.svg"
-          alt="みらい議会ロゴ"
+          alt=""
           fill
           className="object-contain"
           priority
@@ -27,12 +29,12 @@ export function DesktopMenuLogo() {
         <h1
           className="font-extrabold text-black"
           style={{
-            fontSize: "36px",
+            fontSize: "24px",
             lineHeight: "1em",
             letterSpacing: "0.1em",
           }}
         >
-          みらい議会
+          {siteName}
         </h1>
         <p
           className="font-bold text-black"

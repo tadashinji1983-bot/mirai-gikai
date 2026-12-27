@@ -1,4 +1,9 @@
-# みらい議会
+# 議会だよりのみらい＠中山町
+
+山形県東村山郡中山町の議会だよりをもとに、議案や議会の活動をわかりやすく伝えるサイトです。
+政党チームみらいが公開しているオープンソース（[team-mirai/mirai-gikai](https://github.com/team-mirai/mirai-gikai)、AGPL-3.0）をもとに改変したもので、**政党チームみらいが運営しているものではありません**。
+
+サイトの名前や説明文などは、管理画面の「サイト設定」から変えられます。
 
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/team-mirai-volunteer/mirai-gikai)
 [![codecov](https://codecov.io/gh/team-mirai/mirai-gikai/branch/develop/graph/badge.svg)](https://codecov.io/gh/team-mirai/mirai-gikai)

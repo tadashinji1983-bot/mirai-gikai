@@ -114,6 +114,8 @@ async function main() {
               source_pages: data.source_pages ?? null,
               content_edited_at: null,
               is_review_completed: false,
+              // まだ人が読んでいないので、公開サイトから外す
+              publish_status: "draft",
               updated_at: new Date().toISOString(),
             })
             .eq("diet_session_id", session.id)

@@ -484,8 +484,33 @@ describe("MCP bills tools", () => {
   });
 
   describe("update_bill_publish_status", () => {
-    it("publish_status を変更する", async () => {
-      const bill = await createTestBill({ publish_status: "draft" });
+    it("確認済みでない議案は、公開にできない", async () => {
+      const bill = await createTestBill({
+        publish_status: "draft",
+        is_review_completed: false,
+      });
+      billIds.push(bill.id);
+
+      await expect(
+        registry.callTool("update_bill_publish_status", {
+          billId: bill.id,
+          publishStatus: "published",
+        })
+      ).rejects.toThrow();
+
+      const { data } = await adminClient
+        .from("bills")
+        .select("publish_status")
+        .eq("id", bill.id)
+        .single();
+      expect(data?.publish_status).toBe("draft");
+    });
+
+    it("publish_status を変更する（確認済みの議案）", async () => {
+      const bill = await createTestBill({
+        publish_status: "draft",
+        is_review_completed: true,
+      });
       billIds.push(bill.id);
 
       const result = await registry.callTool<{ ok: boolean }>(

@@ -6,9 +6,13 @@ import {
   WEB_CACHE_TAGS,
   type WebCacheTag,
 } from "@/lib/utils/cache-invalidation";
+import { publishStatusAfterReviewChange } from "@/lib/utils/review-publish";
 import type { BillUpdateInput } from "../../shared/types";
 import { shouldAutoCloseInterviewOnBillStatus } from "../../shared/utils/should-auto-close-interview";
-import { updateBillRecord } from "../repositories/bill-edit-repository";
+import {
+  findBillById,
+  updateBillRecord,
+} from "../repositories/bill-edit-repository";
 
 /**
  * 議案の更新と、それに伴う副作用（インタビュー自動クローズ・キャッシュ無効化）を一括で実行する。
@@ -24,8 +28,23 @@ export async function updateBillWithSideEffects(
     Object.entries(rest).filter(([, value]) => value !== undefined)
   );
 
+  // 確認のチェックが変わったときだけ、公開状態も合わせて動かす
+  let publishStatusUpdate: { publish_status: string } | undefined;
+  if (input.is_review_completed !== undefined) {
+    const current = await findBillById(id);
+    if (current.is_review_completed !== input.is_review_completed) {
+      publishStatusUpdate = {
+        publish_status: publishStatusAfterReviewChange(
+          current.publish_status,
+          input.is_review_completed
+        ),
+      };
+    }
+  }
+
   await updateBillRecord(id, {
     ...definedFields,
+    ...publishStatusUpdate,
     ...(submitted_date !== undefined && {
       submitted_date: submitted_date
         ? `${submitted_date}T00:00:00+09:00`

@@ -162,7 +162,7 @@ export function ArticleEditForm({
           <span>
             <span className="font-medium">内容を確認しました</span>
             <span className="block text-xs text-gray-500">
-              確認の目印です。議会だよりの取り込みで、この記事が新しい内容に上書きされると、チェックは外れます（文章を直して保存した記事は、上書きされません）。
+              入れて保存すると公開サイトに出ます。外して保存すると、下書きに戻ります。議会だよりの取り込みで、この記事が新しい内容に上書きされると、チェックが外れて下書きに戻ります（文章を直して保存した記事は、上書きされません）。
             </span>
           </span>
         </label>
@@ -173,25 +173,14 @@ export function ArticleEditForm({
           </summary>
           <div className="mt-3 space-y-4">
             <div className="flex flex-wrap items-center gap-6 rounded-md bg-gray-50 p-3 text-sm">
-              <div className="flex items-center gap-2">
-                <Label htmlFor="art-status" className="font-medium">
-                  公開状態
-                </Label>
-                <select
-                  id="art-status"
-                  value={form.publish_status}
-                  onChange={(e) =>
-                    set(
-                      "publish_status",
-                      e.target.value === "published" ? "published" : "draft"
-                    )
-                  }
-                  disabled={isSubmitting}
-                  className="h-9 rounded-md border bg-white px-3 text-sm"
-                >
-                  <option value="draft">下書き（公開サイトに出さない）</option>
-                  <option value="published">公開中</option>
-                </select>
+              <div className="text-sm">
+                <span className="font-medium">公開状態</span>：
+                {form.publish_status === "published"
+                  ? "公開中"
+                  : "下書き（公開サイトに出さない）"}
+                <span className="block text-xs text-gray-500">
+                  「内容を確認しました」を入れて保存すると公開、外して保存すると下書きに戻ります。
+                </span>
               </div>
               <label className="flex items-center gap-2" htmlFor="art-featured">
                 <input

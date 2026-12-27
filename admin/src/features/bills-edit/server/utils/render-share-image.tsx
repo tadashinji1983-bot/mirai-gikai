@@ -7,7 +7,9 @@ import {
   loadOgpLogoDataUrl,
   OG_FONT_FAMILY,
 } from "@mirai-gikai/shared/og/assets";
+import { fitTitleFontSize } from "@mirai-gikai/shared/site-settings/site-name";
 import { ImageResponse } from "next/og";
+import { loadSiteName } from "@/features/site-settings/server/loaders/load-site-name";
 import { readStreamWithLimit } from "../../shared/utils/read-stream-with-limit";
 import {
   SHARE_IMAGE_HEIGHT,
@@ -65,11 +67,12 @@ async function loadPhoto(photoUrl: string): Promise<string> {
 }
 
 export async function loadShareImageAssets() {
-  const [font, logo] = await Promise.all([
+  const [font, logo, siteName] = await Promise.all([
     loadNotoSansJp(FONT_WEIGHT),
     loadOgpLogoDataUrl(OGP_LOGO_PATH),
+    loadSiteName(),
   ]);
-  return { font, logo };
+  return { font, logo, siteName };
 }
 
 export type ShareImageAssets = Awaited<ReturnType<typeof loadShareImageAssets>>;
@@ -79,12 +82,18 @@ export async function renderShareImage(params: {
   photoUrl?: string | null;
   assets: ShareImageAssets;
 }): Promise<ImageResponse> {
-  const { font, logo } = params.assets;
+  const { font, logo, siteName } = params.assets;
   const photo = params.photoUrl ? await loadPhoto(params.photoUrl) : null;
 
   const frame = SHARE_IMAGE_FRAME;
   const tab = SHARE_IMAGE_TAB;
   const logoBox = SHARE_IMAGE_LOGO;
+  // タブの幅は決まっているので、名前が長いときは文字を小さくして収める
+  const tabFontSize = fitTitleFontSize(siteName, {
+    maxFontSize: 46,
+    maxWidth: frame.right - tab.left - 24,
+    letterSpacing: 4,
+  });
 
   return new ImageResponse(
     <div
@@ -139,13 +148,13 @@ export async function renderShareImage(params: {
           justifyContent: "center",
           paddingLeft: 6,
           paddingBottom: 4,
-          fontSize: 46,
+          fontSize: tabFontSize,
           fontWeight: FONT_WEIGHT,
           color: TEXT_COLOR,
           letterSpacing: "0.08em",
         }}
       >
-        みらい議会
+        {siteName}
       </div>
       <div
         style={{
@@ -174,7 +183,7 @@ export async function renderShareImage(params: {
       {logo && (
         // biome-ignore lint/performance/noImgElement: Satori は img のみ対応
         <img
-          alt="チームみらいロゴ"
+          alt="ロゴ"
           src={logo}
           width={logoBox.width}
           height={logoBox.height}

@@ -6,7 +6,9 @@ import {
   loadOgpLogoDataUrl,
   OG_FONT_FAMILY,
 } from "@mirai-gikai/shared/og/assets";
+import { fitTitleFontSize } from "@mirai-gikai/shared/site-settings/site-name";
 import { ImageResponse } from "next/og";
+import { loadSiteName } from "@/features/site-settings/server/loaders/load-site-name";
 import {
   BREAKING_NEWS_TITLE_MAX_WIDTH,
   type BreakingNewsImageInput,
@@ -43,7 +45,8 @@ const TODO_LABEL_COLOR = "#B0B0B0";
 // 成立・可決はティール、否決・廃案は濃いグレー。赤は党の賛否の印象が出るので使わない
 const POSITIVE_COLOR = "#0F8472";
 const GRADIENT = "linear-gradient(90deg, #64D8C6, #BCECD3)";
-const FOOTER_TEXT = "法案の中身は、みらい議会でやさしく解説しています";
+const footerText = (siteName: string) =>
+  `法案の中身は、${siteName}でやさしく解説しています`;
 // みらい議会の賛否バッジ(web の stance-styles.ts と globals.css)と同じ色
 const STANCE_COLORS: Record<
   BreakingNewsStance["tone"],
@@ -72,12 +75,13 @@ const crossDataUrl = `data:image/svg+xml;base64,${Buffer.from(
 ).toString("base64")}`;
 
 export async function loadBreakingNewsImageAssets() {
-  const [bold, black, logo] = await Promise.all([
+  const [bold, black, logo, siteName] = await Promise.all([
     loadNotoSansJp(BOLD),
     loadNotoSansJp(BLACK),
     loadOgpLogoDataUrl(OGP_LOGO_PATH),
+    loadSiteName(),
   ]);
-  return { bold, black, logo };
+  return { bold, black, logo, siteName };
 }
 
 /** 日本語フォントやロゴが欠けた画像を配らないよう、すべて揃ったものだけを受け取る */
@@ -85,6 +89,7 @@ export type BreakingNewsImageAssets = {
   bold: ArrayBuffer;
   black: ArrayBuffer;
   logo: string;
+  siteName: string;
 };
 
 function stepColors(state: BreakingNewsStepState, color: string) {
@@ -179,6 +184,12 @@ export async function renderBreakingNewsImage(params: {
   const frame = SHARE_IMAGE_FRAME;
   const tab = SHARE_IMAGE_TAB;
   const logoBox = SHARE_IMAGE_LOGO;
+  // タブの幅は決まっているので、名前が長いときは文字を小さくして収める
+  const tabFontSize = fitTitleFontSize(assets.siteName, {
+    maxFontSize: 46,
+    maxWidth: frame.right - tab.left - 24,
+    letterSpacing: 4,
+  });
   const titleLayout = breakingNewsTitleLayout(input.titleLines.length);
   const color = isPositiveBreakingNewsResult(input.result)
     ? POSITIVE_COLOR
@@ -216,12 +227,12 @@ export async function renderBreakingNewsImage(params: {
           justifyContent: "center",
           paddingLeft: 6,
           paddingBottom: 4,
-          fontSize: 46,
+          fontSize: tabFontSize,
           fontWeight: BOLD,
           letterSpacing: "0.08em",
         }}
       >
-        みらい議会
+        {assets.siteName}
       </div>
 
       <div
@@ -324,7 +335,7 @@ export async function renderBreakingNewsImage(params: {
           }}
         >
           <div style={{ display: "flex", fontSize: 40, fontWeight: BOLD }}>
-            チームみらいの賛否
+            賛否
           </div>
           <div
             style={{
@@ -357,13 +368,13 @@ export async function renderBreakingNewsImage(params: {
             color: MUTED_COLOR,
           }}
         >
-          {FOOTER_TEXT}
+          {footerText(assets.siteName)}
         </div>
       )}
 
       {/* biome-ignore lint/performance/noImgElement: Satori は img のみ対応 */}
       <img
-        alt="チームみらいロゴ"
+        alt="ロゴ"
         src={assets.logo}
         width={logoBox.width}
         height={logoBox.height}

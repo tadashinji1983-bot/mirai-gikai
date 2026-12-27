@@ -4,9 +4,12 @@
  */
 
 import { parseRubyDictionary } from "./ruby-dictionary";
+import { isValidShareHashtag } from "./site-name";
 
 export const SITE_SETTING_KEYS = [
   "site_name",
+  "site_short_name",
+  "share_hashtag",
   "site_description",
   "about_heading",
   "about_body",
@@ -44,8 +47,28 @@ export const SITE_SETTING_DEFINITIONS: readonly SiteSettingDefinition[] = [
     description: "ブラウザのタブ、検索結果、SNSで共有したときの名前に出ます。",
     kind: "text",
     allowEmpty: false,
-    defaultValue: "みらい議会＠中山町",
+    defaultValue: "議会だよりのみらい＠中山町",
     maxLength: 50,
+  },
+  {
+    key: "site_short_name",
+    label: "短いサイト名",
+    description:
+      "スマホのホーム画面にサイトを追加したときのアプリ名に出ます。長いと途中で切れるので、10文字ほどが目安です。",
+    kind: "text",
+    allowEmpty: false,
+    defaultValue: "中山町議会だよりのみらい",
+    maxLength: 30,
+  },
+  {
+    key: "share_hashtag",
+    label: "シェアするときのハッシュタグ",
+    description:
+      "議案をXなどでシェアするときに、文末につくハッシュタグです。「#」は付けずに書きます（例：議会だよりのみらい）。空にすると、ハッシュタグをつけません。町議会などの公式のハッシュタグと、間違えられないものにしてください。",
+    kind: "text",
+    allowEmpty: true,
+    defaultValue: "議会だよりのみらい",
+    maxLength: 30,
   },
   {
     key: "site_description",
@@ -73,7 +96,7 @@ export const SITE_SETTING_DEFINITIONS: readonly SiteSettingDefinition[] = [
     kind: "textarea",
     allowEmpty: false,
     defaultValue:
-      "みらい議会＠中山町は、中山町議会で今どんな議案が検討されているか、わかりやすく伝えるプラットフォームです。町民の意見を町政に届けることを目指して、継続的にアップデートしていきます。",
+      "議会だよりのみらい＠中山町は、中山町議会で今どんな議案が検討されているか、わかりやすく伝えるプラットフォームです。町民の意見を町政に届けることを目指して、継続的にアップデートしていきます。",
     maxLength: 1000,
   },
   {
@@ -209,6 +232,9 @@ export function validateSiteSettingValue(
       const first = errors[0];
       return `「${def.label}」の${first.line}行目を確認してください（「言葉＝よみ」の形で、読みはひらがなで書きます）`;
     }
+  }
+  if (key === "share_hashtag" && !isValidShareHashtag(value)) {
+    return `「${def.label}」は、空白や記号を入れずに書いてください（「#」は付けても付けなくても構いません）`;
   }
   if (def.kind === "url" && !/^(https:\/\/|mailto:)\S+$/.test(value)) {
     return `「${def.label}」は https:// か mailto: で始まる形式にしてください`;

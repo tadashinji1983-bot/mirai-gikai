@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Header } from "@/components/header";
 import { AuthGate } from "@/components/layouts/auth-gate";
 import { Footer } from "@/components/layouts/footer/footer";
+import { getSiteSettings } from "@/features/site-settings/server/loaders/get-site-settings";
 import { env } from "@/lib/env";
 
 /**
@@ -10,11 +11,12 @@ import { env } from "@/lib/env";
  * サイト標準の MainLayout はモバイルファーストの1カラム（max-w-700px）だが、
  * APIリファレンス等のドキュメントは横幅を要するため制約なしで表示する。
  */
-export default function DevelopersGroupLayout({
+export default async function DevelopersGroupLayout({
   children,
 }: Readonly<{
   children: ReactNode;
 }>) {
+  const { site_name: siteName } = await getSiteSettings();
   return (
     <>
       <GoogleAnalytics gaId={env.analytics.gaTrackingId ?? ""} />
@@ -22,7 +24,7 @@ export default function DevelopersGroupLayout({
       <Header />
       {/* Team Mirai デザインシステム準拠: 白を基調のキャンバスにする */}
       <main className="min-h-dvh bg-white pt-24">{children}</main>
-      <Footer />
+      <Footer siteName={siteName} />
     </>
   );
 }

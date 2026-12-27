@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import type { BillWithContent } from "../../shared/types";
-import { createBillShareUrl, createShareMessage } from "./share";
+import type { BillWithContent } from "../types";
+import { createBillShareUrl, createShareMessage } from "./bill-share-message";
 
 describe("createBillShareUrl", () => {
   it("generates the plain-version permalink for normal", () => {
@@ -34,7 +34,9 @@ describe("createShareMessage", () => {
         title: "わかりやすいタイトル",
       } as BillWithContent["bill_content"],
     };
-    expect(createShareMessage(bill)).toBe("わかりやすいタイトル #みらい議会");
+    expect(createShareMessage(bill, "議会だより")).toBe(
+      "わかりやすいタイトル #議会だより"
+    );
   });
 
   it("falls back to bill.name when bill_content is undefined", () => {
@@ -42,7 +44,9 @@ describe("createShareMessage", () => {
       ...baseBill,
       bill_content: undefined,
     };
-    expect(createShareMessage(bill)).toBe("正式法案名称 #みらい議会");
+    expect(createShareMessage(bill, "議会だより")).toBe(
+      "正式法案名称 #議会だより"
+    );
   });
 
   it("falls back to bill.name when bill_content.title is null", () => {
@@ -52,11 +56,19 @@ describe("createShareMessage", () => {
         title: null,
       } as unknown as BillWithContent["bill_content"],
     };
-    expect(createShareMessage(bill)).toBe("正式法案名称 #みらい議会");
+    expect(createShareMessage(bill, "議会だより")).toBe(
+      "正式法案名称 #議会だより"
+    );
   });
 
-  it("includes hashtag #みらい議会", () => {
-    const message = createShareMessage(baseBill);
-    expect(message).toContain("#みらい議会");
+  it("設定のハッシュタグをつける（# の有無はどちらでもよい）", () => {
+    expect(createShareMessage(baseBill, "議会だより")).toContain("#議会だより");
+    expect(createShareMessage(baseBill, "#議会だより")).toBe(
+      "正式法案名称 #議会だより"
+    );
+  });
+
+  it("ハッシュタグが空なら、つけない", () => {
+    expect(createShareMessage(baseBill, "")).toBe("正式法案名称");
   });
 });

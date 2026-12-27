@@ -30,6 +30,7 @@ const baseBill = {
 const options = {
   url: "https://example.com/bills/bill-1",
   imageUrl: "https://example.com/ogp.jpg",
+  publisherName: "テストサイト",
 };
 
 describe("billSeoTitle", () => {
@@ -129,6 +130,15 @@ describe("buildBillJsonLd", () => {
         alternateName: COMMON_NAME,
         legislationDate: "2026-01-20",
       },
+    });
+  });
+
+  it("発行者の名前に、渡されたサイト名を入れる", () => {
+    const jsonLd = buildBillJsonLd(baseBill, "normal", options);
+
+    expect(jsonLd.publisher).toEqual({
+      "@type": "Organization",
+      name: "テストサイト",
     });
   });
 

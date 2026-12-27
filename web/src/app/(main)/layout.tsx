@@ -31,7 +31,7 @@ export default async function MainGroupLayout({
         <main className="min-h-dvh md:min-h-[calc(100dvh-96px)] bg-mirai-surface">
           {children}
         </main>
-        <Footer />
+        <Footer siteName={settings.site_name} />
       </MainLayout>
     </>
   );

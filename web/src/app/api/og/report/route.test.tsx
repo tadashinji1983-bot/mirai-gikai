@@ -29,6 +29,10 @@ vi.mock(
   })
 );
 
+vi.mock("@/features/site-settings/server/loaders/get-site-settings", () => ({
+  getSiteSettings: async () => ({ site_name: "テスト名" }),
+}));
+
 vi.mock("next/og", () => ({
   ImageResponse: mocks.imageResponse,
 }));

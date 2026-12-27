@@ -1,6 +1,7 @@
 import "server-only";
 import type { DifficultyLevelEnum } from "@/features/bill-difficulty/shared/types";
 import { billDetailPathFor } from "@/features/bill-difficulty/shared/utils/bill-detail-path";
+import { getSiteSettings } from "@/features/site-settings/server/loaders/get-site-settings";
 import { env } from "@/lib/env";
 import type { BillWithContent } from "../../../shared/types";
 import {
@@ -16,9 +17,14 @@ interface BillJsonLdProps {
 
 /** 議案詳細ページの構造化データ。正式名称・通称を検索エンジンに明示する。 */
 export async function BillJsonLd({ bill, level }: BillJsonLdProps) {
+  const [imageUrl, { site_name: siteName }] = await Promise.all([
+    getBillShareImageUrl(bill),
+    getSiteSettings(),
+  ]);
   const jsonLd = buildBillJsonLd(bill, level, {
     url: new URL(billDetailPathFor(bill.id, level), env.webUrl).toString(),
-    imageUrl: await getBillShareImageUrl(bill),
+    imageUrl,
+    publisherName: siteName,
   });
 
   return (

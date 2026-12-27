@@ -4,7 +4,7 @@ import NextTopLoader from "nextjs-toploader";
 import type { ReactNode } from "react";
 import {
   BILLS_FEED_PATH,
-  BILLS_FEED_TITLE,
+  billsFeedTitle,
 } from "@/features/bills/shared/utils/bill-rss-feed";
 import { getSiteSettings } from "@/features/site-settings/server/loaders/get-site-settings";
 import { env } from "@/lib/env";
@@ -44,7 +44,6 @@ export async function generateMetadata(): Promise<Metadata> {
         ? "/icons/pwa/icon_staging_ios.png"
         : "/icons/pwa/icon_ios.png",
     },
-    manifest: "/manifest.json",
     openGraph: {
       title: siteTitle,
       description: siteDescription,
@@ -78,11 +77,12 @@ export const viewport: Viewport = {
   themeColor: "#d9631e",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: ReactNode;
 }>) {
+  const { site_name: siteName } = await getSiteSettings();
   return (
     <html lang="ja">
       <head>
@@ -99,7 +99,7 @@ export default function RootLayout({
         <link
           rel="alternate"
           type="application/rss+xml"
-          title={BILLS_FEED_TITLE}
+          title={billsFeedTitle(siteName)}
           href={BILLS_FEED_PATH}
         />
       </head>

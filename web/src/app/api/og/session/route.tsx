@@ -7,6 +7,7 @@ import {
 import { ImageResponse } from "next/og";
 import { getDietSessionBySlug } from "@/features/diet-sessions/server/loaders/get-diet-session-by-slug";
 import { parseIssueNumber } from "@/features/diet-sessions/shared/utils/issue-number";
+import { getSiteSettings } from "@/features/site-settings/server/loaders/get-site-settings";
 
 // next.config の outputFileTracingIncludes と同じパスを指す
 const BASE_IMAGE_PATH = join(process.cwd(), "public/img/hero-base.png");
@@ -24,9 +25,10 @@ export async function GET(request: Request) {
   }
 
   const issue = parseIssueNumber(session.source_label);
-  const [fontData, baseImage] = await Promise.all([
+  const [fontData, baseImage, { site_name: siteName }] = await Promise.all([
     loadNotoSansJp(800),
     loadOgpLogoDataUrl(BASE_IMAGE_PATH),
+    getSiteSettings(),
   ]);
 
   return new ImageResponse(
@@ -62,7 +64,7 @@ export async function GET(request: Request) {
           opacity: 0.9,
         }}
       >
-        みらい議会＠中山町
+        {siteName}
       </div>
       <div
         style={{

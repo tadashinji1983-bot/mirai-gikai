@@ -1,3 +1,4 @@
+import { withSiteName } from "@mirai-gikai/shared/site-settings/site-name";
 import type { Metadata } from "next";
 import { Container } from "@/components/layouts/container";
 import {
@@ -9,18 +10,22 @@ import {
 import { getSiteSettings } from "@/features/site-settings/server/loaders/get-site-settings";
 import { operatorLabel } from "@/lib/operator-label";
 
-export const metadata: Metadata = {
-  title: "利用規約 | みらい議会＠中山町",
-  description: "みらい議会＠中山町の利用規約",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { site_name: siteName } = await getSiteSettings();
+  return {
+    title: withSiteName("利用規約", siteName),
+    description: `${siteName}の利用規約`,
+  };
+}
 
 export default async function TermsPage() {
   const settings = await getSiteSettings();
+  const siteName = settings.site_name;
   return (
     <LegalPageLayout
       title="利用規約"
       enLabel="Terms of Service"
-      description="みらい議会＠中山町をご利用いただくにあたっての基本的なルールを定めています。"
+      description={`${siteName}をご利用いただくにあたっての基本的なルールを定めています。`}
       className="pt-24 md:pt-12"
     >
       <Container className="space-y-10">
@@ -29,7 +34,8 @@ export default async function TermsPage() {
         </LegalParagraph>
 
         <LegalParagraph>
-          みらい議会＠中山町（以下「本サービス」といいます。）をご利用いただく場合、以下の規約に同意いただいたものとみなします。
+          {siteName}
+          （以下「本サービス」といいます。）をご利用いただく場合、以下の規約に同意いただいたものとみなします。
         </LegalParagraph>
 
         <section className="space-y-4">

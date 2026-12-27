@@ -1,3 +1,4 @@
+import { withSiteName } from "@mirai-gikai/shared/site-settings/site-name";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,6 +7,7 @@ import { getDietSessionBySlug } from "@/features/diet-sessions/server/loaders/ge
 import { formatSessionSourceNote } from "@/features/diet-sessions/shared/utils/session-source-note";
 import { SessionArticleList } from "@/features/session-articles/server/components/session-article-list";
 import { findArticlesByDietSessionId } from "@/features/session-articles/server/repositories/session-article-repository";
+import { getSiteSettings } from "@/features/site-settings/server/loaders/get-site-settings";
 import { routes } from "@/lib/routes";
 
 type Props = {
@@ -14,14 +16,17 @@ type Props = {
 
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
-  const session = await getDietSessionBySlug(slug);
+  const [session, { site_name: siteName }] = await Promise.all([
+    getDietSessionBySlug(slug),
+    getSiteSettings(),
+  ]);
 
   if (!session) {
     return { title: "議会の会期が見つかりません" };
   }
 
   return {
-    title: `${session.name}の議会だより記事 | みらい議会＠中山町`,
+    title: withSiteName(`${session.name}の議会だより記事`, siteName),
     description: `${session.name}の、議会ダイアリー・一般質問・委員会の活動などをまとめています。`,
   };
 }

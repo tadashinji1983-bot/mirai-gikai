@@ -1,3 +1,4 @@
+import { DEFAULT_SITE_SETTINGS } from "@mirai-gikai/shared/site-settings/definitions";
 import { routes } from "@/lib/routes";
 import {
   type BillStatusEnum,
@@ -12,9 +13,14 @@ export const BILLS_FEED_PATH = "/feed.xml";
 /** フィードに載せる議案の上限。RSSリーダーは新しい順に数十件あれば足りる */
 export const BILLS_FEED_LIMIT = 50;
 
-export const BILLS_FEED_TITLE = "みらい議会 新着議案";
-const FEED_DESCRIPTION =
-  "みらい議会で新しく公開された議案の解説と、議案の審議状況の変化をお届けします";
+/** フィードのタイトル（サイト名は管理画面の設定から渡す） */
+export function billsFeedTitle(siteName: string): string {
+  return `${siteName} 新着議案`;
+}
+
+function billsFeedDescription(siteName: string): string {
+  return `${siteName}で新しく公開された議案の解説と、議案の審議状況の変化をお届けします`;
+}
 
 export type FeedBill = Pick<
   BillWithContent,
@@ -161,7 +167,8 @@ function renderItem(item: FeedItem): string {
 export function buildBillsRssFeed(
   baseUrl: string,
   bills: FeedBill[],
-  statusChanges: FeedBillStatusChange[]
+  statusChanges: FeedBillStatusChange[],
+  siteName: string = DEFAULT_SITE_SETTINGS.site_name
 ): string {
   const url = (path: string) => new URL(path, baseUrl).toString();
   const linkOf = (bill: FeedBill) => url(routes.billDetail(bill.id));
@@ -187,9 +194,9 @@ export function buildBillsRssFeed(
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
     "<channel>",
-    element("title", BILLS_FEED_TITLE),
+    element("title", billsFeedTitle(siteName)),
     element("link", url(routes.home())),
-    element("description", FEED_DESCRIPTION),
+    element("description", billsFeedDescription(siteName)),
     element("language", "ja"),
     `<atom:link href="${escapeXml(feedUrl)}" rel="self" type="application/rss+xml"/>`,
     ...items.map(renderItem),

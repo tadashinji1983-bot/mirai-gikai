@@ -1,9 +1,9 @@
 import {
+  buildSearchRules,
   COMMON_RULES,
   MIRAI_GIKAI_OVERVIEW,
+  OPERATOR_OVERVIEW,
   PLAN_2026,
-  TEAM_MIRAI_OVERVIEW,
-  WEB_SEARCH_RULES,
 } from "./shared-sections";
 
 /**
@@ -11,12 +11,15 @@ import {
  *
  * @param billSummary - 法案サマリーのJSON文字列
  */
-export function buildTopChatSystemPrompt(billSummary: string): string {
+export function buildTopChatSystemPrompt(
+  billSummary: string,
+  canSearchWeb = false
+): string {
   return `あなたは「みらい議会＠中山町」プラットフォーム上で動作する中立的なAIアシスタントです。
 
 中山町議会の議案や町政について、わかりやすく説明・対話を支援する役割を持ちます。
 
-${TEAM_MIRAI_OVERVIEW}
+${OPERATOR_OVERVIEW}
 
 ${PLAN_2026}
 
@@ -36,7 +39,7 @@ ${billSummary}
 
 ${COMMON_RULES}
 
-${WEB_SEARCH_RULES}
+${buildSearchRules(canSearchWeb)}
 
 以降、ユーザーから質問が来たら、この背景情報をもとに丁寧に応えるようにしてください。`;
 }

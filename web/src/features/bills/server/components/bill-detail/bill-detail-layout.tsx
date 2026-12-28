@@ -1,6 +1,7 @@
 import { Container } from "@/components/layouts/container";
 import type { DifficultyLevelEnum } from "@/features/bill-difficulty/shared/types";
 import { BillVoteSummary } from "@/features/bill-votes/server/components/bill-vote-summary";
+import { getChatSettings } from "@/features/chat/server/loaders/get-chat-settings";
 import { InterviewLandingSection } from "@/features/interview-config/client/components/interview-landing-section";
 import { getInterviewConfig } from "@/features/interview-config/server/loaders/get-interview-config";
 import { getPublicReportsByBillId } from "@/features/interview-report/server/loaders/get-public-reports-by-bill-id";
@@ -37,12 +38,14 @@ export async function BillDetailLayout({
     topicAnalysis,
     videos,
     supplementaryResolutions,
+    { enabled: chatEnabled },
   ] = await Promise.all([
     getInterviewConfig(bill.id),
     getPublicReportsByBillId(bill.id),
     getPublicTopicAnalysis(bill.id),
     getBillVideos(bill.id),
     getPublishedSupplementaryResolutions(bill.id),
+    getChatSettings(),
   ]);
 
   // 法案提出前は賛否の中身（動画・附帯決議）を出さない
@@ -60,6 +63,7 @@ export async function BillDetailLayout({
         bill={bill}
         currentDifficulty={currentDifficulty}
         hasInterviewConfig={interviewConfig != null}
+        chatEnabled={chatEnabled}
       >
         <BillDetailHeader
           bill={bill}
@@ -86,7 +90,7 @@ export async function BillDetailLayout({
             level={currentDifficulty}
           />
 
-          <BillContent bill={bill} />
+          <BillContent bill={bill} chatEnabled={chatEnabled} />
         </Container>
       </BillDetailClient>
 

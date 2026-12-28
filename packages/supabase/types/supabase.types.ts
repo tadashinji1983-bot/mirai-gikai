@@ -1189,6 +1189,74 @@ export type Database = {
           },
         ]
       }
+      minutes_chunks: {
+        Row: {
+          chunk_index: number
+          content: string
+          document_id: string
+          embedding: number[]
+          id: string
+          page: number
+          speaker: string
+        }
+        Insert: {
+          chunk_index: number
+          content: string
+          document_id: string
+          embedding: number[]
+          id?: string
+          page: number
+          speaker?: string
+        }
+        Update: {
+          chunk_index?: number
+          content?: string
+          document_id?: string
+          embedding?: number[]
+          id?: string
+          page?: number
+          speaker?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "minutes_chunks_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "minutes_documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      minutes_documents: {
+        Row: {
+          chunk_count: number
+          created_at: string
+          id: string
+          meeting_date: string | null
+          page_count: number
+          source_url: string | null
+          title: string
+        }
+        Insert: {
+          chunk_count?: number
+          created_at?: string
+          id?: string
+          meeting_date?: string | null
+          page_count?: number
+          source_url?: string | null
+          title: string
+        }
+        Update: {
+          chunk_count?: number
+          created_at?: string
+          id?: string
+          meeting_date?: string | null
+          page_count?: number
+          source_url?: string | null
+          title?: string
+        }
+        Relationships: []
+      }
       site_settings: {
         Row: {
           key: string
@@ -1526,6 +1594,20 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      search_minutes_chunks: {
+        Args: { match_count?: number; query_embedding: Json }
+        Returns: {
+          content: string
+          document_id: string
+          id: string
+          meeting_date: string
+          page: number
+          similarity: number
+          source_url: string
+          speaker: string
+          title: string
+        }[]
+      }
       apply_admin_role_if_eligible: {
         Args: { target_user_id: string }
         Returns: boolean

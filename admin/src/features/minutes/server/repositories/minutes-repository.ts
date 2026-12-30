@@ -84,3 +84,18 @@ export async function deleteMinutesDocument(id: string) {
     throw new Error(`会議録の削除に失敗しました: ${error.message}`);
   }
 }
+
+/** 同じアドレスから登録済みの会議録があるか */
+export async function existsMinutesBySourceUrl(
+  sourceUrl: string
+): Promise<boolean> {
+  const supabase = createAdminClient();
+  const { count, error } = await supabase
+    .from("minutes_documents")
+    .select("id", { count: "exact", head: true })
+    .eq("source_url", sourceUrl);
+  if (error) {
+    throw new Error(`会議録の確認に失敗しました: ${error.message}`);
+  }
+  return (count ?? 0) > 0;
+}

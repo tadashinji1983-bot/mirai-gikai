@@ -99,3 +99,21 @@ export async function existsMinutesBySourceUrl(
   }
   return (count ?? 0) > 0;
 }
+
+/** 渡したアドレスのうち、すでに登録済みのもの */
+export async function findRegisteredSourceUrls(
+  urls: string[]
+): Promise<Set<string>> {
+  if (urls.length === 0) return new Set();
+  const supabase = createAdminClient();
+  const { data, error } = await supabase
+    .from("minutes_documents")
+    .select("source_url")
+    .in("source_url", urls);
+  if (error) {
+    throw new Error(`会議録の確認に失敗しました: ${error.message}`);
+  }
+  return new Set(
+    (data ?? []).map((row) => row.source_url).filter((u): u is string => !!u)
+  );
+}

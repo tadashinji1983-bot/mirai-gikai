@@ -1,5 +1,6 @@
 import { DeleteMinutesButton } from "@/features/minutes/client/components/delete-minutes-button";
 import { MinutesUploadForm } from "@/features/minutes/client/components/minutes-upload-form";
+import { MinutesUrlForm } from "@/features/minutes/client/components/minutes-url-form";
 import { findAllMinutesDocuments } from "@/features/minutes/server/repositories/minutes-repository";
 
 // PDFを数値にするのに時間がかかるため
@@ -22,7 +23,17 @@ export default async function MinutesPage() {
       </div>
 
       <section className="rounded-lg border bg-white p-6">
-        <h2 className="mb-4 text-lg font-semibold">会議録を登録する</h2>
+        <h2 className="mb-4 text-lg font-semibold">
+          アドレスから、まとめて登録する
+        </h2>
+        <MinutesUrlForm />
+      </section>
+
+      <section className="rounded-lg border bg-white p-6">
+        <h2 className="mb-1 text-lg font-semibold">ファイルから登録する</h2>
+        <p className="mb-4 text-sm text-gray-600">
+          アドレスから取り込めないときに使います（町のサイトに接続できない場合など）。
+        </p>
         <MinutesUploadForm />
       </section>
 

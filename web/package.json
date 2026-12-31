@@ -15,6 +15,7 @@
     "test:integration:coverage": "dotenv -e ../.env -- vitest run --config vitest.integration.config.mts --coverage"
   },
   "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.129",
     "@ai-sdk/openai": "^4.0.0",
     "@ai-sdk/react": "^4.0.0",
     "@mirai-gikai/shared": "workspace:*",

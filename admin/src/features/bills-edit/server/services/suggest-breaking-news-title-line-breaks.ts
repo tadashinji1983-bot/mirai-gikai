@@ -8,7 +8,7 @@ import {
   buildBreakingNewsTitleLineBreakPrompt,
 } from "../../shared/utils/breaking-news-title-line-break";
 
-const LINE_BREAK_MODEL = AI_MODELS.claude_sonnet_4_6;
+const LINE_BREAK_MODEL = AI_MODELS.claude_sonnet_5_5;
 const LINE_BREAK_TIMEOUT_MS = 30_000;
 const LINE_BREAK_MAX_ATTEMPTS = 2;
 

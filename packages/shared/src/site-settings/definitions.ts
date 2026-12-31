@@ -140,7 +140,7 @@ export const SITE_SETTING_DEFINITIONS: readonly SiteSettingDefinition[] = [
     kind: "textarea",
     allowEmpty: false,
     defaultValue:
-      "掲載されている議案情報は、中山町議会に提出された議案などの公開情報を基に、運営者がAIを活用しながら背景情報を整理したものです。\n「AI自動生成版」の記事は、AIが作成した解説を人によるレビューを経ずに掲載しています。",
+      "掲載されている議案情報は、中山町議会に提出された議案などの公開情報（議会だよりなど）を基に、運営者がAIを活用しながら整理したものです。\n公開前に、運営者が内容を確認しています。",
     maxLength: 1000,
   },
   {

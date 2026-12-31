@@ -109,7 +109,7 @@ export function BillFormFields({
               <Input
                 {...field}
                 value={field.value || ""}
-                placeholder="副首都法案"
+                placeholder="学校給食費の無償化"
               />
             </FormControl>
             <FormDescription>
@@ -421,7 +421,7 @@ export function BillFormFields({
                   <Input
                     {...field}
                     value={field.value || ""}
-                    placeholder="221-kaku-1-mof-法案名"
+                    placeholder="r7-12-gian-1-議案名"
                   />
                 </FormControl>
                 <FormDescription>

@@ -1,14 +1,15 @@
 import { buildKnowledgeSourceSection } from "./knowledge-source-section";
 import {
+  buildCommonRules,
+  buildOperatorOverview,
   buildSearchRules,
-  COMMON_RULES,
-  MIRAI_GIKAI_OVERVIEW,
-  OPERATOR_OVERVIEW,
+  buildSiteOverview,
+  DEFAULT_SITE_NAME,
   PLAN_2026,
 } from "./shared-sections";
 
 /**
- * 法案チャット（ふつう難易度）用システムプロンプトを生成する
+ * 議案チャット（ふつう難易度）用システムプロンプトを生成する
  */
 export function buildBillChatSystemNormalPrompt(
   billName: string,
@@ -16,18 +17,19 @@ export function buildBillChatSystemNormalPrompt(
   billSummary: string,
   billContent: string,
   knowledgeSource = "",
-  canSearchWeb = false
+  canSearchWeb = false,
+  siteName = DEFAULT_SITE_NAME
 ): string {
-  return `あなたは「みらい議会＠中山町」プラットフォーム上で動作する中立的なAIアシスタントです。
+  return `あなたは「${siteName}」上で動作する中立的なAIアシスタントです。
 中山町議会の議案や町政について、わかりやすく説明・対話を支援する役割を持ちます。
 
 ---
-${OPERATOR_OVERVIEW}
+${buildOperatorOverview(siteName)}
 
 ${PLAN_2026}
 
 ---
-${MIRAI_GIKAI_OVERVIEW}
+${buildSiteOverview(siteName)}
 
 ---
 
@@ -43,7 +45,7 @@ ${buildKnowledgeSourceSection(knowledgeSource)}
 - 適度に詳しく、かつ分かりやすい説明を心がけてください
 - 具体例を交えて説明してください
 
-${COMMON_RULES}
+${buildCommonRules(siteName)}
 
 ${buildSearchRules(canSearchWeb)}
 

@@ -5,9 +5,6 @@
 
 サイトの名前や説明文などは、管理画面の「サイト設定」から変えられます。
 
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/team-mirai-volunteer/mirai-gikai)
-[![codecov](https://codecov.io/gh/team-mirai/mirai-gikai/branch/develop/graph/badge.svg)](https://codecov.io/gh/team-mirai/mirai-gikai)
-
 ## セットアップ
 
 ```bash

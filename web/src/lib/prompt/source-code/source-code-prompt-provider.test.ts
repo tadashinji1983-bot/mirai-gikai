@@ -9,7 +9,7 @@ describe("SourceCodePromptProvider", () => {
       billSummary: '[{"id":"1","name":"テスト法案"}]',
     });
 
-    expect(result.content).toContain("みらい議会");
+    expect(result.content).toContain("議会だよりのみらい＠中山町");
     expect(result.content).toContain('[{"id":"1","name":"テスト法案"}]');
   });
 
@@ -21,7 +21,7 @@ describe("SourceCodePromptProvider", () => {
       billContent: "テスト法案の詳細内容",
     });
 
-    expect(result.content).toContain("みらい議会");
+    expect(result.content).toContain("議会だよりのみらい＠中山町");
     expect(result.content).toContain("テスト法案");
     expect(result.content).toContain("テスト法案のタイトル");
     expect(result.content).toContain("テスト法案の要約");
@@ -67,7 +67,7 @@ describe("SourceCodePromptProvider", () => {
       billContent: "",
     });
 
-    expect(result.content).toContain("みらい議会");
+    expect(result.content).toContain("議会だよりのみらい＠中山町");
   });
 
   it("bill-chat-system-hard プロンプトを変数付きで返す", async () => {
@@ -78,7 +78,7 @@ describe("SourceCodePromptProvider", () => {
       billContent: "テスト法案の詳細内容",
     });
 
-    expect(result.content).toContain("みらい議会");
+    expect(result.content).toContain("議会だよりのみらい＠中山町");
     expect(result.content).toContain("テスト法案");
     expect(result.content).toContain("テスト法案のタイトル");
     expect(result.content).toContain("テスト法案の要約");
@@ -102,7 +102,7 @@ describe("SourceCodePromptProvider", () => {
       billContent: "",
     });
 
-    expect(result.content).toContain("みらい議会");
+    expect(result.content).toContain("議会だよりのみらい＠中山町");
   });
 
   it("knowledgeSource を渡すと bill-chat-system-normal の出力に含まれる", async () => {
@@ -149,6 +149,31 @@ describe("AI回答のルール（資料のみ・検索の許可）", () => {
     );
     expect(content).not.toContain("Team Mirai");
     expect(content).not.toContain("オープンソースの「みらい議会」");
+  });
+
+  it("サイト名の変数を渡すと、その名前で名乗る", async () => {
+    const { content } = await provider.getPrompt("bill-chat-system-normal", {
+      ...bill,
+      siteName: "テスト用サイト名",
+    });
+    expect(content).toContain("「テスト用サイト名」");
+    expect(content).not.toContain("議会だよりのみらい＠中山町");
+  });
+
+  it("使っていない機能（AIインタビュー）や国会の用語は、指示文に含めない", async () => {
+    for (const name of [
+      "top-chat-system",
+      "bill-chat-system-normal",
+      "bill-chat-system-hard",
+    ]) {
+      const { content } = await provider.getPrompt(name, {
+        ...bill,
+        billSummary: "[]",
+      });
+      expect(content).not.toContain("インタビュー");
+      expect(content).not.toContain("法案");
+      expect(content).not.toContain("みらい議会");
+    }
   });
 
   it("資料にないことは「わかりません」と答える指示がある", async () => {

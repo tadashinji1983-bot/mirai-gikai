@@ -1,4 +1,4 @@
-import { openai } from "@ai-sdk/openai";
+import { anthropic } from "@ai-sdk/anthropic";
 import type { Database } from "@mirai-gikai/supabase";
 import {
   convertToModelMessages,
@@ -41,6 +41,11 @@ import {
   checkSystemDailyCostLimit,
   checkSystemMonthlyCostLimit,
 } from "./system-cost-guard";
+
+/** 町民への回答を書くモデル（議会だよりの下書きと同じClaude Sonnetにそろえる） */
+const CHAT_MODEL = AI_MODELS.claude_sonnet_5_5;
+/** 1回の質問でWeb検索してよい最大回数（検索1回ごとに料金がかかるため） */
+const WEB_SEARCH_MAX_USES = 3;
 
 export type ChatMessageMetadata = {
   billContext?: BillWithContent;
@@ -114,7 +119,7 @@ export async function handleChatRequest({
     searchDomains.length > 0
   );
   // Model configuration
-  const model = deps?.model ?? AI_MODELS.gpt5_4_mini_fast;
+  const model = deps?.model ?? CHAT_MODEL;
   const modelName =
     typeof model === "string" ? model : (model.modelId ?? "unknown");
 
@@ -402,12 +407,13 @@ function buildSystemPromptWithInterviewInstructions(
  * チャットで使用するツール一覧を構築
  */
 function buildTools(shouldSuggestInterview: boolean, searchDomains: string[]) {
-  // biome-ignore lint/suspicious/noExplicitAny: OpenAI web_search tool type incompatibility
+  // biome-ignore lint/suspicious/noExplicitAny: provider-executed tool type incompatibility
   const tools: Record<string, any> = {};
   // 管理画面で許したサイトだけを検索する。1つも無ければ、検索ツール自体を渡さない
   if (searchDomains.length > 0) {
-    tools.web_search = openai.tools.webSearch({
-      filters: { allowedDomains: searchDomains },
+    tools.web_search = anthropic.tools.webSearch_20250305({
+      allowedDomains: searchDomains,
+      maxUses: WEB_SEARCH_MAX_USES,
     });
   }
 

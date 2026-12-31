@@ -51,7 +51,7 @@ export function MiraiStanceCard({
 
             {/* 判断の理由 */}
             {isPreparing ? (
-              <StanceComment comment="法案提出後、党内で検討のうえ賛否を表明します。" />
+              <StanceComment comment="議案提出後、検討のうえ賛否を表明します。" />
             ) : (
               <StanceReason stance={stance} />
             )}

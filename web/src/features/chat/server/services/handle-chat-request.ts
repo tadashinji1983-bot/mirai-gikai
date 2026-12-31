@@ -28,6 +28,7 @@ import {
 import { ChatError, ChatErrorCode } from "@/features/chat/shared/types/errors";
 import { pickChatKnowledgeSource } from "@/features/chat/shared/utils/pick-chat-knowledge-source";
 import { findPublicInterviewConfigByBillId } from "@/features/interview-config/server/repositories/interview-config-repository";
+import { getSiteSettings } from "@/features/site-settings/server/loaders/get-site-settings";
 import { AI_MODELS } from "@/lib/ai/models";
 import { env } from "@/lib/env";
 import {
@@ -113,10 +114,12 @@ export async function handleChatRequest({
   }
 
   // Build prompt configuration
+  const siteName = await getSiteName();
   const { promptName, promptResult } = await buildPrompt(
     context,
     promptProvider,
-    searchDomains.length > 0
+    searchDomains.length > 0,
+    siteName
   );
   // Model configuration
   const model = deps?.model ?? CHAT_MODEL;
@@ -130,8 +133,6 @@ export async function handleChatRequest({
   );
 
   // Build system prompt with interview suggestion instructions
-  const pageType =
-    context.pageContext?.type ?? (context.billContext ? "bill" : undefined);
   // 質問に近い会議録の発言があれば、根拠として足す
   const minutesContext = await (deps?.findMinutesContext ?? findMinutesContext)(
     getLastUserText(messages)
@@ -139,8 +140,7 @@ export async function handleChatRequest({
   const systemPrompt =
     buildSystemPromptWithInterviewInstructions(
       promptResult.content,
-      shouldSuggestInterview,
-      pageType
+      shouldSuggestInterview
     ) + minutesContext;
 
   // Build tools configuration
@@ -193,6 +193,19 @@ export async function handleChatRequest({
 }
 
 /**
+ * AIの指示文で名乗るサイト名を返す（管理画面の「サイト設定」の値）。
+ * 取得に失敗したら空文字を返し、指示文の初期のサイト名を使う。
+ */
+async function getSiteName(): Promise<string> {
+  try {
+    return (await getSiteSettings()).site_name;
+  } catch (error) {
+    console.error("Site name fetch error:", error);
+    return "";
+  }
+}
+
+/**
  * メッセージから最初のメタデータを抽出してコンテキストを作成
  */
 function extractChatContext(
@@ -216,7 +229,8 @@ function extractChatContext(
 async function buildPrompt(
   context: ChatMessageMetadata,
   promptProvider: PromptProvider,
-  canSearchWeb: boolean
+  canSearchWeb: boolean,
+  siteName: string
 ) {
   // Determine prompt name
   const promptName =
@@ -233,6 +247,7 @@ async function buildPrompt(
     variables = {
       billSummary: JSON.stringify(context.pageContext.bills ?? ""),
       webSearchRules: canSearchWeb ? "on" : "off",
+      siteName,
     };
   } else {
     const billId = context.billContext?.id;
@@ -249,6 +264,7 @@ async function buildPrompt(
       billContent: serverContent?.content ?? "",
       knowledgeSource: pickChatKnowledgeSource(serverBill),
       webSearchRules: canSearchWeb ? "on" : "off",
+      siteName,
     };
   }
 
@@ -307,27 +323,19 @@ function buildUsageMetadata(
 const INTERVIEW_AWARENESS_BASE = `
 
 ## AIインタビュー機能について
-みらい議会には「AIインタビュー」機能があります。これは法案ごとに提供される機能で、ユーザーがAIインタビュアーと対話形式で法案に対する意見や知見を共有できる仕組みです。インタビュー結果は分析・レポート化され、政策議論に活用されます。
-`;
-
-const INTERVIEW_AWARENESS_PROMPT_BILL = `${INTERVIEW_AWARENESS_BASE}
-この法案のインタビュー機能が現在利用可能かどうかは状況によって異なります。インタビューについて質問された場合は、この機能の存在を説明した上で、法案詳細ページでインタビューへの案内が表示されているか確認するよう案内してください。
-`;
-
-const INTERVIEW_AWARENESS_PROMPT_HOME = `${INTERVIEW_AWARENESS_BASE}
-インタビューについて質問された場合は、この機能の存在を説明した上で、利用可否は法案ごとに異なるため、興味のある法案の詳細ページでインタビューへの案内が表示されているか確認するよう案内してください。
+このサイトには「AIインタビュー」機能があります。これは議案ごとに提供される機能で、ユーザーがAIインタビュアーと対話形式で議案に対する意見や知見を共有できる仕組みです。
 `;
 
 const INTERVIEW_SUGGESTION_PROMPT = `
 
 ## AIインタビュー提案について
-この法案にはAIインタビュー機能があります。以下の条件に該当する場合、通常のテキスト応答と併せて suggest_interview ツールを呼び出してください。
+この議案にはAIインタビュー機能があります。以下の条件に該当する場合、通常のテキスト応答と併せて suggest_interview ツールを呼び出してください。
 ただし、1つの会話の中で suggest_interview ツールを呼び出すのは1回のみとしてください。
 
 ### suggest_interview を呼び出す条件:
-- ユーザーがこの法案の当事者や関係者であることがわかった場合
-- ユーザーがこの法案について専門的な知識を持っていると判断できる場合
-- ユーザーがこの法案に対して具体的な提言や意見を述べた場合
+- ユーザーがこの議案の当事者や関係者であることがわかった場合
+- ユーザーがこの議案について専門的な知識を持っていると判断できる場合
+- ユーザーがこの議案に対して具体的な提言や意見を述べた場合
 - ユーザーがインタビューや意見提出について質問した場合
 - ユーザーが自分の意見を共有したい、政策に反映してほしいと表明した場合
 
@@ -384,23 +392,18 @@ function hasExistingSuggestInterview(
 
 /**
  * インタビュー提案の指示をシステムプロンプトに追加
+ *
+ * インタビューを公開中の議案でだけ案内する。インタビューを使っていない議案では、
+ * 存在しない機能を答えないよう、AIにインタビューの話を一切渡さない。
  */
 function buildSystemPromptWithInterviewInstructions(
   basePrompt: string,
-  shouldSuggestInterview: boolean,
-  pageType: "home" | "bill" | undefined
+  shouldSuggestInterview: boolean
 ): string {
-  if (pageType === "home") {
-    return basePrompt + INTERVIEW_AWARENESS_PROMPT_HOME;
-  }
-  if (pageType !== "bill") {
+  if (!shouldSuggestInterview) {
     return basePrompt;
   }
-  // 提案可能な場合は案内カードを出せるため、「ページ上の案内を確認して」という誘導は含めない
-  if (shouldSuggestInterview) {
-    return basePrompt + INTERVIEW_AWARENESS_BASE + INTERVIEW_SUGGESTION_PROMPT;
-  }
-  return basePrompt + INTERVIEW_AWARENESS_PROMPT_BILL;
+  return basePrompt + INTERVIEW_AWARENESS_BASE + INTERVIEW_SUGGESTION_PROMPT;
 }
 
 /**
@@ -420,7 +423,7 @@ function buildTools(shouldSuggestInterview: boolean, searchDomains: string[]) {
   if (shouldSuggestInterview) {
     tools[SUGGEST_INTERVIEW_TOOL_NAME] = tool({
       description:
-        "ユーザーが法案の当事者・有識者であると判断された場合、またはインタビューについて聞かれた場合に呼び出す。通常のテキスト応答と同時に呼び出すこと。",
+        "ユーザーが議案の当事者・有識者であると判断された場合、またはインタビューについて聞かれた場合に呼び出す。通常のテキスト応答と同時に呼び出すこと。",
       inputSchema: z.object({}),
       // ツールのみ呼ばれた場合、この結果を受けて次のステップで返答文を書かせる
       execute: async () => ({

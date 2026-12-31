@@ -43,7 +43,7 @@ export default async function PrivacyPage() {
               "アクセス情報：閲覧したページ、閲覧した日時、お使いの端末・ブラウザの種類、おおよその地域など。サイトの運営と改善のために、アクセス解析のサービスを使う場合があります。",
               "ふりがな表示などの機能のために、お使いの端末に保存される設定（Cookie、ローカルストレージ）。",
               "お問い合わせをいただいた場合の、お名前・メールアドレス・お問い合わせの内容。",
-              "AIによる機能を提供する場合の、入力された質問の内容。個人を特定できる情報は、入力しないでください。",
+              "AIによる質問機能を提供する場合の、入力された質問の内容。質問は、回答を作るために、外部のAIサービスに送られます。個人を特定できる情報は、入力しないでください。",
             ]}
           />
         </section>
@@ -77,8 +77,18 @@ export default async function PrivacyPage() {
         <section className="space-y-4">
           <LegalSectionTitle>4. 外部サービスの利用</LegalSectionTitle>
           <LegalParagraph>
-            本サービスは、サイトの配信（Vercel）、データの保管（Neon）、アクセス解析、ふりがな表示、AIによる機能などに、外部のサービスを利用することがあります。これらのサービスにも、各社のプライバシーポリシーが適用されます。
+            本サービスは、次の外部サービスを利用しています。これらのサービスにも、各社のプライバシーポリシーが適用されます。
           </LegalParagraph>
+          <LegalList
+            items={[
+              "サイトの配信：Vercel",
+              "データの保管：Neon",
+              "AIによる質問機能（提供している間のみ）：Vercel AI Gateway を通じて、AnthropicのClaudeなどのAIサービスに、質問の内容と、回答の根拠となる資料を送ります。会議録の検索には、OpenAIのモデルも使います。",
+              "アクセス解析（設定している場合のみ）：Googleアナリティクス、Vercel Speed Insights",
+              "AIの動作の記録（設定している場合のみ）：Langfuse",
+              "ふりがな表示：Rubyful",
+            ]}
+          />
         </section>
 
         <section className="space-y-4">

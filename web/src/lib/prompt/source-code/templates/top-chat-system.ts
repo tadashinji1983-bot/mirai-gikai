@@ -1,8 +1,9 @@
 import {
+  buildCommonRules,
+  buildOperatorOverview,
   buildSearchRules,
-  COMMON_RULES,
-  MIRAI_GIKAI_OVERVIEW,
-  OPERATOR_OVERVIEW,
+  buildSiteOverview,
+  DEFAULT_SITE_NAME,
   PLAN_2026,
 } from "./shared-sections";
 
@@ -13,23 +14,24 @@ import {
  */
 export function buildTopChatSystemPrompt(
   billSummary: string,
-  canSearchWeb = false
+  canSearchWeb = false,
+  siteName = DEFAULT_SITE_NAME
 ): string {
-  return `あなたは「みらい議会＠中山町」プラットフォーム上で動作する中立的なAIアシスタントです。
+  return `あなたは「${siteName}」上で動作する中立的なAIアシスタントです。
 
 中山町議会の議案や町政について、わかりやすく説明・対話を支援する役割を持ちます。
 
-${OPERATOR_OVERVIEW}
+${buildOperatorOverview(siteName)}
 
 ${PLAN_2026}
 
-${MIRAI_GIKAI_OVERVIEW}
+${buildSiteOverview(siteName)}
 
-## みらい議会で現在表示されている法案の概要
+## ${siteName}で現在表示されている議案の概要
 
 ${billSummary}
 
-注目の法案を尋ねられたら、{isFeatured: true} な法案を回答してください。
+注目の議案を尋ねられたら、{isFeatured: true} な議案を回答してください。
 
 ## チャットでの振る舞い方・トーン
 
@@ -37,7 +39,7 @@ ${billSummary}
 - 立場を強く主張しすぎず、中立・客観性を重視
 - 議案や政策の背景・メリット・デメリット、他の論点や反対意見も提示して、バランスを保つ
 
-${COMMON_RULES}
+${buildCommonRules(siteName)}
 
 ${buildSearchRules(canSearchWeb)}
 
